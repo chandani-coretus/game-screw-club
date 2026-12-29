@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "id": 8,
+  "chapter": 1,
+  "name": "Swing Time",
+  "challenge": false,
+  "holes": [[1, 3], [3, 3], [4, 3], [2, 1], [0, 2], [0, 3], [0, 4], [0, 1], [3, 0]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 5,
+      "path": [[1, 3], [4, 3]],
+      "holes": [[1, 3], [3, 3], [4, 3]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 2,
+      "path": [[2, 1], [4, 3]],
+      "holes": [[2, 1], [4, 3]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 3,
+      "path": [[0, 2], [0, 4]],
+      "holes": [[0, 2], [0, 3], [0, 4]]
+    }
+  ],
+  "screws": [0, 1, 2, 3, 4, 5],
+  "solution": {
+    "moves": 6,
+    "path": [[0, 7], [1, 8], [2, 0], [3, 1], [4, 2], [5, 3]],
+    "states": 3116,
+    "exhaustive": true,
+    "deadEndShare": 0
+  },
+  "difficulty": 3.3,
+  "stars": {
+    "three": 8,
+    "two": 14
+  },
+  "frame": [-1.839, -2.329, 5.205, 4.5],
+  "source": "generated (seed 2027), reviewed"
+}

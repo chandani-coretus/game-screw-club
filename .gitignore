@@ -1,0 +1,13 @@
+# Built tool programs (rebuild with Tools/build_tools.ps1)
+Tools/bin/
+
+# Delivery zips and preview copies (made by Tools/make_zip.ps1 and Tools/ScreenMock)
+Delivery/
+
+# OS / editor clutter
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# Local Claude Code settings (personal, not part of the project)
+.claude/

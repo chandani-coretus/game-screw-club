@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "id": 13,
+  "chapter": 1,
+  "name": "Nuts About Wood",
+  "challenge": false,
+  "holes": [[3, 4], [5, 6], [0, 1], [0, 4], [1, 0], [3, 0], [5, 4]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 3,
+      "path": [[3, 4], [5, 6]],
+      "holes": [[3, 4], [5, 6]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 4,
+      "path": [[0, 1], [0, 4]],
+      "holes": [[0, 1], [0, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 1,
+      "path": [[3, 4], [5, 6]],
+      "holes": [[3, 4], [5, 6]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 0,
+      "path": [[1, 0], [3, 0]],
+      "holes": [[1, 0], [3, 0]]
+    }
+  ],
+  "screws": [0, 1, 2, 3, 4, 5],
+  "solution": {
+    "moves": 6,
+    "path": [[0, 6], [1, 0], [3, 1], [2, 3], [4, 2], [5, 4]],
+    "states": 246,
+    "exhaustive": true,
+    "deadEndShare": 0.049
+  },
+  "difficulty": 3.5,
+  "stars": {
+    "three": 8,
+    "two": 14
+  },
+  "frame": [-0.5, -2.5, 6.158, 6.5],
+  "source": "generated (seed 2027), reviewed"
+}

@@ -1,0 +1,391 @@
+// Screw Club - the interface root: canvas, notch-safe area, layers, board taps, tutorial hand,
+// combo messages, screen fades, and the list of screens and pop-ups.
+
+using System;
+using System.Collections.Generic;
+using ScrewClub.Game;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace ScrewClub.UI
+{
+    public sealed class UIRoot : MonoBehaviour
+    {
+        public const float RefWidth = 1080, RefHeight = 1920;
+        public const float HudTop = 250;     // reference pixels kept free for the top bar
+        public const float HudBottom = 290;  // reference pixels kept free at the bottom (hints now, boosters in Stage 2)
+
+        public Canvas Canvas { get; private set; }
+        public RectTransform Safe { get; private set; }
+        public TutorialHand Hand { get; private set; }
+
+        public SplashScreen Splash { get; private set; }
+        public HomeScreen Home { get; private set; }
+        public HudScreen Hud { get; private set; }
+        public SettingsPopup Settings { get; private set; }
+        public LevelCompletePopup Complete { get; private set; }
+        public MessagePopup Stuck { get; private set; }
+        public MessagePopup TimeUp { get; private set; }
+        public MessagePopup Quit { get; private set; }
+
+        private CanvasScaler _scaler;
+        private RectTransform _screens, _popups, _fx, _popupFx, _fadeLayer;
+        private Image _fade;
+        private BoardTouch _touch;
+        private GameRoot R;
+        private readonly List<Popup> _allPopups = new List<Popup>();
+
+        public float ScaleFactor
+        {
+            get
+            {
+                float match = _scaler != null ? _scaler.matchWidthOrHeight : 0;
+                float lw = Mathf.Log(Screen.width / RefWidth, 2), lh = Mathf.Log(Screen.height / RefHeight, 2);
+                return Mathf.Pow(2, Mathf.Lerp(lw, lh, match));
+            }
+        }
+
+        public float TopReservedPx { get { return HudTop * ScaleFactor; } }
+        public float BottomReservedPx { get { return HudBottom * ScaleFactor; } }
+
+        public void Build(GameRoot root)
+        {
+            R = root;
+            gameObject.layer = 5;
+            Canvas = gameObject.AddComponent<Canvas>();
+            Canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            Canvas.sortingOrder = 10;
+            _scaler = gameObject.AddComponent<CanvasScaler>();
+            _scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            _scaler.referenceResolution = new Vector2(RefWidth, RefHeight);
+            _scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            _scaler.referencePixelsPerUnit = 100;
+            UpdateMatch();
+            gameObject.AddComponent<GraphicRaycaster>();
+
+            var rt = (RectTransform)transform;
+            _touch = UIKit.Stretch(UIKit.Rect(rt, "BoardTouch")).gameObject.AddComponent<BoardTouch>();
+            _touch.color = new Color(0, 0, 0, 0);
+            _touch.OnTap = delegate (Vector2 p) { if (R.Game != null) R.Game.OnBoardTap(p); };
+            _touch.gameObject.SetActive(false);
+
+            Safe = UIKit.Stretch(UIKit.Rect(rt, "SafeArea"));
+            Safe.gameObject.AddComponent<SafeArea>();
+            _screens = UIKit.Stretch(UIKit.Rect(Safe, "Screens"));
+            _fx = UIKit.Stretch(UIKit.Rect(Safe, "Fx"));
+            _popups = UIKit.Stretch(UIKit.Rect(Safe, "Popups"));
+            _popupFx = UIKit.Stretch(UIKit.Rect(Safe, "PopupFx")); // confetti and flying rewards, drawn above windows
+            _fadeLayer = UIKit.Stretch(UIKit.Rect(rt, "Fade"));
+            _fade = UIKit.Image(_fadeLayer, "Black", "white", true);
+            _fade.preserveAspect = false;
+            UIKit.Stretch(_fade.rectTransform);
+            _fade.color = new Color(0.12f, 0.07f, 0.04f, 0);
+            _fade.raycastTarget = false;
+
+            Hud = New<HudScreen>(_screens, "Hud"); Hud.Build(R);
+            Home = New<HomeScreen>(_screens, "Home"); Home.Build(R);
+            Splash = New<SplashScreen>(_screens, "Splash"); Splash.Build(R);
+
+            Hand = New<TutorialHand>(_fx, "TutorialHand"); Hand.Build(R, this);
+
+            Settings = AddPopup(New<SettingsPopup>(_popups, "Settings")); Settings.Build(R);
+            Complete = AddPopup(New<LevelCompletePopup>(_popups, "LevelComplete")); Complete.Build(R, _popupFx);
+            Stuck = AddPopup(New<MessagePopup>(_popups, "Stuck"));
+            Stuck.Build("No Moves Left", "The planks are stuck.\nGive it another go!", "icon_restart", "Try Again", "green",
+                delegate { Stuck.Close(); R.Game.Restart(); }, "Home", delegate { Stuck.Close(); R.GoHome(); });
+            TimeUp = AddPopup(New<MessagePopup>(_popups, "TimeUp"));
+            TimeUp.Build("Time's Up!", "So close! Your retry is free.", "icon_clock", "Retry", "green",
+                delegate { TimeUp.Close(); R.Game.Restart(); }, "Home", delegate { TimeUp.Close(); R.GoHome(); });
+            TimeUp.BackCloses = false;
+            Quit = AddPopup(New<MessagePopup>(_popups, "Quit"));
+            Quit.Build("Leaving?", "Your progress is saved.\nSee you soon at the club!", "icon_home", "Stay", "green",
+                delegate { Quit.Close(); }, "Quit", delegate { R.QuitApp(); });
+        }
+
+        private T New<T>(Transform parent, string name) where T : Component
+        {
+            RectTransform rt = UIKit.Stretch(UIKit.Rect(parent, name));
+            return rt.gameObject.AddComponent<T>();
+        }
+
+        private T AddPopup<T>(T p) where T : Popup
+        {
+            _allPopups.Add(p);
+            return p;
+        }
+
+        private void UpdateMatch()
+        {
+            // Phones (tall): fit the width. Tablets (wider than 9:16): fit the height so nothing gets too big.
+            float aspect = Screen.width / (float)Mathf.Max(1, Screen.height);
+            _scaler.matchWidthOrHeight = aspect > RefWidth / RefHeight + 0.01f ? 1f : 0f;
+        }
+
+        private int _lastW, _lastH;
+        private void Update()
+        {
+            if (Screen.width != _lastW || Screen.height != _lastH)
+            {
+                _lastW = Screen.width; _lastH = Screen.height;
+                UpdateMatch();
+            }
+        }
+
+        // ------------------------------------------------------------------ screens
+
+        public void ShowSplash() { HideAllScreens(); Splash.Show(); }
+
+        public void ShowHome()
+        {
+            HideAllScreens();
+            _touch.gameObject.SetActive(false);
+            Home.Show();
+        }
+
+        public void ShowHud()
+        {
+            HideAllScreens();
+            _touch.gameObject.SetActive(true);
+            Hud.Show();
+        }
+
+        private void HideAllScreens()
+        {
+            Splash.Hide(); Home.Hide(); Hud.Hide();
+            SetHint(null);
+            Hand.Hide();
+            foreach (Popup p in _allPopups) if (p.IsOpen) p.Close();
+        }
+
+        /// <summary>Fades to the wood colour, runs 'middle', and fades back in.</summary>
+        public bool InTransition { get; private set; }
+
+        public void Transition(Action middle)
+        {
+            if (InTransition) return; // one at a time (e.g. "Next" and the back key pressed together)
+            InTransition = true;
+            _fade.raycastTarget = true;
+            Tween.Run(0.22f, delegate (float t) { _fade.color = new Color(0.12f, 0.07f, 0.04f, t); }, Ease.InQuad, delegate
+            {
+                try
+                {
+                    if (middle != null) middle();
+                }
+                catch (Exception e) { Debug.LogException(e); }
+                finally
+                {
+                    // always fade back in, even if something went wrong, so the screen never stays dark
+                    Tween.Run(0.3f, delegate (float t) { _fade.color = new Color(0.12f, 0.07f, 0.04f, 1 - t); }, Ease.OutQuad,
+                        delegate { _fade.raycastTarget = false; InTransition = false; }, this, true, 0.05f);
+                }
+            }, this);
+        }
+
+        // ------------------------------------------------------------------ pop-ups
+
+        public void OpenPause()
+        {
+            if (Settings.IsOpen || InTransition || R.Game.Phase != PlayPhase.Playing) return;
+            R.Game.SetPaused(true);
+            Settings.OpenFor(true);
+        }
+
+        public void OpenSettings() { Settings.OpenFor(false); }
+
+        public void ShowStuck() { Stuck.Open(); }
+        public void ShowTimeUp() { TimeUp.Open(); }
+        public void ShowLevelComplete(LevelResult res)
+        {
+            // the top bar steps aside so the coin, wood and star totals can fly to the top of the screen
+            Hud.Hide();
+            Hand.Hide();
+            Complete.Show(res);
+        }
+        public void ShowQuit() { Quit.Open(); }
+
+        public bool AnyPopupOpen
+        {
+            get
+            {
+                foreach (Popup p in _allPopups) if (p.IsOpen) return true;
+                return false;
+            }
+        }
+
+        /// <summary>Android back button. Returns true if a pop-up or screen handled it.</summary>
+        public bool HandleBack()
+        {
+            for (int i = _popups.childCount - 1; i >= 0; i--)
+            {
+                var p = _popups.GetChild(i).GetComponent<Popup>();
+                if (p != null && p.IsOpen) return p.OnBack();
+            }
+            return false;
+        }
+
+        // ------------------------------------------------------------------ in-game extras
+
+        public void SetHint(string text) { Hud.SetHint(text); }
+
+        public Vector2 WorldToCanvas(Vector3 world, RectTransform space)
+        {
+            Vector2 screen = R.Camera.WorldToScreen(world);
+            Vector2 local;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(space, screen, null, out local);
+            return local;
+        }
+
+        private static readonly string[] ComboWords = { "Nice!", "Great!", "Super!", "Amazing!", "Woodtastic!" };
+
+        public void ShowCombo(int combo, Vector3 world)
+        {
+            int i = Mathf.Clamp(combo - 2, 0, ComboWords.Length - 1);
+            R.Audio.Play("sfx_combo", 0.9f, 1f + 0.09f * Mathf.Min(combo - 2, 6));
+            TextMeshProUGUI t = UIKit.Text(_fx, "Combo", ComboWords[i], 96 + 8 * i, TextStyle.Title, Color.white);
+            t.colorGradient = new VertexGradient(new Color32(255, 246, 170, 255), new Color32(255, 246, 170, 255), new Color32(255, 170, 60, 255), new Color32(255, 170, 60, 255));
+            t.enableVertexGradient = true;
+            UIKit.Wrap(t, false);
+            RectTransform rt = t.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(900, 160);
+            Vector2 start = WorldToCanvas(world, _fx);
+            start.x = Mathf.Clamp(start.x, -260, 260);
+            rt.anchoredPosition = start;
+            rt.localRotation = Quaternion.Euler(0, 0, UnityEngine.Random.Range(-6f, 6f));
+            Tween.Run(1.1f, delegate (float k)
+            {
+                float s = k < 0.25f ? Tween.Evaluate(Ease.OutBack, k / 0.25f) : 1f;
+                rt.localScale = Vector3.one * s;
+                rt.anchoredPosition = start + new Vector2(0, 160 * k);
+                t.alpha = k < 0.7f ? 1 : 1 - (k - 0.7f) / 0.3f;
+            }, Ease.Linear, delegate { Destroy(rt.gameObject); }, rt);
+        }
+
+        public RectTransform FxLayer { get { return _fx; } }
+    }
+
+    /// <summary>Invisible full-screen layer under the interface; taps here go to the board.
+    /// Because it sits under the buttons, a tap on a button never reaches the board.</summary>
+    public sealed class BoardTouch : Graphic, IPointerDownHandler
+    {
+        public Action<Vector2> OnTap;
+        private int _activePointer = int.MinValue;
+        private float _activeSince;
+
+        protected override void OnPopulateMesh(VertexHelper vh) { vh.Clear(); } // draws nothing, still catches taps
+
+        public void OnPointerDown(PointerEventData e)
+        {
+            // one finger at a time: a second finger touching within a moment is ignored
+            if (_activePointer != int.MinValue && _activePointer != e.pointerId && Time.unscaledTime - _activeSince < 0.15f) return;
+            _activePointer = e.pointerId;
+            _activeSince = Time.unscaledTime;
+            if (OnTap != null) OnTap(e.position);
+        }
+    }
+
+    /// <summary>Keeps its children inside the notch-free part of the screen.</summary>
+    public sealed class SafeArea : MonoBehaviour
+    {
+        private Rect _last;
+        private Vector2Int _lastSize;
+
+        private void OnEnable() { Apply(); }
+
+        private void Update()
+        {
+            if (Screen.safeArea != _last || _lastSize.x != Screen.width || _lastSize.y != Screen.height) Apply();
+        }
+
+        private void Apply()
+        {
+            Rect s = Screen.safeArea;
+            _last = s;
+            _lastSize = new Vector2Int(Screen.width, Screen.height);
+            if (Screen.width <= 0 || Screen.height <= 0) return;
+            var rt = (RectTransform)transform;
+            rt.anchorMin = new Vector2(s.xMin / Screen.width, s.yMin / Screen.height);
+            rt.anchorMax = new Vector2(s.xMax / Screen.width, s.yMax / Screen.height);
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+        }
+    }
+
+    /// <summary>Pointing hand used in the tutorial levels. Follows a point on the board.</summary>
+    public sealed class TutorialHand : MonoBehaviour
+    {
+        private RectTransform _rt, _hand, _ring;
+        private Image _ringImg, _handImg;
+        private UIRoot _ui;
+        private Vector3 _world;
+        private bool _shown;
+        private float _shownAt, _delay;
+        private float _nudge;
+
+        public void Build(GameRoot root, UIRoot ui)
+        {
+            _ui = ui;
+            _rt = (RectTransform)transform;
+            _rt.anchorMin = _rt.anchorMax = new Vector2(0.5f, 0.5f);
+            _rt.sizeDelta = Vector2.zero;
+            _ringImg = UIKit.Image(_rt, "Ring", "hole_glow");
+            _ring = _ringImg.rectTransform;
+            UIKit.Place(_ring, 0.5f, 0.5f, 0, 0, 150, 150);
+            _handImg = UIKit.Image(_rt, "Hand", "icon_hand");
+            _hand = _handImg.rectTransform;
+            _hand.anchorMin = _hand.anchorMax = new Vector2(0.5f, 0.5f);
+            _hand.pivot = new Vector2(0.42f, 0.95f); // fingertip
+            _hand.sizeDelta = new Vector2(170, 170);
+            gameObject.SetActive(false);
+        }
+
+        public void PointAt(Vector3 world, float delay)
+        {
+            _world = world;
+            _delay = delay;
+            if (!_shown) _shownAt = Time.unscaledTime;
+            else _shownAt = Time.unscaledTime - 0.3f;
+            _shown = true;
+            gameObject.SetActive(true);
+            Place();
+        }
+
+        public void Hide()
+        {
+            _shown = false;
+            gameObject.SetActive(false);
+        }
+
+        /// <summary>The player tapped something else: wiggle to draw attention.</summary>
+        public void Nudge()
+        {
+            _nudge = 0.4f;
+            if (GameRoot.I != null) GameRoot.I.Audio.Play("sfx_tap_blocked", 0.4f, 1.2f);
+        }
+
+        private void Place()
+        {
+            var parent = (RectTransform)_rt.parent;
+            _rt.anchoredPosition = _ui.WorldToCanvas(_world, parent);
+        }
+
+        private void Update()
+        {
+            if (!_shown) return;
+            Place();
+            float t = Time.unscaledTime - _shownAt - _delay;
+            float a = Mathf.Clamp01(t * 4f);
+            _handImg.color = new Color(1, 1, 1, a);
+            float cycle = Mathf.Repeat(Mathf.Max(0, t), 1.1f) / 1.1f;
+            float press = cycle < 0.35f ? Mathf.Sin(cycle / 0.35f * Mathf.PI) : 0f;
+            float wob = 0;
+            if (_nudge > 0) { _nudge -= Time.unscaledDeltaTime; wob = Mathf.Sin(_nudge * 50f) * 14f * _nudge / 0.4f; }
+            _hand.anchoredPosition = new Vector2(8 + wob, -6 - 34 * (1 - press));
+            _hand.localScale = Vector3.one * (1 - 0.08f * press);
+            float ringK = cycle < 0.35f ? 0 : (cycle - 0.35f) / 0.65f;
+            _ring.localScale = Vector3.one * (0.6f + 0.8f * ringK);
+            _ringImg.color = new Color(1, 0.95f, 0.6f, a * (1 - ringK) * 0.9f);
+        }
+    }
+}

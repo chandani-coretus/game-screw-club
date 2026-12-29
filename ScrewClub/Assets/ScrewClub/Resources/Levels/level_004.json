@@ -1,0 +1,39 @@
+{
+  "format": 1,
+  "id": 4,
+  "chapter": 1,
+  "name": "Easy Does It",
+  "challenge": false,
+  "holes": [[0, 1], [2, 3], [2, 0], [2, 1], [4, 2]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 5,
+      "path": [[0, 1], [2, 3]],
+      "holes": [[0, 1], [2, 3]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 2,
+      "path": [[2, 0], [2, 3]],
+      "holes": [[2, 0], [2, 1], [2, 3]]
+    }
+  ],
+  "screws": [0, 1, 2],
+  "solution": {
+    "moves": 3,
+    "path": [[0, 4], [1, 0], [2, 1]],
+    "states": 70,
+    "exhaustive": true,
+    "deadEndShare": 0.014
+  },
+  "difficulty": 1.8,
+  "stars": {
+    "three": 4,
+    "two": 8
+  },
+  "frame": [-0.658, -3.5, 4.5, 3.5],
+  "source": "generated (seed 2027), reviewed"
+}

@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "id": 2,
+  "chapter": 1,
+  "name": "Over and Under",
+  "challenge": false,
+  "tutorial": true,
+  "holes": [[1, 4], [5, 4], [3, 7], [3, 1], [3, 4], [6, 8]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 0,
+      "path": [[1, 4], [5, 4]],
+      "holes": [[1, 4], [5, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 2,
+      "path": [[3, 7], [3, 1]],
+      "holes": [[3, 7], [3, 4], [3, 1]]
+    }
+  ],
+  "screws": [0, 1, 2, 3],
+  "solution": {
+    "moves": 4,
+    "path": [[0, 5], [1, 0], [2, 1], [3, 2]],
+    "states": 139,
+    "exhaustive": true,
+    "deadEndShare": 0
+  },
+  "difficulty": 2.2,
+  "stars": {
+    "three": 6,
+    "two": 10
+  },
+  "frame": [0.155, -5.5, 6.5, 8.5],
+  "source": "handmade tutorial: planks on different layers; a hole under a plank is blocked"
+}

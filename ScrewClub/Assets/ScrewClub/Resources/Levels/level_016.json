@@ -1,0 +1,60 @@
+{
+  "format": 1,
+  "id": 16,
+  "chapter": 1,
+  "name": "Timber Tangle",
+  "challenge": false,
+  "holes": [[1, 4], [2, 4], [3, 4], [5, 0], [5, 1], [5, 3], [0, 3], [4, 3], [5, 5], [4, 4], [3, 3]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 0,
+      "path": [[1, 4], [3, 4]],
+      "holes": [[1, 4], [2, 4], [3, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 1,
+      "path": [[5, 0], [5, 3]],
+      "holes": [[5, 0], [5, 1], [5, 3]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 2,
+      "path": [[0, 3], [4, 3]],
+      "holes": [[0, 3], [4, 3]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 1,
+      "path": [[5, 3], [5, 5]],
+      "holes": [[5, 3], [5, 5]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 0,
+      "path": [[2, 4], [4, 4]],
+      "holes": [[2, 4], [4, 4]]
+    }
+  ],
+  "screws": [0, 1, 4, 5, 6, 7, 8, 9],
+  "solution": {
+    "moves": 9,
+    "path": [[6, 3], [0, 6], [1, 10], [7, 0], [9, 7], [4, 1], [5, 2], [3, 9], [8, 3]],
+    "states": 5342,
+    "exhaustive": true,
+    "deadEndShare": 0.02
+  },
+  "difficulty": 5.3,
+  "stars": {
+    "three": 12,
+    "two": 20
+  },
+  "frame": [-0.5, -3.5, 5.656, 5.5],
+  "source": "generated (seed 2027), reviewed"
+}

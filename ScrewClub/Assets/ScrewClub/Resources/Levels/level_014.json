@@ -1,0 +1,60 @@
+{
+  "format": 1,
+  "id": 14,
+  "chapter": 1,
+  "name": "Hanging Around",
+  "challenge": false,
+  "holes": [[5, 2], [5, 4], [1, 4], [3, 4], [0, 4], [0, 6], [1, 6], [3, 0], [2, 2], [0, 5]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 5,
+      "path": [[5, 2], [5, 4]],
+      "holes": [[5, 2], [5, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 2,
+      "path": [[1, 4], [3, 4]],
+      "holes": [[1, 4], [3, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 1,
+      "path": [[0, 4], [0, 6]],
+      "holes": [[0, 4], [0, 6]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 2,
+      "path": [[1, 6], [3, 4]],
+      "holes": [[1, 6], [3, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 1,
+      "path": [[3, 0], [5, 2]],
+      "holes": [[3, 0], [5, 2]]
+    }
+  ],
+  "screws": [0, 1, 2, 3, 4, 5, 6, 7],
+  "solution": {
+    "moves": 8,
+    "path": [[1, 8], [0, 1], [2, 0], [3, 2], [5, 3], [4, 5], [6, 4], [7, 6]],
+    "states": 4467,
+    "exhaustive": true,
+    "deadEndShare": 0.018
+  },
+  "difficulty": 4.5,
+  "stars": {
+    "three": 11,
+    "two": 18
+  },
+  "frame": [-0.5, -3.329, 5.5, 6.5],
+  "source": "generated (seed 2027), reviewed"
+}

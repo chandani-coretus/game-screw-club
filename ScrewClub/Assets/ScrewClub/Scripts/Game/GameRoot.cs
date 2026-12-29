@@ -1,0 +1,217 @@
+// Screw Club - starts the game and moves between Splash, Home and levels.
+// It lives in the Main scene (created by "Screw Club > Set Up Project"). If someone presses Play in a
+// Main scene without it, it creates itself.
+
+using ScrewClub.Core;
+using ScrewClub.Services;
+using ScrewClub.UI;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
+#endif
+
+namespace ScrewClub.Game
+{
+    public sealed class GameRoot : MonoBehaviour
+    {
+        public static GameRoot I { get; private set; }
+
+        public SaveService Save { get; private set; }
+        public AudioService Audio { get; private set; }
+        public HapticsService Haptics { get; private set; }
+        public LevelRepository Levels { get; private set; }
+        public CameraRig Camera { get; private set; }
+        public Board Board { get; private set; }
+        public GameController Game { get; private set; }
+        public UIRoot UI { get; private set; }
+
+        private bool _inLevel;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void AutoCreate()
+        {
+            if (I != null || FindAnyObjectByType<GameRoot>() != null) return;
+            if (SceneManager.GetActiveScene().name != "Main") return;
+            new GameObject("GameRoot").AddComponent<GameRoot>();
+        }
+
+        private void Awake()
+        {
+            if (I != null && I != this) { Destroy(gameObject); return; }
+            I = this;
+            DontDestroyOnLoad(gameObject);
+            Application.targetFrameRate = 60;
+            QualitySettings.vSyncCount = 0;
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;
+
+            Save = new SaveService();
+            Save.Load();
+            Levels = new LevelRepository();
+            Haptics = new HapticsService(Save);
+            Audio = new GameObject("Audio").AddComponent<AudioService>();
+            Audio.transform.SetParent(transform, false);
+            Audio.Init(Save);
+
+            Camera cam = UnityEngine.Camera.main;
+            if (cam == null)
+            {
+                var camGo = new GameObject("Main Camera");
+                camGo.tag = "MainCamera";
+                cam = camGo.AddComponent<Camera>();
+                camGo.AddComponent<AudioListener>();
+            }
+            cam.transform.SetParent(transform, false);
+            Camera = cam.gameObject.GetComponent<CameraRig>();
+            if (Camera == null) Camera = cam.gameObject.AddComponent<CameraRig>();
+
+            var world = new GameObject("World");
+            world.transform.SetParent(transform, false);
+            Fx.Init(world.transform);
+            Board = new GameObject("Board").AddComponent<Board>();
+            Board.transform.SetParent(world.transform, false);
+            Game = gameObject.AddComponent<GameController>();
+            Game.Init(this, Board);
+
+            EnsureEventSystem();
+            UI = new GameObject("UI").AddComponent<UIRoot>();
+            UI.transform.SetParent(transform, false);
+            UI.Build(this);
+        }
+
+        private void EnsureEventSystem()
+        {
+            if (FindAnyObjectByType<EventSystem>() != null) return;
+            var go = new GameObject("EventSystem");
+            go.transform.SetParent(transform, false);
+            go.AddComponent<EventSystem>();
+#if ENABLE_INPUT_SYSTEM
+            go.AddComponent<InputSystemUIInputModule>();
+#else
+            go.AddComponent<StandaloneInputModule>();
+#endif
+        }
+
+        private void Start()
+        {
+#if UNITY_EDITOR
+            // "Screw Club > Play Level..." in the editor: skip the splash and open that level directly.
+            int startAt = UnityEditor.EditorPrefs.GetInt("ScrewClub.StartLevel", 0);
+            if (startAt > 0)
+            {
+                UnityEditor.EditorPrefs.DeleteKey("ScrewClub.StartLevel");
+                if (startAt <= Levels.Count) { PlayLevel(startAt); return; }
+                Debug.LogWarning("Screw Club: level " + startAt + " does not exist yet (" + Levels.Count + " levels available).");
+            }
+#endif
+            Camera.SetBackground("bg_home", true);
+            UI.ShowSplash();
+            Audio.PlayMusic("music_home");
+            Tween.Delay(1.6f, delegate { UI.Transition(ShowHomeNow); }, this);
+        }
+
+        // ------------------------------------------------------------------ navigation
+
+        private void ShowHomeNow()
+        {
+            if (_inLevel) { Game.End(); _inLevel = false; }
+            Camera.SetBackground("bg_home", true);
+            UI.ShowHome();
+            Audio.PlayMusic("music_home");
+        }
+
+        public void GoHome()
+        {
+            Game.SetPaused(false);
+            UI.Transition(ShowHomeNow);
+        }
+
+        /// <summary>Plays the level the Play button shows (the next unfinished one).</summary>
+        public void PlayNext()
+        {
+            int count = Levels.Count;
+            if (count == 0) { Debug.LogError("Screw Club: no levels found in Resources/Levels"); return; }
+            int id = Mathf.Clamp(Save.Data.nextLevel, 1, count);
+            // from the Level Complete window on the last level: go home instead
+            if (_inLevel && Game.Level != null && Game.Level.Id >= count && Game.Phase == PlayPhase.Won) { GoHome(); return; }
+            PlayLevel(id);
+        }
+
+        public void Replay()
+        {
+            if (Game.Level != null) PlayLevel(Game.Level.Id);
+        }
+
+        public void PlayLevel(int id)
+        {
+            LevelDef L = Levels.Load(id);
+            if (L == null) return;
+            UI.Transition(delegate
+            {
+                _inLevel = true;
+                Camera.SetBackground("bg_workshop", true);
+                Game.Begin(L);
+                UI.ShowHud();
+                Game.RefreshTutorial();
+                Audio.PlayMusic("music_game");
+            });
+        }
+
+        public void OnLevelWon(LevelResult res)
+        {
+            Save.RecordWin(res.Level.Id, res.Stars, res.Moves, res.Coins, res.Wood, Levels.Count);
+            UI.ShowLevelComplete(res);
+        }
+
+        public void QuitApp()
+        {
+            Save.Flush();
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
+        // ------------------------------------------------------------------ device events
+
+        private void Update()
+        {
+            if (BackPressed() && !UI.InTransition)
+            {
+                if (UI.HandleBack()) return;
+                if (_inLevel && Game.Phase == PlayPhase.Playing) UI.OpenPause();
+                else if (UI.Home.Visible) UI.ShowQuit();
+            }
+        }
+
+        private static bool BackPressed()
+        {
+#if ENABLE_INPUT_SYSTEM
+            // Android's back button arrives as the Escape key.
+            return Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
+#else
+            return Input.GetKeyDown(KeyCode.Escape);
+#endif
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (!paused) return;
+            if (Game != null) Game.OnAppBackground();
+            if (Save != null) Save.Flush();
+        }
+
+        private void OnApplicationFocus(bool focus)
+        {
+            if (!focus && Save != null) Save.Flush();
+        }
+
+        private void OnApplicationQuit()
+        {
+            if (Save != null) Save.Flush();
+        }
+    }
+}

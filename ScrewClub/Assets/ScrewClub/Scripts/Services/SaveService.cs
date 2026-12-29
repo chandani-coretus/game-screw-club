@@ -1,0 +1,155 @@
+// Screw Club - progress and settings, saved on the device only (no backend needed).
+// File: Application.persistentDataPath/screwclub_save.json, written safely (temp file + swap).
+
+using System;
+using System.IO;
+using UnityEngine;
+
+namespace ScrewClub.Services
+{
+    [Serializable]
+    public sealed class PlayerData
+    {
+        public int version = 1;
+        public int nextLevel = 1;            // the level the Play button opens (highest unlocked)
+        public int[] stars = new int[300];   // best stars per level (index = level - 1)
+        public int[] bestMoves = new int[300];
+        public int coins = 50;
+        public int wood = 0;
+        public int levelsCompleted = 0;
+
+        // settings
+        public bool sound = true;
+        public bool music = true;
+        public bool vibration = true;
+
+        // boosters (used from Stage 2): three of each for free
+        public int undo = 3, extraHole = 3, hammer = 3, hint = 3, extraTime = 3;
+
+        // stats for future badges (Stage 3)
+        public int noUndoWins = 0;
+        public int bestCombo = 0;
+        public string lastPlayDate = "";
+        public int playDayStreak = 0;
+        public string firstPlayDate = "";
+
+        public int TotalStars
+        {
+            get
+            {
+                int s = 0;
+                foreach (int v in stars) s += v;
+                return s;
+            }
+        }
+    }
+
+    public sealed class SaveService
+    {
+        private const string FileName = "screwclub_save.json";
+        public PlayerData Data { get; private set; }
+        private bool _dirty;
+
+        public string FilePath { get { return Path.Combine(Application.persistentDataPath, FileName); } }
+
+        public event Action Changed;
+
+        public void Load()
+        {
+            Data = null;
+            try
+            {
+                // an interrupted save can leave only the temp file: use it
+                if (!File.Exists(FilePath) && File.Exists(FilePath + ".tmp")) File.Move(FilePath + ".tmp", FilePath);
+                if (File.Exists(FilePath))
+                {
+                    string json = File.ReadAllText(FilePath);
+                    Data = JsonUtility.FromJson<PlayerData>(json);
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("Screw Club: save file could not be read, starting fresh. " + e.Message);
+                try { File.Copy(FilePath, FilePath + ".broken", true); } catch (Exception) { }
+                Data = null;
+            }
+            if (Data == null) Data = new PlayerData();
+            if (Data.stars == null || Data.stars.Length < 300) Data.stars = Resize(Data.stars, 300);
+            if (Data.bestMoves == null || Data.bestMoves.Length < 300) Data.bestMoves = Resize(Data.bestMoves, 300);
+            if (Data.nextLevel < 1) Data.nextLevel = 1;
+            TrackPlayDay();
+        }
+
+        private static int[] Resize(int[] a, int n)
+        {
+            var r = new int[n];
+            if (a != null) Array.Copy(a, r, Math.Min(a.Length, n));
+            return r;
+        }
+
+        private void TrackPlayDay()
+        {
+            string today = DateTime.Now.ToString("yyyy-MM-dd");
+            if (string.IsNullOrEmpty(Data.firstPlayDate)) Data.firstPlayDate = today;
+            if (Data.lastPlayDate == today) return;
+            DateTime last;
+            if (DateTime.TryParse(Data.lastPlayDate, out last) && (DateTime.Now.Date - last.Date).TotalDays <= 1.01) Data.playDayStreak++;
+            else Data.playDayStreak = 1;
+            Data.lastPlayDate = today;
+            MarkDirty();
+        }
+
+        public void MarkDirty()
+        {
+            _dirty = true;
+            if (Changed != null) Changed();
+        }
+
+        /// <summary>Writes to disk now if anything changed.</summary>
+        public void Flush()
+        {
+            if (!_dirty || Data == null) return;
+            try
+            {
+                string json = JsonUtility.ToJson(Data, true);
+                string tmp = FilePath + ".tmp";
+                File.WriteAllText(tmp, json);
+                if (!File.Exists(FilePath)) File.Move(tmp, FilePath);
+                else
+                {
+                    try { File.Replace(tmp, FilePath, null); } // swaps in one step
+                    catch (Exception) { File.Delete(FilePath); File.Move(tmp, FilePath); } // platforms without Replace
+                }
+                _dirty = false;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("Screw Club: could not save progress. " + e.Message);
+            }
+        }
+
+        /// <summary>Records a finished level. Returns true if this was the first time it was completed.</summary>
+        public bool RecordWin(int levelId, int stars, int moves, int coins, int wood, int levelCount)
+        {
+            int i = levelId - 1;
+            bool first = Data.stars[i] == 0;
+            if (stars > Data.stars[i]) Data.stars[i] = stars;
+            if (Data.bestMoves[i] == 0 || moves < Data.bestMoves[i]) Data.bestMoves[i] = moves;
+            Data.coins += coins;
+            Data.wood += wood;
+            if (first) Data.levelsCompleted++;
+            // Unlock the next level (on the last available level the Play button stays on it).
+            if (levelId >= Data.nextLevel) Data.nextLevel = Math.Min(levelId + 1, Math.Max(1, levelCount));
+            MarkDirty();
+            Flush();
+            return first;
+        }
+
+        public void ResetAll()
+        {
+            Data = new PlayerData();
+            MarkDirty();
+            Flush();
+        }
+    }
+}
