@@ -18,7 +18,7 @@ import urllib.request
 
 API = os.environ.get("API_BASE", "https://www.blueferal.com/api/v1")
 GAME = "screw_club"
-BUNDLE = "com.blueferal.skrewclub"
+BUNDLE = "com.blueferal.screwclub"
 LEVELS_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "ScrewClub", "Assets", "ScrewClub", "Resources", "Levels")
 
 GOOGLE_WEB = "157104283296-enu4i6iido3ashrbu4p20t6mhphcl14b.apps.googleusercontent.com"

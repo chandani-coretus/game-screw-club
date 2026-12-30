@@ -31,7 +31,7 @@ namespace ScrewClub.EditorTools
         public const string SpriteMat = Root + "/Resources/Materials/SpriteUnlit.mat";
         public const string UrpAsset = Root + "/Settings/ScrewClubURP.asset";
         public const string UrpRenderer = Root + "/Settings/ScrewClub2DRenderer.asset";
-        public const string AppId = "com.blueferal.skrewclub";
+        public const string AppId = "com.blueferal.screwclub";
         public const string ExpectedUnity = "6000.3";
 
         private static readonly List<string> Log = new List<string>();

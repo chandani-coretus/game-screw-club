@@ -170,8 +170,8 @@ PlayerSettings:
   androidMaxAspectRatio: 2.4
   androidMinAspectRatio: 1
   applicationIdentifier:
-    Android: com.blueferal.skrewclub
-    iPhone: com.blueferal.skrewclub
+    Android: com.blueferal.screwclub
+    iPhone: com.blueferal.screwclub
   buildNumber:
     Standalone: 0
     VisionOS: 0
