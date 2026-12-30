@@ -13,7 +13,7 @@ $scripts = Join-Path $root "ScrewClub\Assets\ScrewClub"
 $out = Join-Path $root "Tools\bin"
 New-Item -ItemType Directory -Force $out | Out-Null
 
-$stubs = @("$here\StubsEngine.cs", "$here\StubsUI.cs")
+$stubs = @("$here\StubsEngine.cs", "$here\StubsEngine3D.cs", "$here\StubsUI.cs")
 $runtime = Get-ChildItem -Recurse -Filter *.cs (Join-Path $scripts "Scripts") | ForEach-Object { $_.FullName }
 $editor = Get-ChildItem -Recurse -Filter *.cs (Join-Path $scripts "Editor") | ForEach-Object { $_.FullName }
 $tests = Get-ChildItem -Recurse -Filter *.cs (Join-Path $scripts "Tests") | ForEach-Object { $_.FullName }

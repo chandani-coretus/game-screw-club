@@ -2,6 +2,7 @@
 // It lives in the Main scene (created by "Screw Club > Set Up Project"). If someone presses Play in a
 // Main scene without it, it creates itself.
 
+using System;
 using ScrewClub.Core;
 using ScrewClub.Services;
 using ScrewClub.UI;
@@ -26,9 +27,12 @@ namespace ScrewClub.Game
         public CameraRig Camera { get; private set; }
         public Board Board { get; private set; }
         public GameController Game { get; private set; }
+        public Lighting3D Lighting { get; private set; }
+        public HomeWorld Home3D { get; private set; }
         public UIRoot UI { get; private set; }
 
         private bool _inLevel;
+        private bool _justWon;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void AutoCreate()
@@ -69,7 +73,13 @@ namespace ScrewClub.Game
 
             var world = new GameObject("World");
             world.transform.SetParent(transform, false);
+            Lighting = world.AddComponent<Lighting3D>();
+            Lighting.Init();
+            Quality3D.Apply(Save.Data.quality, Lighting.Sun, cam);
             Fx.Init(world.transform);
+            Home3D = new GameObject("Home").AddComponent<HomeWorld>();
+            Home3D.transform.SetParent(world.transform, false);
+            Home3D.Build(this);
             Board = new GameObject("Board").AddComponent<Board>();
             Board.transform.SetParent(world.transform, false);
             Game = gameObject.AddComponent<GameController>();
@@ -106,10 +116,14 @@ namespace ScrewClub.Game
                 Debug.LogWarning("Screw Club: level " + startAt + " does not exist yet (" + Levels.Count + " levels available).");
             }
 #endif
-            Camera.SetBackground("bg_home", true);
+            // animated logo (about 1.5 s), then the clubhouse; a tap skips it
+            bool left = false;
+            Action leave = delegate { if (left) return; left = true; UI.Transition(ShowHomeNow); };
+            UI.Splash.Skip = leave;
             UI.ShowSplash();
+            Camera.SetSkyVisible(true);
             Audio.PlayMusic("music_home");
-            Tween.Delay(1.6f, delegate { UI.Transition(ShowHomeNow); }, this);
+            Tween.Delay(2.2f, delegate { leave(); }, this);
         }
 
         // ------------------------------------------------------------------ navigation
@@ -117,8 +131,12 @@ namespace ScrewClub.Game
         private void ShowHomeNow()
         {
             if (_inLevel) { Game.End(); _inLevel = false; }
-            Camera.SetBackground("bg_home", true);
+            Lighting.SetHomeLook(Home3D.Hour);
+            Home3D.Show(Save.Data.clubLevel, _justWon);
+            _justWon = false;
             UI.ShowHome();
+            Camera.SetSkyVisible(true);
+            Camera.FitHome(HomeWorld.FitMin, HomeWorld.FitMax, UI.HomeTopReservedPx, UI.HomeBottomReservedPx);
             Audio.PlayMusic("music_home");
         }
 
@@ -151,7 +169,9 @@ namespace ScrewClub.Game
             UI.Transition(delegate
             {
                 _inLevel = true;
-                Camera.SetBackground("bg_workshop", true);
+                Home3D.Hide();
+                Lighting.SetBoardLook();
+                Camera.SetSkyVisible(false);
                 Game.Begin(L);
                 UI.ShowHud();
                 Game.RefreshTutorial();
@@ -162,7 +182,35 @@ namespace ScrewClub.Game
         public void OnLevelWon(LevelResult res)
         {
             Save.RecordWin(res.Level.Id, res.Stars, res.Moves, res.Coins, res.Wood, Levels.Count);
+            _justWon = true;
             UI.ShowLevelComplete(res);
+        }
+
+        /// <summary>Graphics quality from Settings or the developer panel: 0 = Low, 1 = High. Rebuilds the current view.</summary>
+        public void SetQuality(int q)
+        {
+            Save.Data.quality = q;
+            Save.MarkDirty();
+            Save.Flush();
+            Quality3D.Apply(q, Lighting.Sun, Camera.Cam);
+            // the board keeps its current meshes; the new detail applies from the next level
+        }
+
+        /// <summary>Spends logs on the next clubhouse upgrade. Returns false if there are not enough logs.</summary>
+        public bool BuildNextUpgrade()
+        {
+            int next = Save.Data.clubLevel;
+            if (next >= ScrewClub.Geo.ClubUpgrades.Count) return false;
+            int cost = ScrewClub.Geo.ClubUpgrades.Costs[next];
+            if (Save.Data.wood < cost) return false;
+            Save.Data.wood -= cost;
+            Save.Data.clubLevel = next + 1;
+            Save.MarkDirty();
+            Save.Flush();
+            Home3D.SetClubLevel(Save.Data.clubLevel, true);
+            Audio.Play("sfx_win", 0.7f);
+            Haptics.Play(Haptic.Medium);
+            return true;
         }
 
         public void QuitApp()
@@ -212,6 +260,7 @@ namespace ScrewClub.Game
         private void OnApplicationQuit()
         {
             if (Save != null) Save.Flush();
+            Quality3D.Restore();
         }
     }
 }

@@ -3,7 +3,7 @@
 Made by the automatic level checker (`Tools/LevelChecker`), which uses the same rule code as the game.
 Every level is solved by trying all possible moves, without boosters. **Moves** is the fewest moves needed.
 
-Generated: 2026-12-29 16:39
+Generated: 2026-12-30 16:08
 
 **Result: 20 of 20 levels pass.**
 
@@ -22,7 +22,7 @@ Difficulty is 1 (very easy) to 10 (very hard). "Dead ends" is the share of reach
 | 9 | 1 | Normal | 4 | 7 | 3 | 7 | 3.9 | 0% | - | PASS |  |
 | 10 | 1 | Challenge | 3 | 5 | 3 | 5 | 2.9 | 0% | 65 s | PASS |  |
 | 11 | 1 | Normal | 4 | 7 | 3 | 7 | 4.1 | 5% | - | PASS |  |
-| 12 | 1 | Normal | 4 | 7 | 3 | 7 | 4.3 | 3% | - | PASS |  |
+| 12 | 1 | Normal | 5 | 10 | 3 | 10 | 5.1 | 1% | - | PASS |  |
 | 13 | 1 | Normal | 4 | 6 | 3 | 6 | 3.5 | 5% | - | PASS |  |
 | 14 | 1 | Normal | 5 | 8 | 3 | 8 | 4.5 | 2% | - | PASS |  |
 | 15 | 1 | Normal | 4 | 7 | 3 | 7 | 4.2 | 7% | - | PASS |  |

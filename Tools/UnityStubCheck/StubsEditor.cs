@@ -12,7 +12,8 @@ namespace UnityEditor
 
     public enum TextureImporterType { Sprite, Default }
     public enum SpriteImportMode { Single, Multiple }
-    public enum TextureImporterCompression { CompressedHQ, Uncompressed }
+    public enum TextureImporterCompression { Uncompressed, Compressed, CompressedHQ, CompressedLQ }
+    public enum TextureImporterAlphaSource { None, FromInput, FromGrayScale }
     public enum TextureImporterNPOTScale { None }
     public enum SpriteMeshType { FullRect, Tight }
     public sealed class TextureImporterSettings
@@ -34,6 +35,9 @@ namespace UnityEditor
         public TextureImporterCompression textureCompression { get; set; }
         public int maxTextureSize { get; set; }
         public TextureImporterNPOTScale npotScale { get; set; }
+        public bool sRGBTexture { get; set; }
+        public TextureImporterAlphaSource alphaSource { get; set; }
+        public int anisoLevel { get; set; }
         public void ReadTextureSettings(TextureImporterSettings s) { }
         public void SetTextureSettings(TextureImporterSettings s) { }
     }
@@ -56,6 +60,7 @@ namespace UnityEditor
 
     public static class AssetDatabase
     {
+        public static bool DeleteAsset(string path) { return true; }
         public delegate void ImportPackageCallback(string packageName);
         public delegate void ImportPackageFailedCallback(string packageName, string errorMessage);
         public static event ImportPackageCallback importPackageCompleted;
@@ -94,7 +99,17 @@ namespace UnityEditor
         public static void DeleteKey(string k) { }
     }
 
-    public class SerializedProperty { public UnityEngine.Object objectReferenceValue { get; set; } }
+    public enum SerializedPropertyType { Generic = -1, Integer = 0, Boolean = 1, Float = 2, String = 3, Color = 4, ObjectReference = 5, Enum = 7 }
+    public class SerializedProperty
+    {
+        public UnityEngine.Object objectReferenceValue { get; set; }
+        public SerializedPropertyType propertyType { get { return SerializedPropertyType.Generic; } }
+        public bool boolValue { get; set; }
+        public int intValue { get; set; }
+        public float floatValue { get; set; }
+        public int arraySize { get { return 0; } }
+        public SerializedProperty GetArrayElementAtIndex(int i) { return null; }
+    }
     public class SerializedObject
     {
         public SerializedObject(UnityEngine.Object o) { }
@@ -194,8 +209,6 @@ namespace UnityEditor.PackageManager
 
 namespace UnityEngine
 {
-    public enum TextureWrapMode { Clamp, Repeat }
-    public enum FilterMode { Point, Bilinear, Trilinear }
     public enum SpriteAlignment { Center = 0 }
     public enum AudioClipLoadType { DecompressOnLoad, CompressedInMemory, Streaming }
     public enum AudioCompressionFormat { PCM, Vorbis, ADPCM }

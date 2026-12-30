@@ -1,5 +1,7 @@
-// Screw Club - fits the puzzle into the free screen area (between the top bar and the bottom area,
-// inside the notch-safe area), keeps the workshop background covering the screen, and shakes.
+// Screw Club - the 3D camera. Gameplay: looks at the board from slightly below its centre, so the
+// bottom is a little closer (gentle 3D tilt), and fits the board between the top bar and the booster
+// bar inside the notch-safe area. Home: looks down on the clubhouse island. Also shakes, and turns
+// screen taps into board positions.
 
 using UnityEngine;
 
@@ -8,86 +10,174 @@ namespace ScrewClub.Game
     [RequireComponent(typeof(Camera))]
     public sealed class CameraRig : MonoBehaviour
     {
+        public const float BoardTilt = 8f;      // degrees the camera looks up at the board
+        public const float BoardFov = 30f;
+        public const float HomeFov = 30f;
+        public const float HomePitch = 14f;
+        public const float TapPlaneZ = -0.5f;   // taps are read on a plane just above the planks
+
         public Camera Cam { get; private set; }
         private Vector3 _basePos;
         private float _shakeTime, _shakeDuration, _shakeAmp;
-        private SpriteRenderer _background;
-        private Rect _frame;
+        private Transform _sky;
+        private Vector3[] _fitPoints;
+        private bool _home;
         private float _topPx, _bottomPx;
-        private bool _hasFrame;
         private int _lastW, _lastH;
         private Rect _lastSafe;
 
         private void Awake()
         {
             Cam = GetComponent<Camera>();
-            Cam.orthographic = true;
-            Cam.orthographicSize = 8;
+            Cam.orthographic = false;
+            Cam.fieldOfView = BoardFov;
             Cam.clearFlags = CameraClearFlags.SolidColor;
-            Cam.backgroundColor = new Color32(70, 44, 28, 255);
-            Cam.nearClipPlane = 0.1f;
-            Cam.farClipPlane = 100f;
-            transform.position = new Vector3(0, 0, -10);
+            Cam.backgroundColor = new Color32(40, 120, 124, 255);
+            Cam.nearClipPlane = 1f;
+            Cam.farClipPlane = 200f;
+            transform.position = new Vector3(0, 0, -25);
             _basePos = transform.position;
-
-            var bg = new GameObject("Background");
-            bg.transform.SetParent(transform, false);
-            bg.transform.localPosition = new Vector3(0, 0, 40);
-            _background = bg.AddComponent<SpriteRenderer>();
-            _background.sprite = GameAssets.Sprite("bg_workshop");
-            _background.sharedMaterial = GameAssets.SpriteMaterial;
-            _background.sortingOrder = -1000;
+            BuildSky();
         }
 
-        public void SetBackground(string sprite, bool visible)
+        /// <summary>Gradient sky picture far behind everything (seen on the home screen).</summary>
+        private void BuildSky()
         {
-            _background.sprite = GameAssets.Sprite(sprite);
-            _background.enabled = visible;
-            CoverScreen();
+            var tex = new Texture2D(4, 128, TextureFormat.RGBA32, false);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.filterMode = FilterMode.Bilinear;
+            var px = new Color[4 * 128];
+            for (int y = 0; y < 128; y++)
+            {
+                float t = y / 127f;
+                Color c = Color.Lerp(new Color32(168, 222, 250, 255), new Color32(46, 150, 232, 255), Mathf.SmoothStep(0, 1, t));
+                for (int x = 0; x < 4; x++) px[y * 4 + x] = c;
+            }
+            tex.SetPixels(px);
+            tex.Apply();
+            var go = new GameObject("Sky");
+            go.transform.SetParent(transform, false);
+            go.AddComponent<MeshFilter>().sharedMesh = SceneBuilder.MeshFor(ScrewClub.Geo.MeshGen.Quad(1, 1), "SkyQuad");
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = Mats.Picture("sky", tex);
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            _sky = go.transform;
+            _sky.localPosition = new Vector3(0, 0, 150);
+            _sky.localRotation = Quaternion.identity;
         }
 
-        /// <summary>
-        /// Show the world rectangle 'frame' as large as possible inside the safe area, leaving
-        /// topPx and bottomPx (screen pixels) free for the interface.
-        /// </summary>
+        /// <summary>Tints the sky (time of day on the home screen).</summary>
+        public void SetSkyTint(Color c)
+        {
+            if (_sky == null) return;
+            _sky.GetComponent<MeshRenderer>().sharedMaterial.SetColor(Mats.BaseColor, c);
+        }
+
+        public void SetSkyVisible(bool on) { if (_sky != null) _sky.gameObject.SetActive(on); }
+
+        private void CoverSky()
+        {
+            if (_sky == null) return;
+            float h = 2 * 150 * Mathf.Tan(Cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * 1.1f;
+            _sky.localScale = new Vector3(h * Mathf.Max(1, Cam.aspect), h, 1);
+        }
+
+        // ------------------------------------------------------------------ framing
+
+        /// <summary>Gameplay: show 'frame' (plus room above for the beaver) between the reserved bars.</summary>
         public void Fit(Rect frame, float topPx, float bottomPx)
         {
-            _frame = frame; _topPx = topPx; _bottomPx = bottomPx; _hasFrame = true;
+            _home = false;
+            const float zFront = -0.9f, zBack = 0f;
+            _fitPoints = new[]
+            {
+                new Vector3(frame.xMin, frame.yMin, zFront), new Vector3(frame.xMax, frame.yMin, zFront),
+                new Vector3(frame.xMin, frame.yMax, zFront), new Vector3(frame.xMax, frame.yMax, zFront),
+                new Vector3(frame.xMin, frame.yMin, zBack), new Vector3(frame.xMax, frame.yMin, zBack),
+                new Vector3(frame.xMin, frame.yMax, zBack), new Vector3(frame.xMax, frame.yMax, zBack),
+            };
+            _topPx = topPx; _bottomPx = bottomPx;
+            Cam.fieldOfView = BoardFov;
+            transform.rotation = Quaternion.Euler(-BoardTilt, 0, 0);
             Refit();
         }
+
+        /// <summary>Home: show the island (min..max box) between the top counters/logo and the bottom buttons.</summary>
+        public void FitHome(Vector3 min, Vector3 max, float topPx, float bottomPx)
+        {
+            _home = true;
+            _fitPoints = new Vector3[8];
+            for (int i = 0; i < 8; i++)
+                _fitPoints[i] = new Vector3((i & 1) == 0 ? min.x : max.x, (i & 2) == 0 ? min.y : max.y, (i & 4) == 0 ? min.z : max.z);
+            _topPx = topPx; _bottomPx = bottomPx;
+            Cam.fieldOfView = HomeFov;
+            transform.rotation = Quaternion.Euler(HomePitch, 0, 0);
+            Refit();
+        }
+
+        public bool HomeView { get { return _home; } }
 
         private void Refit()
         {
             _lastW = Screen.width; _lastH = Screen.height; _lastSafe = Screen.safeArea;
-            if (!_hasFrame) { CoverScreen(); return; }
-            // the interface scale depends on the screen size: re-read the space the bars need
-            if (GameRoot.I != null && GameRoot.I.UI != null) { _topPx = GameRoot.I.UI.TopReservedPx; _bottomPx = GameRoot.I.UI.BottomReservedPx; }
+            CoverSky();
+            if (_fitPoints == null) return;
+            if (!_home && GameRoot.I != null && GameRoot.I.UI != null) { _topPx = GameRoot.I.UI.TopReservedPx; _bottomPx = GameRoot.I.UI.BottomReservedPx; }
             Rect safe = Screen.safeArea;
-            float pad = Screen.width * 0.035f;
-            float availL = safe.xMin + pad, availR = safe.xMax - pad;
-            float availB = safe.yMin + _bottomPx, availT = safe.yMax - _topPx;
-            float availW = Mathf.Max(50, availR - availL), availH = Mathf.Max(50, availT - availB);
-            float unitsPerPx = Mathf.Max(_frame.width / availW, _frame.height / availH);
-            Cam.orthographicSize = Screen.height * unitsPerPx * 0.5f;
-            float availCx = (availL + availR) * 0.5f, availCy = (availB + availT) * 0.5f;
-            float camX = _frame.center.x - (availCx - Screen.width * 0.5f) * unitsPerPx;
-            float camY = _frame.center.y - (availCy - Screen.height * 0.5f) * unitsPerPx;
-            _basePos = new Vector3(camX, camY, -10);
+            float W = Mathf.Max(1, Screen.width), H = Mathf.Max(1, Screen.height);
+            float pad = W * (_home ? 0.0f : 0.03f);
+            float l = safe.xMin + pad, r = safe.xMax - pad, b = safe.yMin + _bottomPx, t = safe.yMax - _topPx;
+            if (t - b < H * 0.2f) { float mid = (t + b) * 0.5f; t = mid + H * 0.1f; b = mid - H * 0.1f; }
+            var target = Rect.MinMaxRect(l / W, b / H, r / W, t / H);
+            _basePos = FitPosition(_fitPoints, transform.rotation, Cam.fieldOfView, W / H, target);
             transform.position = _basePos;
-            CoverScreen();
         }
 
-        private void CoverScreen()
+        /// <summary>
+        /// Camera position (for a fixed direction) that makes all points fill the target area of the screen
+        /// (viewport 0..1) as much as possible, centred. A few rounds of correction are enough.
+        /// </summary>
+        public static Vector3 FitPosition(Vector3[] pts, Quaternion rot, float fovDeg, float aspect, Rect target)
         {
-            if (_background == null || _background.sprite == null) return;
-            float h = Cam.orthographicSize * 2, w = h * Cam.aspect;
-            Vector2 size = _background.sprite.bounds.size;
-            float k = Mathf.Max(w / size.x, h / size.y) * 1.04f;
-            _background.transform.localScale = new Vector3(k, k, 1);
+            Vector3 right = rot * Vector3.right, up = rot * Vector3.up, fwd = rot * Vector3.forward;
+            Vector3 c = Vector3.zero;
+            foreach (Vector3 p in pts) c += p;
+            c /= pts.Length;
+            float tanY = Mathf.Tan(fovDeg * 0.5f * Mathf.Deg2Rad), tanX = tanY * aspect;
+            Vector3 pos = c - fwd * 30f;
+            for (int iter = 0; iter < 10; iter++)
+            {
+                float minX = float.MaxValue, minY = float.MaxValue, maxX = float.MinValue, maxY = float.MinValue;
+                foreach (Vector3 p in pts)
+                {
+                    Vector3 q = p - pos;
+                    float z = Mathf.Max(0.1f, Vector3.Dot(q, fwd));
+                    float x = (Vector3.Dot(q, right) / (z * tanX) + 1) * 0.5f;
+                    float y = (Vector3.Dot(q, up) / (z * tanY) + 1) * 0.5f;
+                    minX = Mathf.Min(minX, x); maxX = Mathf.Max(maxX, x);
+                    minY = Mathf.Min(minY, y); maxY = Mathf.Max(maxY, y);
+                }
+                float dc = Vector3.Dot(c - pos, fwd);
+                float dx = ((minX + maxX) * 0.5f - target.center.x) * 2 * dc * tanX;
+                float dy = ((minY + maxY) * 0.5f - target.center.y) * 2 * dc * tanY;
+                pos += right * dx + up * dy;
+                float s = Mathf.Max((maxX - minX) / Mathf.Max(0.01f, target.width), (maxY - minY) / Mathf.Max(0.01f, target.height));
+                pos += fwd * (dc - dc * s);
+            }
+            return pos;
         }
 
-        /// <summary>World position of the bottom edge of the screen (for planks falling out of view).</summary>
-        public float BottomY { get { return _basePos.y - Cam.orthographicSize; } }
+        /// <summary>World height of the bottom edge of the screen on the board (for planks falling out of view).</summary>
+        public float BottomY
+        {
+            get
+            {
+                Vector3 p;
+                if (RayToPlane(Cam.ViewportPointToRay(new Vector3(0.5f, 0, 0)), -1f, out p)) return p.y;
+                return _basePos.y - 10;
+            }
+        }
 
         public void Shake(float amplitude, float duration)
         {
@@ -106,15 +196,27 @@ namespace ScrewClub.Game
                 float k = 1 - Mathf.Clamp01(_shakeTime / _shakeDuration);
                 float t = Time.unscaledTime * 40f;
                 Vector3 off = new Vector3(Mathf.PerlinNoise(t, 0.3f) - 0.5f, Mathf.PerlinNoise(0.7f, t) - 0.5f, 0) * 2f * _shakeAmp * k * k;
-                transform.position = _basePos + off;
+                transform.position = _basePos + transform.rotation * off;
             }
             else transform.position = _basePos;
         }
 
+        private static bool RayToPlane(Ray ray, float z, out Vector3 hit)
+        {
+            hit = Vector3.zero;
+            if (Mathf.Abs(ray.direction.z) < 1e-5f) return false;
+            float t = (z - ray.origin.z) / ray.direction.z;
+            if (t < 0) return false;
+            hit = ray.origin + ray.direction * t;
+            return true;
+        }
+
+        /// <summary>Board position under a screen point (read just above the planks).</summary>
         public Vector2 ScreenToWorld(Vector2 screen)
         {
-            Vector3 w = Cam.ScreenToWorldPoint(new Vector3(screen.x, screen.y, 10));
-            return new Vector2(w.x, w.y);
+            Vector3 p;
+            if (RayToPlane(Cam.ScreenPointToRay(new Vector3(screen.x, screen.y, 0)), TapPlaneZ, out p)) return new Vector2(p.x, p.y);
+            return Vector2.zero;
         }
 
         public Vector2 WorldToScreen(Vector3 world)

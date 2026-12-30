@@ -43,6 +43,7 @@ namespace ScrewClub.Game
         private int _lastTick;
         private int _fallsPending;
         private bool _winPending;
+        private readonly List<PuzzleState> _history = new List<PuzzleState>();
 
         // background stuck check
         private readonly object _stuckLock = new object();
@@ -75,6 +76,7 @@ namespace ScrewClub.Game
             _fallsPending = 0;
             _winPending = false;
             _stuckShown = false;
+            _history.Clear();
             lock (_stuckLock) { _stuckToken++; _stuckAnswerToken = -1; }
             _board.Build(State);
             R.Camera.Fit(_board.Frame, R.UI.TopReservedPx, R.UI.BottomReservedPx);
@@ -89,13 +91,7 @@ namespace ScrewClub.Game
         private void PlayIntro()
         {
             // planks and screws drop in gently
-            for (int i = 0; i < _board.Planks.Length; i++)
-            {
-                Transform t = _board.Planks[i].transform;
-                float delay = 0.04f * i;
-                t.localPosition = new Vector3(0, 0.6f, 0);
-                Tween.Run(0.35f, delegate (float k) { t.localPosition = new Vector3(0, 0.6f * (1 - k), 0); }, Ease.OutBack, null, t, false, delay);
-            }
+            for (int i = 0; i < _board.Planks.Length; i++) _board.Planks[i].Intro(0.04f * i);
             for (int i = 0; i < _board.Screws.Length; i++)
             {
                 Transform t = _board.Screws[i].transform;
@@ -158,6 +154,7 @@ namespace ScrewClub.Game
             R.Audio.Play("sfx_screw_out", 0.9f, Random.Range(0.95f, 1.08f));
             R.Haptics.Play(Haptic.Light);
             Fx.Sparks(v.transform.position, 5);
+            _board.RefreshHoleSurfaces();
             _board.ShowUsable(State.UsableHoles());
             UpdateTutorial();
         }
@@ -176,6 +173,7 @@ namespace ScrewClub.Game
 
         private void Blocked(int hole)
         {
+            _board.RefreshHoleSurfaces();
             _board.Holes[hole].FlashBlocked();
             Pt p = State.Holes[hole];
             for (int i = 0; i < State.Planks.Length; i++)
@@ -199,8 +197,11 @@ namespace ScrewClub.Game
 
         private void DoMove(int screw, int hole)
         {
+            PuzzleState before = State.Clone();
             MoveResult r = State.ApplyMove(screw, hole);
             if (r == null) return;
+            _history.Add(before);
+            if (_history.Count > 50) _history.RemoveAt(0);
             _selected = -1;
             _board.ShowUsable(null);
             _inputLockUntil = Time.unscaledTime + 0.42f;
@@ -209,7 +210,7 @@ namespace ScrewClub.Game
             ScrewView v = _board.Screws[screw];
             Vector2 target = ViewUtil.V(State.Holes[hole]);
             UpdateTutorial();
-            v.MoveTo(target, delegate { OnScrewSeated(r, v); });
+            v.MoveTo(target, _board.SeatZ(hole), delegate { OnScrewSeated(r, v); });
             if (r.Won) _timerRunning = false; // the clock stops the moment the last plank is free
         }
 
@@ -218,8 +219,9 @@ namespace ScrewClub.Game
             if (State == null) return;
             R.Audio.Play("sfx_screw_in", 1f, Random.Range(0.95f, 1.06f));
             R.Audio.Play("sfx_spark", 0.35f);
-            R.Haptics.Play(Haptic.Light);
+            R.Haptics.Play(Haptic.Medium);
             Fx.Sparks(v.transform.position, 12);
+            Fx.Dust(v.transform.position, 5, 0.12f);
 
             if (r.Swings.Count > 0) R.Audio.Play("sfx_creak", 0.7f, Random.Range(0.9f, 1.1f));
             foreach (PlankSwing sw in r.Swings)
@@ -246,7 +248,7 @@ namespace ScrewClub.Game
                     R.Audio.Play("sfx_thud", 0.9f, Random.Range(0.9f, 1.05f));
                     R.Haptics.Play(Haptic.Medium);
                     R.Camera.Shake(0.11f, 0.25f);
-                    Fx.Dust(new Vector3(at.x, at.y + 0.3f, 0), 12, 1.2f);
+                    Fx.Dust(new Vector3(at.x, at.y + 0.3f, -1f), 12, 1.2f);
                     _fallsPending--;
                     if (_fallsPending <= 0 && _winPending) WinSoon();
                 });
@@ -268,6 +270,7 @@ namespace ScrewClub.Game
             if (Phase != PlayPhase.Playing) return;
             Phase = PlayPhase.Won;
             _timerRunning = false;
+            if (_board.Peek != null) _board.Peek.Celebrate();
             if (R.UI.Hand != null) R.UI.Hand.Hide();
             PuzzleState wonState = State;
             Tween.Delay(0.55f, delegate
@@ -284,6 +287,30 @@ namespace ScrewClub.Game
                 res.Wood = Scoring.WoodFor(Level, res.Stars, res.FirstClear);
                 R.OnLevelWon(res);
             }, this, false);
+        }
+
+        // ------------------------------------------------------------------ boosters
+
+        public bool CanUndo { get { return Phase == PlayPhase.Playing && !Paused && _history.Count > 0 && !AnythingMoving(); } }
+
+        /// <summary>Takes back the last move (the Undo booster). The board is rebuilt in the earlier position.</summary>
+        public bool Undo()
+        {
+            if (!CanUndo) return false;
+            if (_selected >= 0) Deselect(false);
+            State = _history[_history.Count - 1];
+            _history.RemoveAt(_history.Count - 1);
+            _board.Build(State);
+            lock (_stuckLock) { _stuckToken++; _stuckAnswerToken = -1; }
+            _stuckShown = false;
+            _combo = 0;
+            _fallsPending = 0;
+            _winPending = false;
+            _inputLockUntil = Time.unscaledTime + 0.2f;
+            R.Audio.Play("sfx_whoosh", 0.6f, 1.3f);
+            if (TutorialActive && _tutorialStep > 0) _tutorialStep--;
+            UpdateTutorial();
+            return true;
         }
 
         // ------------------------------------------------------------------ stuck check (runs in the background)
@@ -386,6 +413,7 @@ namespace ScrewClub.Game
                 if (stuck && !AnythingMoving() && _selected < 0)
                 {
                     _stuckShown = true;
+                    if (_board.Peek != null) _board.Peek.Worry();
                     R.UI.ShowStuck();
                 }
             }

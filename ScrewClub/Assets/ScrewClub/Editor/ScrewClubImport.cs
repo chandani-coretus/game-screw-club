@@ -13,6 +13,7 @@ namespace ScrewClub.EditorTools
     {
         public const string ArtFolder = "Assets/ScrewClub/Resources/Art/";
         public const string AudioFolder = "Assets/ScrewClub/Resources/Audio/";
+        public const string TexturesFolder = "Assets/ScrewClub/Resources/Textures/";
 
         private struct SpriteRule
         {
@@ -37,12 +38,29 @@ namespace ScrewClub.EditorTools
             { "panel_paper",  new SpriteRule(100, 56, 56, 56, 56) },
             { "ribbon",       new SpriteRule(100, 150, 0, 150, 0) },
             { "counter_pill", new SpriteRule(100, 48, 48, 48, 48) },
+            // Phase 1 glossy interface (left, bottom, right, top)
+            { "ui_btn_orange", new SpriteRule(100, 56, 64, 56, 56) },
+            { "ui_btn_orange_pressed", new SpriteRule(100, 56, 64, 56, 56) },
+            { "ui_nav", new SpriteRule(100, 52, 60, 52, 52) },
+            { "ui_nav_pressed", new SpriteRule(100, 52, 60, 52, 52) },
+            { "ui_pill_dark", new SpriteRule(100, 52, 0, 52, 0) },
+            { "ui_panel_dark", new SpriteRule(100, 56, 56, 56, 56) },
+            { "ui_tray", new SpriteRule(100, 80, 90, 80, 76) },
+            { "ui_pill_green", new SpriteRule(100, 38, 0, 38, 0) },
+            { "ui_card_upgrade", new SpriteRule(100, 70, 70, 70, 62) },
+            { "ui_bar_track", new SpriteRule(100, 28, 0, 28, 0) },
+            { "ui_bar_fill", new SpriteRule(100, 28, 0, 28, 0) },
+            { "ui_popup", new SpriteRule(100, 120, 130, 120, 120) },
+            { "ui_ribbon", new SpriteRule(100, 190, 0, 190, 0) },
+            { "ui_toast", new SpriteRule(100, 56, 50, 56, 50) },
         };
 
         private static SpriteRule RuleFor(string name)
         {
             SpriteRule r;
             if (Rules.TryGetValue(name, out r)) return r;
+            if (name.StartsWith("ui_btn_")) return new SpriteRule(100, 64, 72, 64, 60);              // wide candy buttons
+            if (name.StartsWith("ui_card")) return new SpriteRule(100, 48, 58, 48, 48);
             if (name.StartsWith("plank_")) return new SpriteRule(120, 48, 0, 48, 0);           // plank_0..5
             if (name.StartsWith("btn_round_")) return new SpriteRule(100, 0, 0, 0, 0);
             if (name.StartsWith("btn_")) return new SpriteRule(100, 60, 72, 60, 56);            // wide buttons
@@ -51,7 +69,9 @@ namespace ScrewClub.EditorTools
 
         private void OnPreprocessTexture()
         {
-            if (!assetPath.Replace('\\', '/').StartsWith(ArtFolder)) return;
+            string path = assetPath.Replace('\\', '/');
+            if (path.StartsWith(TexturesFolder)) { Prepare3DTexture(path); return; }
+            if (!path.StartsWith(ArtFolder)) return;
             var ti = (TextureImporter)assetImporter;
             string name = Path.GetFileNameWithoutExtension(assetPath);
             SpriteRule rule = RuleFor(name);
@@ -73,6 +93,22 @@ namespace ScrewClub.EditorTools
             settings.spriteBorder = rule.Border;
             settings.spriteGenerateFallbackPhysicsShape = false;
             ti.SetTextureSettings(settings);
+        }
+
+        /// <summary>Wood grain, metal and sign textures on the 3D pieces: repeat, mipmaps, sharp at an angle.</summary>
+        private void Prepare3DTexture(string path)
+        {
+            var ti = (TextureImporter)assetImporter;
+            string name = Path.GetFileNameWithoutExtension(path);
+            ti.textureType = TextureImporterType.Default;
+            ti.sRGBTexture = true;
+            ti.alphaSource = TextureImporterAlphaSource.None;
+            ti.mipmapEnabled = true;
+            ti.wrapMode = name == "club_sign" || name == "screw_head" ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
+            ti.filterMode = FilterMode.Trilinear;
+            ti.anisoLevel = 4;
+            ti.textureCompression = TextureImporterCompression.Compressed;
+            ti.maxTextureSize = 1024;
         }
 
         private void OnPreprocessAudio()

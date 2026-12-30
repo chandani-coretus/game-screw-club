@@ -1,4 +1,4 @@
-// Screw Club - particle effects in the world: metal sparks, wood dust, glow.
+// Screw Club - particle effects in the 3D world: metal sparks, wood dust, glow (camera-facing sprites).
 
 using UnityEngine;
 
@@ -11,12 +11,13 @@ namespace ScrewClub.Game
         public static void Init(Transform parent)
         {
             if (_sparks != null) return;
-            _sparks = Make(parent, "FxSparks", "fx_spark", 960, 1.6f, 0.35f);
-            _dust = Make(parent, "FxDust", "fx_dust", 870, -0.05f, 0.7f);
-            _glow = Make(parent, "FxGlow", "fx_glow", 955, 0f, 0.35f);
+            _sparks = MakeSystem(parent, "FxSparks", "fx_spark", 1.6f, 0.35f, false);
+            _dust = MakeSystem(parent, "FxDust", "fx_dust", -0.05f, 0.7f, true);
+            _glow = MakeSystem(parent, "FxGlow", "fx_glow", 0f, 0.35f, false);
         }
 
-        private static ParticleSystem Make(Transform parent, string name, string sprite, int order, float gravity, float life)
+        /// <summary>A particle system that only emits when told to (Emit). 'grow': puffs get bigger as they fade.</summary>
+        public static ParticleSystem MakeSystem(Transform parent, string name, string sprite, float gravity, float life, bool grow)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
@@ -43,10 +44,9 @@ namespace ScrewClub.Game
             col.color = new ParticleSystem.MinMaxGradient(g);
             var size = ps.sizeOverLifetime;
             size.enabled = true;
-            size.size = new ParticleSystem.MinMaxCurve(1f, gravity < 0 ? AnimationCurve.Linear(0, 0.6f, 1, 1.5f) : AnimationCurve.Linear(0, 1f, 1, 0.2f));
+            size.size = new ParticleSystem.MinMaxCurve(1f, grow ? AnimationCurve.Linear(0, 0.6f, 1, 1.8f) : AnimationCurve.Linear(0, 1f, 1, 0.2f));
             var r = go.GetComponent<ParticleSystemRenderer>();
             r.material = GameAssets.ParticleMaterial(sprite);
-            r.sortingOrder = order;
             r.renderMode = ParticleSystemRenderMode.Billboard;
             ps.Play();
             return ps;
@@ -61,7 +61,7 @@ namespace ScrewClub.Game
                 float ang = Random.Range(0f, Mathf.PI * 2);
                 float sp = Random.Range(speedMin, speedMax);
                 ep.position = pos + new Vector3(Mathf.Cos(ang), Mathf.Sin(ang), 0) * 0.05f;
-                ep.velocity = new Vector3(Mathf.Cos(ang) * sp, Mathf.Sin(ang) * sp + sp * 0.4f, 0);
+                ep.velocity = new Vector3(Mathf.Cos(ang) * sp, Mathf.Sin(ang) * sp + sp * 0.4f, -sp * 0.5f);
                 ep.startSize = Random.Range(sizeMin, sizeMax);
                 ep.startColor = Color.Lerp(a, b, Random.value);
                 ep.startLifetime = life * Random.Range(0.7f, 1.2f);
@@ -84,7 +84,7 @@ namespace ScrewClub.Game
             for (int i = 0; i < count; i++)
             {
                 ep.position = pos + new Vector3(Random.Range(-spread, spread), Random.Range(-0.1f, 0.2f), 0);
-                ep.velocity = new Vector3(Random.Range(-0.9f, 0.9f), Random.Range(0.3f, 1.4f), 0);
+                ep.velocity = new Vector3(Random.Range(-0.9f, 0.9f), Random.Range(0.3f, 1.4f), Random.Range(-0.6f, 0f));
                 ep.startSize = Random.Range(0.35f, 0.7f);
                 ep.startColor = Color.Lerp(new Color(0.93f, 0.82f, 0.64f, 0.75f), new Color(0.8f, 0.66f, 0.48f, 0.6f), Random.value);
                 ep.startLifetime = Random.Range(0.5f, 0.9f);

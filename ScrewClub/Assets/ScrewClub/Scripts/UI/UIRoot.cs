@@ -14,8 +14,8 @@ namespace ScrewClub.UI
     public sealed class UIRoot : MonoBehaviour
     {
         public const float RefWidth = 1080, RefHeight = 1920;
-        public const float HudTop = 250;     // reference pixels kept free for the top bar
-        public const float HudBottom = 290;  // reference pixels kept free at the bottom (hints now, boosters in Stage 2)
+        public const float HudTop = 350;     // reference pixels kept free for the top bar (pause, level, coins, moves)
+        public const float HudBottom = 345;  // reference pixels kept free at the bottom (the booster tray)
 
         public Canvas Canvas { get; private set; }
         public RectTransform Safe { get; private set; }
@@ -29,6 +29,8 @@ namespace ScrewClub.UI
         public MessagePopup Stuck { get; private set; }
         public MessagePopup TimeUp { get; private set; }
         public MessagePopup Quit { get; private set; }
+        public MessagePopup Soon { get; private set; }
+        public DevPopup Dev { get; private set; }
 
         private CanvasScaler _scaler;
         private RectTransform _screens, _popups, _fx, _popupFx, _fadeLayer;
@@ -49,6 +51,10 @@ namespace ScrewClub.UI
 
         public float TopReservedPx { get { return HudTop * ScaleFactor; } }
         public float BottomReservedPx { get { return HudBottom * ScaleFactor; } }
+        public float HomeTopReservedPx { get { return HomeScreen.TopReserved * ScaleFactor + SafeInsetTop; } }
+        public float HomeBottomReservedPx { get { return HomeScreen.BottomReserved * ScaleFactor + SafeInsetBottom; } }
+        private float SafeInsetTop { get { return Mathf.Max(0, Screen.height - Screen.safeArea.yMax); } }
+        private float SafeInsetBottom { get { return Mathf.Max(0, Screen.safeArea.yMin); } }
 
         public void Build(GameRoot root)
         {
@@ -68,7 +74,11 @@ namespace ScrewClub.UI
             var rt = (RectTransform)transform;
             _touch = UIKit.Stretch(UIKit.Rect(rt, "BoardTouch")).gameObject.AddComponent<BoardTouch>();
             _touch.color = new Color(0, 0, 0, 0);
-            _touch.OnTap = delegate (Vector2 p) { if (R.Game != null) R.Game.OnBoardTap(p); };
+            _touch.OnTap = delegate (Vector2 p)
+            {
+                if (Home.Visible) { if (R.Home3D != null) R.Home3D.OnTap(p); }
+                else if (R.Game != null) R.Game.OnBoardTap(p);
+            };
             _touch.gameObject.SetActive(false);
 
             Safe = UIKit.Stretch(UIKit.Rect(rt, "SafeArea"));
@@ -93,15 +103,18 @@ namespace ScrewClub.UI
             Settings = AddPopup(New<SettingsPopup>(_popups, "Settings")); Settings.Build(R);
             Complete = AddPopup(New<LevelCompletePopup>(_popups, "LevelComplete")); Complete.Build(R, _popupFx);
             Stuck = AddPopup(New<MessagePopup>(_popups, "Stuck"));
-            Stuck.Build("No Moves Left", "The planks are stuck.\nGive it another go!", "icon_restart", "Try Again", "green",
-                delegate { Stuck.Close(); R.Game.Restart(); }, "Home", delegate { Stuck.Close(); R.GoHome(); });
+            Stuck.Build("No Moves Left", "The planks are stuck.\nUndo a move or try again!", "ic_restart", "Try Again", "green",
+                delegate { Stuck.Close(); R.Game.Restart(); }, "Undo", delegate { StuckUndo(); });
             TimeUp = AddPopup(New<MessagePopup>(_popups, "TimeUp"));
-            TimeUp.Build("Time's Up!", "So close! Your retry is free.", "icon_clock", "Retry", "green",
+            TimeUp.Build("Time's Up!", "So close! Your retry is free.", "ic_restart", "Retry", "green",
                 delegate { TimeUp.Close(); R.Game.Restart(); }, "Home", delegate { TimeUp.Close(); R.GoHome(); });
             TimeUp.BackCloses = false;
             Quit = AddPopup(New<MessagePopup>(_popups, "Quit"));
-            Quit.Build("Leaving?", "Your progress is saved.\nSee you soon at the club!", "icon_home", "Stay", "green",
+            Quit.Build("Leaving?", "Your progress is saved.\nSee you soon at the club!", "ic_home", "Stay", "green",
                 delegate { Quit.Close(); }, "Quit", delegate { R.QuitApp(); });
+            Soon = AddPopup(New<MessagePopup>(_popups, "Soon"));
+            Soon.Build("Coming Soon", "", "ic_lock", "OK", "green", delegate { Soon.Close(); }, null, null);
+            Dev = AddPopup(New<DevPopup>(_popups, "Dev")); Dev.Build(R);
         }
 
         private T New<T>(Transform parent, string name) where T : Component
@@ -140,7 +153,7 @@ namespace ScrewClub.UI
         public void ShowHome()
         {
             HideAllScreens();
-            _touch.gameObject.SetActive(false);
+            _touch.gameObject.SetActive(true); // taps on the 3D clubhouse
             Home.Show();
         }
 
@@ -204,6 +217,53 @@ namespace ScrewClub.UI
             Complete.Show(res);
         }
         public void ShowQuit() { Quit.Open(); }
+
+        /// <summary>"Coming in a later phase" window for features that are not built yet.</summary>
+        public void ShowSoon(string title, string message)
+        {
+            if (Soon.IsOpen) return;
+            Soon.SetTexts(title, message, "ic_lock");
+            Soon.Open();
+        }
+
+        private void StuckUndo()
+        {
+            if (R.Save.Data.undo <= 0) { Toast("No Undos left. Try again!"); return; }
+            Stuck.Close();
+            if (R.Game.Undo())
+            {
+                R.Save.Data.undo--;
+                R.Save.MarkDirty();
+                R.Save.Flush();
+                Hud.RefreshBoosters();
+            }
+        }
+
+        /// <summary>Short message that pops up in the middle of the screen and fades away.</summary>
+        public void Toast(string text)
+        {
+            Image bg = UIKit.Image(_popupFx, "Toast", "ui_toast", true);
+            RectTransform rt = bg.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(760, 130);
+            rt.anchoredPosition = new Vector2(0, -200);
+            bg.raycastTarget = false;
+            TextMeshProUGUI t = UIKit.Text(rt, "Text", text, 46, TextStyle.Title, Color.white);
+            UIKit.Stretch(t.rectTransform);
+            t.rectTransform.offsetMin = new Vector2(30, 6);
+            t.rectTransform.offsetMax = new Vector2(-30, 0);
+            t.enableAutoSizing = true; t.fontSizeMin = 26; t.fontSizeMax = 46;
+            t.raycastTarget = false;
+            CanvasGroup g = bg.gameObject.AddComponent<CanvasGroup>();
+            g.blocksRaycasts = false;
+            Tween.Run(1.9f, delegate (float k)
+            {
+                float s = k < 0.12f ? Tween.Evaluate(Ease.OutBack, k / 0.12f) : 1f;
+                rt.localScale = new Vector3(s, s, 1);
+                rt.anchoredPosition = new Vector2(0, -200 + 60 * k);
+                g.alpha = k < 0.8f ? 1 : 1 - (k - 0.8f) / 0.2f;
+            }, Ease.Linear, delegate { Destroy(rt.gameObject); }, rt);
+        }
 
         public bool AnyPopupOpen
         {

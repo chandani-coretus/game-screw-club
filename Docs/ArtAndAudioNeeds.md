@@ -6,6 +6,17 @@ To replace a file, keep the **same file name, format and size** and put it in th
 Folder for pictures: `ScrewClub/Assets/ScrewClub/Resources/Art/` (PNG with transparency)
 Folder for sounds: `ScrewClub/Assets/ScrewClub/Resources/Audio/` (WAV, or OGG with the same name)
 
+
+## Phase 1 update (30 Dec 2026)
+- **No longer needed:** `mascot_maple.png` and `clubhouse.png` (Home and gameplay now use the code-built 3D clubhouse and 3D Maple). The old files stay in the project but are no longer shown on Home.
+- **Done and suitable for release (an artist may polish them):**
+  - `logo.png`, `logo_noscrews.png`, `logo_screw.png`: logo B and its splash animation parts (`Tools/LogoGen`, `final` mode).
+  - `app_icon.png`: 1024 x 1024, no text, no transparency.
+  - The 62 glossy interface pictures `ui_*.png` and `ic_*.png` (buttons, pills, cards, tray, popup, ribbon, badges, and icons for the boosters, menu and settings), plus `fx_z.png` (`Tools/ArtGen`, group `ui3d`).
+  - 3D textures in `Resources/Textures/`: `wood_grain`, `board_wood`, `wall_teal`, `screw_head`, `log_end`, `club_sign` (`Tools/ArtGen`, group `tex`).
+- **Still placeholders:** all sounds. A studio logo for the splash is optional (send a PNG and it replaces the "BlueFeral" text).
+- **Fonts:** Lilita One for titles and numbers (SIL Open Font License, `Resources/Fonts/LilitaOne-Regular.ttf`) and Fredoka Bold for body text.
+
 ## Placeholders that need a final version
 | File | Size (px) | What is needed |
 |---|---|---|

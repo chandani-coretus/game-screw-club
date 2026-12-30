@@ -1,30 +1,17 @@
-// Screw Club - what you see of holes, screws and planks.
+// Screw Club - what you see of holes, screws and planks, in 3D.
 // These classes only ANIMATE. Where things end up is always decided by the rules
 // (ScrewClub.Core.PuzzleState); every animation finishes by snapping to that exact pose.
+// Board space: x/y = the level's grid (1 unit = 1000 milli-units), -z = towards the camera.
 
 using System;
 using System.Collections.Generic;
 using ScrewClub.Core;
+using ScrewClub.Geo;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace ScrewClub.Game
 {
-    public static class Sorting
-    {
-        public const int BoardShadow = -510;
-        public const int Board = -500;
-        public const int Hole = -400;
-        public static int PlankShadow(int layer) { return layer * 100; }
-        public static int Plank(int layer) { return layer * 100 + 10; }
-        public static int PlankHole(int layer) { return layer * 100 + 20; }
-        public const int FallingBoost = 700;
-        public const int HoleGlow = 880;
-        public const int ScrewShadow = 900;
-        public const int ScrewThread = 905;
-        public const int ScrewHead = 910;
-        public const int LiftedBoost = 40;
-    }
-
     public static class ViewUtil
     {
         public static Vector2 V(Pt p) { return new Vector2(p.X / 1000f, p.Y / 1000f); }
@@ -35,55 +22,66 @@ namespace ScrewClub.Game
             return new Vector2(c * v.x - s * v.y, s * v.x + c * v.y);
         }
 
-        public static SpriteRenderer NewSprite(Transform parent, string name, Sprite sprite, int order)
+        public static MeshRenderer NewMesh(Transform parent, string name, Mesh mesh, Material mat, bool castShadow)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
-            var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = sprite;
-            sr.sharedMaterial = GameAssets.SpriteMaterial;
-            sr.sortingOrder = order;
-            return sr;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = castShadow && Quality3D.High ? ShadowCastingMode.On : ShadowCastingMode.Off;
+            mr.receiveShadows = true;
+            return mr;
         }
     }
 
     // ====================================================================== hole
 
+    /// <summary>A board hole. Its ring glows green when the lifted screw can go there, red when blocked.</summary>
     public sealed class HoleView : MonoBehaviour
     {
         public int Index;
-        private SpriteRenderer _glow;
+        private MeshRenderer _ring;
+        private MaterialPropertyBlock _mpb;
         private bool _usable;
         private float _flash;
         private Vector3 _home;
         private TweenHandle _shake;
 
-        public static HoleView Create(Transform parent, int index, Vector2 pos)
+        public static HoleView Create(Transform parent, int index, Vector2 pos, Mesh ringMesh)
         {
             var go = new GameObject("Hole " + index);
             go.transform.SetParent(parent, false);
-            go.transform.localPosition = pos;
+            go.transform.localPosition = new Vector3(pos.x, pos.y, -PieceSizes.BoardThickness);
             var v = go.AddComponent<HoleView>();
             v.Index = index;
             v._home = go.transform.localPosition;
-            ViewUtil.NewSprite(go.transform, "Hole", GameAssets.Sprite("board_hole"), Sorting.Hole);
-            v._glow = ViewUtil.NewSprite(go.transform, "Glow", GameAssets.Sprite("hole_glow"), Sorting.HoleGlow);
-            v._glow.enabled = false;
+            v._ring = ViewUtil.NewMesh(go.transform, "Ring", ringMesh, Mats.Glow("hole", new Color(0.5f, 1f, 0.45f)), false);
+            v._ring.receiveShadows = false;
+            v._ring.enabled = false;
+            v._mpb = new MaterialPropertyBlock();
             return v;
+        }
+
+        /// <summary>Height of the surface around the hole (top of the highest plank there).</summary>
+        public void SetSurface(float z)
+        {
+            _home = new Vector3(_home.x, _home.y, z - 0.012f);
+            transform.localPosition = _home;
         }
 
         public void SetUsable(bool on)
         {
             _usable = on;
-            if (on) _glow.enabled = true;
-            else if (_flash <= 0) _glow.enabled = false;
+            if (on) _ring.enabled = true;
+            else if (_flash <= 0) _ring.enabled = false;
         }
 
         /// <summary>Gentle shake + red flash: this hole cannot be used right now.</summary>
         public void FlashBlocked()
         {
             _flash = 0.45f;
-            _glow.enabled = true;
+            _ring.enabled = true;
             if (_shake != null) _shake.Kill();
             transform.localPosition = _home;
             _shake = Tween.Run(0.3f, delegate (float t)
@@ -93,101 +91,108 @@ namespace ScrewClub.Game
             }, Ease.Linear, delegate { transform.localPosition = _home; }, this, false);
         }
 
+        private void SetColor(Color c)
+        {
+            _mpb.SetColor(Mats.BaseColor, c);
+            _mpb.SetColor("_Color", c);
+            _ring.SetPropertyBlock(_mpb);
+        }
+
         private void Update()
         {
             if (_flash > 0)
             {
                 _flash -= Time.deltaTime;
                 float a = Mathf.Clamp01(_flash / 0.45f);
-                _glow.color = new Color(1f, 0.35f, 0.3f, a);
-                _glow.transform.localScale = Vector3.one * (1.1f + 0.2f * (1 - a));
-                if (_flash <= 0 && !_usable) _glow.enabled = false;
+                SetColor(Color.Lerp(new Color(0.5f, 0.2f, 0.15f), new Color(1f, 0.32f, 0.25f), a));
+                _ring.transform.localScale = Vector3.one * (1.05f + 0.2f * (1 - a));
+                if (_flash <= 0 && !_usable) _ring.enabled = false;
                 return;
             }
             if (_usable)
             {
                 float p = 0.5f + 0.5f * Mathf.Sin(Time.time * 6f);
-                _glow.color = new Color(0.55f, 1f, 0.45f, 0.6f + 0.35f * p);
-                _glow.transform.localScale = Vector3.one * (0.95f + 0.12f * p);
+                SetColor(Color.Lerp(new Color(0.35f, 0.85f, 0.3f), new Color(0.7f, 1f, 0.6f), p));
+                _ring.transform.localScale = Vector3.one * (0.95f + 0.1f * p);
             }
         }
     }
 
     // ====================================================================== screw
 
+    /// <summary>
+    /// A screw. Lifted: it unscrews (spins up towards the camera), tilts a little and glows gold.
+    /// Moving: flies over in an arc and twists into the new hole.
+    /// </summary>
     public sealed class ScrewView : MonoBehaviour
     {
         public int Index;
         public bool Lifted { get; private set; }
         public bool Busy { get { return _anim != null && _anim.IsRunning; } }
 
-        private Transform _head, _thread, _shadow;
-        private SpriteRenderer _headSR, _threadSR, _shadowSR;
-        private float _lift, _spin, _bob;
+        private Transform _spin;
+        private MeshRenderer _mr;
+        private Material _normal, _glow;
+        private float _seatZ, _lift, _angle, _bob, _tilt;
         private TweenHandle _anim;
-        private const float LiftHeight = 0.38f;
+        private const float LiftHeight = 0.62f;
 
-        public static ScrewView Create(Transform parent, int index, Vector2 pos)
+        public static ScrewView Create(Transform parent, int index, Vector2 pos, float seatZ, Mesh mesh)
         {
             var go = new GameObject("Screw " + index);
             go.transform.SetParent(parent, false);
-            go.transform.localPosition = pos;
             var v = go.AddComponent<ScrewView>();
             v.Index = index;
-            v._shadowSR = ViewUtil.NewSprite(go.transform, "Shadow", GameAssets.Sprite("screw_shadow"), Sorting.ScrewShadow);
-            v._threadSR = ViewUtil.NewSprite(go.transform, "Thread", GameAssets.Sprite("screw_thread"), Sorting.ScrewThread);
-            v._headSR = ViewUtil.NewSprite(go.transform, "Head", GameAssets.Sprite("screw_head"), Sorting.ScrewHead);
-            v._shadow = v._shadowSR.transform; v._thread = v._threadSR.transform; v._head = v._headSR.transform;
-            v._spin = (index * 37) % 90; // screws are not all lined up the same way
+            v._seatZ = seatZ;
+            v._normal = Mats.Get(PieceLooks.Screw);
+            v._glow = Mats.Emissive("screw_lifted", new Color(1f, 0.84f, 0.4f), new Color(0.55f, 0.4f, 0.08f), 0.85f, 0.9f, "screw_head");
+            v._mr = ViewUtil.NewMesh(go.transform, "Mesh", mesh, v._normal, true);
+            v._spin = v._mr.transform;
+            v._angle = (index * 37) % 90; // screws are not all lined up the same way
+            go.transform.localPosition = new Vector3(pos.x, pos.y, seatZ);
             v.Apply();
             return v;
         }
 
         public Vector2 Position { get { return transform.localPosition; } }
 
+        /// <summary>Where the head sits: the top of the highest plank it holds (or the board).</summary>
+        public float SeatZ { get { return _seatZ; } }
+
         private void Apply()
         {
-            float h = _lift * LiftHeight + (Lifted ? _bob : 0);
-            _head.localPosition = new Vector3(0, h, 0);
-            _head.localRotation = Quaternion.Euler(0, 0, _spin);
-            _head.localScale = Vector3.one * (1 + 0.12f * _lift);
-            bool showThread = h > 0.02f;
-            _threadSR.enabled = showThread;
-            if (showThread)
-            {
-                _thread.localPosition = new Vector3(0, h * 0.5f, 0);
-                _thread.localScale = new Vector3(0.9f, (h + 0.08f) / 0.64f, 1);
-            }
-            _shadow.localPosition = new Vector3(0.05f + 0.2f * _lift, -0.07f - 0.28f * _lift, 0);
-            _shadow.localScale = Vector3.one * (1 + 0.3f * _lift);
-            _shadowSR.color = new Color(1, 1, 1, 0.7f - 0.3f * _lift);
-            int boost = _lift > 0.01f ? Sorting.LiftedBoost : 0;
-            _headSR.sortingOrder = Sorting.ScrewHead + boost;
-            _threadSR.sortingOrder = Sorting.ScrewThread + boost;
+            Vector3 p = transform.localPosition;
+            transform.localPosition = new Vector3(p.x, p.y, _seatZ - _lift * LiftHeight - (Lifted ? _bob : 0));
+            transform.localRotation = Quaternion.Euler(-_tilt, _tilt * 0.6f, 0);
+            _spin.localRotation = Quaternion.Euler(0, 0, _angle);
+            _spin.localScale = Vector3.one * (1 + 0.1f * Mathf.Clamp01(_lift));
+            _mr.sharedMaterial = _lift > 0.05f ? _glow : _normal;
         }
 
         private void Update()
         {
             if (Lifted && !Busy)
             {
-                _bob = Mathf.Sin(Time.time * 3.2f) * 0.03f;
+                _bob = Mathf.Sin(Time.time * 3.2f) * 0.04f;
+                _angle += Time.deltaTime * 40f;
                 Apply();
             }
         }
 
         private void Stop() { if (_anim != null) _anim.Kill(); }
 
-        /// <summary>Unscrew: spins anticlockwise as it rises.</summary>
+        /// <summary>Unscrew: spins anticlockwise as it rises, then tilts.</summary>
         public void Lift(Action done = null)
         {
             Stop();
             Lifted = true;
             _bob = 0;
-            float l0 = _lift, s0 = _spin;
-            _anim = Tween.Run(0.24f, delegate (float t)
+            float l0 = _lift, a0 = _angle, t0 = _tilt;
+            _anim = Tween.Run(0.26f, delegate (float t)
             {
                 _lift = Mathf.Lerp(l0, 1, t);
-                _spin = s0 + 360f * Mathf.Clamp01(t * 1.2f);
+                _angle = a0 + 420f * Mathf.Clamp01(t * 1.15f);
+                _tilt = Mathf.Lerp(t0, 16, t);
                 Apply();
             }, Ease.OutBack, done, this, false);
         }
@@ -198,73 +203,84 @@ namespace ScrewClub.Game
             Stop();
             Lifted = false;
             _bob = 0;
-            float l0 = _lift, s0 = _spin;
-            _anim = Tween.Run(0.2f, delegate (float t)
+            float l0 = _lift, a0 = _angle, t0 = _tilt;
+            _anim = Tween.Run(0.22f, delegate (float t)
             {
                 _lift = Mathf.Lerp(l0, 0, t);
-                _spin = s0 - 360f * t;
+                _angle = a0 - 360f * t;
+                _tilt = Mathf.Lerp(t0, 0, t);
                 Apply();
             }, Ease.InQuad, done, this, false);
         }
 
-        /// <summary>Fly to another hole and screw in. 'seated' is called when it is tight.</summary>
-        public void MoveTo(Vector2 target, Action seated)
+        /// <summary>Fly to another hole and twist in. 'seated' is called when it is tight.</summary>
+        public void MoveTo(Vector2 target, float targetSeatZ, Action seated)
         {
             Stop();
             Lifted = true;
             _bob = 0;
             Vector2 start = transform.localPosition;
-            float l0 = _lift, s0 = _spin;
+            float l0 = _lift, a0 = _angle, t0 = _tilt, z0 = _seatZ;
             float dist = Vector2.Distance(start, target);
-            float travel = Mathf.Clamp(0.14f + dist * 0.035f, 0.16f, 0.32f);
-            const float down = 0.24f;
+            float travel = Mathf.Clamp(0.16f + dist * 0.035f, 0.18f, 0.34f);
+            const float down = 0.3f;
             float total = travel + down;
+            float a1 = a0;
             _anim = Tween.Run(total, delegate (float p)
             {
                 float t = p * total;
+                Vector2 xy;
                 if (t < travel)
                 {
                     float u = Tween.Evaluate(Ease.InOutQuad, t / travel);
-                    transform.localPosition = Vector2.Lerp(start, target, u);
-                    _lift = Mathf.Lerp(l0, 1.25f, Mathf.Sin(u * Mathf.PI) * 0.6f + u * 0.4f);
-                    if (u >= 1) _lift = 1;
+                    xy = Vector2.Lerp(start, target, u);
+                    _seatZ = Mathf.Lerp(z0, targetSeatZ, u);
+                    _lift = Mathf.Lerp(l0, 1, u) + Mathf.Sin(u * Mathf.PI) * 0.45f;
+                    _tilt = Mathf.Lerp(t0, 22, Mathf.Sin(u * Mathf.PI)) * (1 - u) + 10 * u;
+                    a1 = _angle;
                 }
                 else
                 {
-                    transform.localPosition = target;
+                    xy = target;
+                    _seatZ = targetSeatZ;
                     float u = (t - travel) / down;
                     _lift = Mathf.Lerp(1, 0, Tween.Evaluate(Ease.InQuad, u));
-                    _spin = s0 - 540f * u;
+                    _angle = a1 - 600f * u;
+                    _tilt = Mathf.Lerp(10, 0, u * 2);
                 }
+                transform.localPosition = new Vector3(xy.x, xy.y, transform.localPosition.z);
                 Apply();
             }, Ease.Linear, delegate
             {
                 Lifted = false;
-                _lift = 0;
-                transform.localPosition = target;
+                _lift = 0; _tilt = 0;
+                _seatZ = targetSeatZ;
+                transform.localPosition = new Vector3(target.x, target.y, _seatZ);
                 Apply();
                 // tiny squash when it bites
                 _anim = Tween.Run(0.14f, delegate (float t)
                 {
-                    float k = Mathf.Sin(t * Mathf.PI) * 0.08f;
-                    _head.localScale = new Vector3(1 + k, 1 - k, 1);
-                }, Ease.Linear, delegate { _head.localScale = Vector3.one; }, this, false);
+                    float k = Mathf.Sin(t * Mathf.PI) * 0.1f;
+                    _spin.localScale = new Vector3(1 + k, 1 + k, 1 - k);
+                }, Ease.Linear, delegate { _spin.localScale = Vector3.one; }, this, false);
                 if (seated != null) seated();
             }, this, false);
         }
 
-        public void SnapTo(Vector2 pos)
+        public void SnapTo(Vector2 pos, float seatZ)
         {
             Stop();
             Lifted = false;
-            _lift = 0;
-            transform.localPosition = pos;
+            _lift = 0; _tilt = 0;
+            _seatZ = seatZ;
+            transform.localPosition = new Vector3(pos.x, pos.y, seatZ);
             Apply();
         }
     }
 
     // ====================================================================== plank
 
+    /// <summary>A plank. Swings around its last screw (animated, ending at the rules' pose) and falls with real physics.</summary>
     public sealed class PlankView : MonoBehaviour
     {
         public int Index;
@@ -272,96 +288,42 @@ namespace ScrewClub.Game
         public bool Animating { get { return Falling || (_anim != null && _anim.IsRunning); } }
 
         private PlankDef _def;
-        private Transform _body, _shadow;
-        private float _angle;
+        private float _angle, _z, _zOff;
         private Vector2 _t;
-        private Vector2 _shadowOffset;
         private TweenHandle _anim;
-        private readonly List<SpriteRenderer> _renderers = new List<SpriteRenderer>();
-        private readonly List<int> _baseOrders = new List<int>();
-
-        // falling
-        private Vector2 _com, _vel;
-        private float _spinSpeed, _bottomY;
+        private Rigidbody _rb;
+        private float _bottomY;
         private bool _landed;
         private Action<Vector2> _onLanded;
 
-        public static PlankView Create(Transform parent, PlankDef def, PlankState st)
+        public static PlankView Create(Transform parent, PlankDef def, PlankState st, Mesh mesh)
         {
             var go = new GameObject("Plank " + def.Index);
             go.transform.SetParent(parent, false);
             var v = go.AddComponent<PlankView>();
-            v.Build(def);
+            v._def = def;
+            v.Index = def.Index;
+            v._z = PieceSizes.PlankBackZ(def.Layer);
+            ViewUtil.NewMesh(go.transform, "Mesh", mesh, Mats.Get(PieceLooks.Plank(def.Tone)), true);
             v.SnapTo(st);
             return v;
         }
 
-        private void Build(PlankDef def)
-        {
-            _def = def;
-            Index = def.Index;
-            _body = new GameObject("Body").transform;
-            _body.SetParent(transform, false);
-            _shadow = new GameObject("Shadow").transform;
-            _shadow.SetParent(transform, false);
-            int L = def.Layer;
-            Sprite wood = GameAssets.Sprite("plank_" + Mathf.Clamp(def.Tone, 0, 5));
-            Sprite shadow = GameAssets.Sprite("plank_shadow");
-            float w = Rules.PlankHalfWidth * 2 / 1000f;
-            foreach (Seg s in def.Segments)
-            {
-                Vector2 a = ViewUtil.V(s.A), b = ViewUtil.V(s.B);
-                Vector2 mid = (a + b) * 0.5f;
-                float len = (b - a).magnitude;
-                float ang = len > 0.0001f ? Mathf.Atan2(b.y - a.y, b.x - a.x) * Mathf.Rad2Deg : 0;
-                SpriteRenderer bar = ViewUtil.NewSprite(_body, "Bar", wood, Sorting.Plank(L));
-                bar.drawMode = SpriteDrawMode.Sliced;
-                bar.size = new Vector2(len + w, w);
-                bar.transform.localPosition = mid;
-                bar.transform.localRotation = Quaternion.Euler(0, 0, ang);
-                Track(bar);
-                SpriteRenderer sh = ViewUtil.NewSprite(_shadow, "BarShadow", shadow, Sorting.PlankShadow(L));
-                sh.drawMode = SpriteDrawMode.Sliced;
-                sh.size = new Vector2(len + 1.07f, 1.07f);
-                sh.transform.localPosition = mid;
-                sh.transform.localRotation = Quaternion.Euler(0, 0, ang);
-                sh.color = new Color(1, 1, 1, 0.6f);
-                Track(sh);
-            }
-            // round joints where bars meet (L, T, frames - used from chapter 2 on)
-            int joints = def.Closed ? def.Path.Length : def.Path.Length - 1;
-            for (int i = 1; i <= joints && def.Path.Length > 2; i++)
-            {
-                SpriteRenderer j = ViewUtil.NewSprite(_body, "Joint", wood, Sorting.Plank(L) + 1);
-                j.drawMode = SpriteDrawMode.Sliced;
-                j.size = new Vector2(w, w);
-                j.transform.localPosition = ViewUtil.V(def.Path[i % def.Path.Length]);
-                Track(j);
-            }
-            foreach (Pt h in def.Holes)
-            {
-                SpriteRenderer hs = ViewUtil.NewSprite(_body, "Hole", GameAssets.Sprite("plank_hole"), Sorting.PlankHole(L));
-                hs.transform.localPosition = ViewUtil.V(h);
-                Track(hs);
-            }
-            _shadowOffset = new Vector2(0.06f + 0.05f * L, -(0.10f + 0.07f * L));
-        }
+        public float BackZ { get { return _z; } }
 
-        private void Track(SpriteRenderer r) { _renderers.Add(r); _baseOrders.Add(r.sortingOrder); }
-
-        private void SetSortingBoost(int boost)
+        /// <summary>Level start: drops onto the board from just in front of it.</summary>
+        public void Intro(float delay)
         {
-            for (int i = 0; i < _renderers.Count; i++) _renderers[i].sortingOrder = _baseOrders[i] + boost;
+            _zOff = -1.4f;
+            SetPose(_angle, _t);
+            Tween.Run(0.38f, delegate (float k) { _zOff = -1.4f * (1 - k); if (!Animating) SetPose(_angle, _t); }, Ease.OutBack, delegate { _zOff = 0; SetPose(_angle, _t); }, this, false, delay);
         }
 
         private void SetPose(float angle, Vector2 t)
         {
             _angle = angle; _t = t;
-            Quaternion q = Quaternion.Euler(0, 0, angle);
-            _body.localPosition = t;
-            _body.localRotation = q;
-            _shadow.localPosition = t + _shadowOffset;
-            _shadow.localRotation = q;
+            transform.localPosition = new Vector3(t.x, t.y, _z + _zOff);
+            transform.localRotation = Quaternion.Euler(0, 0, angle);
         }
 
         public void SnapTo(PlankState st)
@@ -403,7 +365,10 @@ namespace ScrewClub.Game
             }, Ease.Linear, delegate { SnapTo(final); }, this, false);
         }
 
-        /// <summary>Falls out of the screen. onLanded(x position) is called when it hits the bottom.</summary>
+        /// <summary>
+        /// Drops off the board with real physics (it tumbles a little towards the camera and can knock
+        /// into other falling planks). onLanded(position) is called as it passes the bottom of the screen.
+        /// </summary>
         public void AnimateFall(float bottomY, Action<Vector2> onLanded)
         {
             if (_anim != null) _anim.Kill();
@@ -411,10 +376,28 @@ namespace ScrewClub.Game
             _landed = false;
             _bottomY = bottomY;
             _onLanded = onLanded;
-            _com = _t + ViewUtil.Rotate(ViewUtil.V(_def.CenterOfMass), _angle);
-            _vel = new Vector2(UnityEngine.Random.Range(-0.5f, 0.5f), 0.6f);
-            _spinSpeed = UnityEngine.Random.Range(-70f, 70f);
-            SetSortingBoost(Sorting.FallingBoost);
+            float thick = PieceSizes.PlankThickness, w = PieceSizes.PlankHalfWidth * 2;
+            foreach (Seg s in _def.Segments)
+            {
+                Vector2 a = ViewUtil.V(s.A), b = ViewUtil.V(s.B);
+                float len = (b - a).magnitude;
+                float ang = len > 0.0001f ? Mathf.Atan2(b.y - a.y, b.x - a.x) * Mathf.Rad2Deg : 0;
+                var c = new GameObject("Collider");
+                c.transform.SetParent(transform, false);
+                Vector2 mid = (a + b) * 0.5f;
+                c.transform.localPosition = new Vector3(mid.x, mid.y, -thick * 0.5f);
+                c.transform.localRotation = Quaternion.Euler(0, 0, ang);
+                var box = c.AddComponent<BoxCollider>();
+                box.size = new Vector3(len + w * 0.9f, w * 0.9f, thick);
+            }
+            _rb = gameObject.AddComponent<Rigidbody>();
+            _rb.mass = 1f + _def.Segments.Length * 0.4f;
+            _rb.linearDamping = 0.05f;
+            _rb.angularDamping = 0.2f;
+            _rb.interpolation = RigidbodyInterpolation.Interpolate;
+            _rb.collisionDetectionMode = CollisionDetectionMode.Discrete;
+            _rb.linearVelocity = new Vector3(UnityEngine.Random.Range(-0.6f, 0.6f), 1.2f, -2.2f);
+            _rb.angularVelocity = new Vector3(UnityEngine.Random.Range(-1.2f, 1.2f), UnityEngine.Random.Range(-0.8f, 0.8f), UnityEngine.Random.Range(-2.4f, 2.4f));
         }
 
         /// <summary>Tiny wobble (a blocked hole was tapped). Ends exactly where it started.</summary>
@@ -434,20 +417,16 @@ namespace ScrewClub.Game
 
         private void Update()
         {
-            if (!Falling) return;
-            float dt = Time.deltaTime;
-            _vel.y -= 24f * dt;
-            _com += _vel * dt;
-            _angle += _spinSpeed * dt;
-            Vector2 localCom = ViewUtil.V(_def.CenterOfMass);
-            SetPose(_angle, _com - ViewUtil.Rotate(localCom, _angle));
+            if (!Falling || _rb == null) return;
+            Vector3 com = _rb.worldCenterOfMass;
+            Vector3 local = transform.parent != null ? transform.parent.InverseTransformPoint(com) : com;
             float radius = _def.Radius / 1000f;
-            if (!_landed && _com.y - radius * 0.4f < _bottomY)
+            if (!_landed && local.y - radius * 0.4f < _bottomY)
             {
                 _landed = true;
-                if (_onLanded != null) _onLanded(new Vector2(_com.x, _bottomY));
+                if (_onLanded != null) _onLanded(new Vector2(local.x, _bottomY));
             }
-            if (_com.y + radius < _bottomY - 1f) Destroy(gameObject);
+            if (local.y + radius < _bottomY - 3f) Destroy(gameObject);
         }
     }
 }

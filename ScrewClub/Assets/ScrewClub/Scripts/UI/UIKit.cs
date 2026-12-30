@@ -79,7 +79,8 @@ namespace ScrewClub.UI
         {
             RectTransform rt = Rect(parent, name);
             var t = rt.gameObject.AddComponent<TextMeshProUGUI>();
-            if (GameAssets.Font != null) t.font = GameAssets.Font;
+            if (style == TextStyle.Title && GameAssets.TitleFont != null) t.font = GameAssets.TitleFont;
+            else if (GameAssets.Font != null) t.font = GameAssets.Font;
             if (style == TextStyle.Title && GameAssets.TitleMaterial != null) t.fontSharedMaterial = GameAssets.TitleMaterial;
             else if (style == TextStyle.Body && GameAssets.BodyMaterial != null) t.fontSharedMaterial = GameAssets.BodyMaterial;
             t.text = text;
@@ -112,6 +113,7 @@ namespace ScrewClub.UI
         public Image Icon { get; private set; }
         public TextMeshProUGUI Label { get; private set; }
         public bool Interactable = true;
+        public RectTransform Content { get { return _content; } }
         public string ClickSound = "sfx_button";
 
         private Sprite _up, _down;
@@ -127,11 +129,12 @@ namespace ScrewClub.UI
             var b = rt.gameObject.AddComponent<WoodButton>();
             b.OnClick = onClick;
             b.Background = rt.gameObject.AddComponent<Image>();
-            b._up = GameAssets.Sprite("btn_" + color);
-            b._down = GameAssets.Sprite("btn_" + color + "_pressed");
+            string baseName = color.StartsWith("ui_") ? color : "btn_" + color;
+            b._up = GameAssets.Sprite(baseName);
+            b._down = GameAssets.Sprite(baseName + "_pressed");
             b.Background.sprite = b._up;
             b.Background.raycastTarget = true;
-            bool round = color.StartsWith("round");
+            bool round = color.StartsWith("round") || color == "ui_close";
             if (!round) b.Background.type = Image.Type.Sliced;
             else b.Background.preserveAspect = true;
             b._pressDepth = h * 0.06f;
@@ -142,7 +145,7 @@ namespace ScrewClub.UI
             float contentH = h * 0.86f;
             if (!string.IsNullOrEmpty(icon))
             {
-                b.Icon = UIKit.Image(b._content, "Icon", "icon_" + icon);
+                b.Icon = UIKit.Image(b._content, "Icon", icon.StartsWith("ic_") ? icon : "icon_" + icon);
                 float s = string.IsNullOrEmpty(label) ? contentH * 0.62f : contentH * 0.5f;
                 float x = string.IsNullOrEmpty(label) ? 0 : -w * 0.5f + s * 0.5f + w * 0.12f;
                 UIKit.Place(b.Icon.rectTransform, 0.5f, 0.5f, x, 0, s, s);
@@ -164,14 +167,15 @@ namespace ScrewClub.UI
         /// <summary>Changes the button colour (e.g. green = on, red = off).</summary>
         public void SetColor(string color)
         {
-            _up = GameAssets.Sprite("btn_" + color);
-            _down = GameAssets.Sprite("btn_" + color + "_pressed");
+            string baseName = color.StartsWith("ui_") ? color : "btn_" + color;
+            _up = GameAssets.Sprite(baseName);
+            _down = GameAssets.Sprite(baseName + "_pressed");
             Background.sprite = _pressed ? _down : _up;
         }
 
         public void SetIcon(string icon)
         {
-            if (Icon != null) Icon.sprite = GameAssets.Sprite("icon_" + icon);
+            if (Icon != null) Icon.sprite = GameAssets.Sprite(icon.StartsWith("ic_") ? icon : "icon_" + icon);
         }
 
         public void OnPointerDown(PointerEventData e)
@@ -276,26 +280,30 @@ namespace ScrewClub.UI
             DimImage = UIKit.Dim(rt);
             Panel = UIKit.Rect(rt, "Panel");
             UIKit.Place(Panel, 0.5f, 0.5f, 0, 0, w, h);
-            Image wood = UIKit.Image(Panel, "Wood", "panel_wood", true);
-            UIKit.Stretch(wood.rectTransform);
-            Image paper = UIKit.Image(Panel, "Paper", "panel_paper");
-            UIKit.Stretch(paper.rectTransform);
-            paper.rectTransform.offsetMin = new Vector2(46, 50);
-            paper.rectTransform.offsetMax = new Vector2(-46, -96);
+            Image frame = UIKit.Image(Panel, "Frame", "ui_popup", true);
+            UIKit.Stretch(frame.rectTransform);
             if (!string.IsNullOrEmpty(title))
             {
-                Image ribbon = UIKit.Image(Panel, "Ribbon", "ribbon");
+                Image ribbon = UIKit.Image(Panel, "Ribbon", "ui_ribbon");
                 ribbon.preserveAspect = false;
-                UIKit.Place(ribbon.rectTransform, 0.5f, 1f, 0, -18, Mathf.Min(w + 120, 900), 176);
-                TextMeshProUGUI t = UIKit.Text(ribbon.rectTransform, "Title", title, 68, TextStyle.Title, Color.white);
+                UIKit.Place(ribbon.rectTransform, 0.5f, 1f, 0, 10, Mathf.Min(w + 150, 1040), 216);
+                TextMeshProUGUI t = UIKit.Text(ribbon.rectTransform, "Title", title, 80, TextStyle.Title, Color.white);
                 UIKit.Stretch(t.rectTransform);
-                t.rectTransform.offsetMin = new Vector2(120, 40);
-                t.rectTransform.offsetMax = new Vector2(-120, -20);
-                t.enableAutoSizing = true; t.fontSizeMin = 30; t.fontSizeMax = 68;
+                t.rectTransform.offsetMin = new Vector2(150, 64);
+                t.rectTransform.offsetMax = new Vector2(-150, -36);
+                t.enableAutoSizing = true; t.fontSizeMin = 34; t.fontSizeMax = 80;
                 UIKit.Wrap(t, false);
             }
             gameObject.SetActive(false);
             return Panel;
+        }
+
+        /// <summary>Red round close button on the top-right corner of the window.</summary>
+        protected WoodButton AddCloseButton(Action onClick)
+        {
+            WoodButton close = UIKit.Button(Panel, "Close", "ui_close", null, null, 124, 130, onClick);
+            UIKit.Place((RectTransform)close.transform, 1, 1, -24, -4, 124, 130);
+            return close;
         }
 
         public virtual void Open()
@@ -336,5 +344,60 @@ namespace ScrewClub.UI
 
         /// <summary>Called by the Android back button. Return true if handled.</summary>
         public virtual bool OnBack() { Close(); return true; }
+    }
+}
+
+namespace ScrewClub.UI
+{
+    /// <summary>Any picture that works as a button: shrinks a little while pressed, clicks, vibrates lightly.</summary>
+    public sealed class Pressable : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerClickHandler, IPointerExitHandler
+    {
+        public Action OnClick;
+        public string ClickSound = "sfx_button";
+        private TweenHandle _scale;
+        private bool _pressed;
+
+        public static Pressable Create(Transform parent, string name, string sprite, float w, float h, Action onClick)
+        {
+            Image img = UIKit.Image(parent, name, sprite, true);
+            img.rectTransform.sizeDelta = new Vector2(w, h);
+            var p = img.gameObject.AddComponent<Pressable>();
+            p.OnClick = onClick;
+            return p;
+        }
+
+        public void OnPointerDown(PointerEventData e) { SetPressed(true); }
+        public void OnPointerUp(PointerEventData e) { SetPressed(false); }
+        public void OnPointerExit(PointerEventData e) { SetPressed(false); }
+
+        public void OnPointerClick(PointerEventData e)
+        {
+            if (GameRoot.I != null)
+            {
+                if (!string.IsNullOrEmpty(ClickSound)) GameRoot.I.Audio.Play(ClickSound);
+                GameRoot.I.Haptics.Play(ScrewClub.Services.Haptic.Light);
+            }
+            if (OnClick != null) OnClick();
+        }
+
+        private void SetPressed(bool on)
+        {
+            if (_pressed == on) return;
+            _pressed = on;
+            if (_scale != null) _scale.Kill();
+            Transform tr = transform;
+            float from = tr.localScale.x, to = on ? 0.9f : 1f;
+            _scale = Tween.Run(on ? 0.06f : 0.2f, delegate (float t)
+            {
+                float k = Mathf.LerpUnclamped(from, to, t);
+                tr.localScale = new Vector3(k, k, 1);
+            }, on ? Ease.OutQuad : Ease.OutBack, null, this);
+        }
+
+        private void OnDisable()
+        {
+            _pressed = false;
+            transform.localScale = Vector3.one;
+        }
     }
 }

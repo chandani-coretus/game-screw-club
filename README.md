@@ -1,4 +1,10 @@
-# Screw Club: Wood Puzzle – Stage 1
+# Screw Club: Wood Puzzle – Phase 1 of the 3D upgrade
+
+> **Phase 1 (30 Dec 2026):** logo B with an animated splash, a new app icon, real 3D, the interactive 3D clubhouse Home screen, and the showcase level 12 with the new triangle and ring shapes, in the look of the reference pictures. No ads were added.
+> Read `Docs/Phase1/Phase1_ChangeList.md`, test with `Docs/Phase1/Phase1_TestChecklist.md`, and see `Docs/Phase1/Phase1_KnownIssues.md` and `Docs/Phase1/BackendFeatures_AllPhases.md`. Preview pictures are in `Docs/Phase1/Previews/`.
+> The developer must run **Screw Club > Set Up Project** again: it switches the project to the 3D renderer.
+
+*(Below: the Stage 1 notes, still valid.)*
 
 BlueFeral · Unity **6000.3.31f1** (Unity 6.3 LTS) · Android and iOS · portrait · app id `com.blueferal.screwclub`
 

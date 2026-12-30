@@ -25,6 +25,8 @@ namespace ScrewClub.ArtGen
             if (group == "world" || group == "all") ArtWorld.Generate(dir);
             if (group == "ui" || group == "all") ArtUI.Generate(dir);
             if (group == "scenes" || group == "all") ArtScenes.Generate(dir);
+            if (group == "tex") ArtTex.Generate(dir);
+            if (group == "ui3d" || group == "all") ArtUI3D.Generate(dir);
             for (int i = 0; i < args.Length - 1; i++) if (args[i] == "--sheet") ContactSheet(dir, args[i + 1]);
             Console.WriteLine("Art written to " + dir + " in " + (DateTime.Now - started).TotalSeconds.ToString("0.0") + " s");
             return 0;

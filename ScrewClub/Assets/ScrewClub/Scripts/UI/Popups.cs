@@ -1,8 +1,7 @@
-// Screw Club - pop-up windows: Pause/Settings, Level Complete, and simple message windows
-// (No Moves Left, Time's Up, Quit).
+// Screw Club - pop-up windows in the Phase 1 look: Pause/Settings, Level Complete, and message
+// windows (No Moves Left, Time's Up, Quit, "coming soon").
 
 using System;
-using System.Collections.Generic;
 using ScrewClub.Game;
 using TMPro;
 using UnityEngine;
@@ -12,65 +11,79 @@ namespace ScrewClub.UI
 {
     // ====================================================================== pause / settings
 
+    /// <summary>Settings are saved the moment they change. Only a close button, no "Done".</summary>
     public sealed class SettingsPopup : Popup
     {
         private GameRoot R;
         private TextMeshProUGUI _title;
-        private WoodButton _sound, _music, _vibration;
-        private RectTransform _gameButtons, _homeButtons;
+        private WoodButton _sound, _music, _vibration, _quality;
+        private RectTransform _gameButtons, _homeInfo;
+        private static readonly Color Brown = new Color32(130, 66, 26, 255);
 
         public void Build(GameRoot root)
         {
             R = root;
-            BuildFrame(840, 1020, "Paused");
+            BuildFrame(880, 1240, "Settings");
             _title = Panel.Find("Ribbon/Title").GetComponent<TextMeshProUGUI>();
+            AddCloseButton(delegate { Close(); });
 
-            WoodButton close = UIKit.Button(Panel, "Close", "round_red", null, "close", 120, 125, delegate { Close(); });
-            UIKit.Place((RectTransform)close.transform, 1, 1, -40, -40, 120, 125);
-
-            _sound = Toggle("Sound", -230, delegate { R.Save.Data.sound = !R.Save.Data.sound; Changed(); });
-            _music = Toggle("Music", 0, delegate { R.Save.Data.music = !R.Save.Data.music; R.Audio.RefreshMusic(); Changed(); });
-            _vibration = Toggle("Vibration", 230, delegate
+            TextMeshProUGUI group = UIKit.Text(Panel, "SoundGroup", "Sound", 40, TextStyle.Plain, new Color32(196, 120, 50, 255));
+            UIKit.Place(group.rectTransform, 0.5f, 1, -230, -190, 300, 50);
+            group.alignment = TextAlignmentOptions.Left;
+            _sound = Row("Sound effects", "ic_sound", -260, delegate { R.Save.Data.sound = !R.Save.Data.sound; Changed(); });
+            _music = Row("Music", "ic_music", -370, delegate { R.Save.Data.music = !R.Save.Data.music; R.Audio.RefreshMusic(); Changed(); });
+            _vibration = Row("Vibration", "ic_vibrate", -480, delegate
             {
                 R.Save.Data.vibration = !R.Save.Data.vibration;
                 Changed();
                 if (R.Save.Data.vibration) R.Haptics.Play(ScrewClub.Services.Haptic.Medium);
             });
+            TextMeshProUGUI g2 = UIKit.Text(Panel, "GraphicsGroup", "Graphics", 40, TextStyle.Plain, new Color32(196, 120, 50, 255));
+            UIKit.Place(g2.rectTransform, 0.5f, 1, -230, -560, 300, 50);
+            g2.alignment = TextAlignmentOptions.Left;
+            _quality = Row("Quality", "ic_quality", -630, delegate
+            {
+                R.SetQuality(Quality3D.High ? 0 : 1);
+                RefreshToggles();
+            });
 
             _gameButtons = UIKit.Rect(Panel, "GameButtons");
-            UIKit.Place(_gameButtons, 0.5f, 0.5f, 0, -170, 640, 560);
-            WoodButton resume = UIKit.Button(_gameButtons, "Resume", "green", "Resume", "play", 600, 170, delegate { Close(); });
-            UIKit.Place((RectTransform)resume.transform, 0.5f, 1, 0, -85, 600, 170);
-            WoodButton restart = UIKit.Button(_gameButtons, "Restart", "orange", "Restart", "restart", 600, 170, delegate
+            UIKit.Place(_gameButtons, 0.5f, 0, 0, 260, 700, 420);
+            WoodButton resume = UIKit.Button(_gameButtons, "Resume", "ui_btn_green", "Resume", "ic_play", 560, 150, delegate { Close(); });
+            UIKit.Place((RectTransform)resume.transform, 0.5f, 1, 0, -60, 560, 150);
+            WoodButton restart = UIKit.Button(_gameButtons, "Restart", "ui_btn_orange", "Restart", "ic_restart", 330, 140, delegate
             {
                 Closed = null;
                 Close();
                 R.Game.SetPaused(false);
                 R.UI.Transition(delegate { R.Game.Restart(); });
             });
-            UIKit.Place((RectTransform)restart.transform, 0.5f, 1, 0, -270, 600, 170);
-            WoodButton home = UIKit.Button(_gameButtons, "Home", "blue", "Home", "home", 600, 170, delegate
+            UIKit.Place((RectTransform)restart.transform, 0.5f, 1, -175, -230, 330, 140);
+            WoodButton home = UIKit.Button(_gameButtons, "Home", "ui_btn_blue", "Home", "ic_home", 330, 140, delegate
             {
                 Closed = null;
                 Close();
                 R.GoHome();
             });
-            UIKit.Place((RectTransform)home.transform, 0.5f, 1, 0, -455, 600, 170);
+            UIKit.Place((RectTransform)home.transform, 0.5f, 1, 175, -230, 330, 140);
 
-            _homeButtons = UIKit.Rect(Panel, "HomeButtons");
-            UIKit.Place(_homeButtons, 0.5f, 0.5f, 0, -170, 640, 560);
-            TextMeshProUGUI ver = UIKit.Text(_homeButtons, "Version", "Screw Club " + Application.version, 34, TextStyle.Plain, Palette.Ink);
-            UIKit.Place(ver.rectTransform, 0.5f, 0, 0, 40, 600, 50);
-            WoodButton done = UIKit.Button(_homeButtons, "Done", "green", "Done", "check", 520, 170, delegate { Close(); });
-            UIKit.Place((RectTransform)done.transform, 0.5f, 1, 0, -150, 520, 170);
+            _homeInfo = UIKit.Rect(Panel, "HomeInfo");
+            UIKit.Place(_homeInfo, 0.5f, 0, 0, 200, 700, 300);
+            TextMeshProUGUI g3 = UIKit.Text(_homeInfo, "Info", "Screw Club " + Application.version + "\nMade by BlueFeral", 36, TextStyle.Plain, Brown);
+            UIKit.Place(g3.rectTransform, 0.5f, 0, 0, 40, 640, 110);
         }
 
-        private WoodButton Toggle(string label, float x, Action onClick)
+        /// <summary>A settings row: icon and name on the left, an ON/OFF switch on the right.</summary>
+        private WoodButton Row(string label, string icon, float y, Action onClick)
         {
-            WoodButton b = UIKit.Button(Panel, label, "round_green", null, "sound_on", 170, 178, onClick);
-            UIKit.Place((RectTransform)b.transform, 0.5f, 1, x, -250, 170, 178);
-            TextMeshProUGUI t = UIKit.Text(Panel, label + "Label", label, 38, TextStyle.Plain, Palette.Ink);
-            UIKit.Place(t.rectTransform, 0.5f, 1, x, -370, 220, 50);
+            Image ic = UIKit.Image(Panel, label + "Icon", icon);
+            ic.color = new Color32(196, 120, 50, 255);
+            UIKit.Place(ic.rectTransform, 0.5f, 1, -300, y, 84, 84);
+            TextMeshProUGUI t = UIKit.Text(Panel, label + "Label", label, 44, TextStyle.Plain, Brown);
+            UIKit.Place(t.rectTransform, 0.5f, 1, -60, y, 360, 60);
+            t.alignment = TextAlignmentOptions.Left;
+            WoodButton b = UIKit.Button(Panel, label, "ui_btn_green", "ON", null, 200, 100, onClick);
+            UIKit.Place((RectTransform)b.transform, 0.5f, 1, 250, y, 200, 100);
             return b;
         }
 
@@ -84,23 +97,24 @@ namespace ScrewClub.UI
         private void RefreshToggles()
         {
             var d = R.Save.Data;
-            Set(_sound, d.sound, d.sound ? "sound_on" : "sound_off");
-            Set(_music, d.music, d.music ? "music_on" : "music_off");
-            Set(_vibration, d.vibration, "vibrate");
+            Set(_sound, d.sound, "ON", "OFF");
+            Set(_music, d.music, "ON", "OFF");
+            Set(_vibration, d.vibration, "ON", "OFF");
+            Set(_quality, Quality3D.High, "HIGH", "LOW");
+            _quality.SetColor(Quality3D.High ? "ui_btn_green" : "ui_btn_orange");
         }
 
-        private static void Set(WoodButton b, bool on, string icon)
+        private static void Set(WoodButton b, bool on, string onText, string offText)
         {
-            b.SetIcon(icon);
-            b.SetColor(on ? "round_green" : "round_red");
-            b.Icon.color = on ? Color.white : new Color(1, 1, 1, 0.6f);
+            b.SetColor(on ? "ui_btn_green" : "ui_btn_red");
+            b.Label.text = on ? onText : offText;
         }
 
         public void OpenFor(bool inGame)
         {
             _title.text = inGame ? "Paused" : "Settings";
             _gameButtons.gameObject.SetActive(inGame);
-            _homeButtons.gameObject.SetActive(!inGame);
+            _homeInfo.gameObject.SetActive(!inGame);
             RefreshToggles();
             if (inGame) Closed = delegate { R.Game.SetPaused(false); };
             else Closed = null;
@@ -116,60 +130,57 @@ namespace ScrewClub.UI
         private RectTransform _fx;
         private TextMeshProUGUI _title, _detail, _coinText, _woodText, _best;
         private Image[] _starFull = new Image[3];
-        private Image[] _starEmpty = new Image[3];
-        private RectTransform _mascot, _coinRow, _woodRow;
+        private RectTransform _coinRow, _woodRow;
         private WoodButton _next;
         private LevelResult _res;
-        private float _openedAt;
+        private static readonly Color Brown = new Color32(130, 66, 26, 255);
 
         public void Build(GameRoot root, RectTransform fx)
         {
             R = root;
             _fx = fx;
-            BuildFrame(900, 1160, "Level Complete!");
+            BuildFrame(900, 1180, "Level Complete!");
             _title = Panel.Find("Ribbon/Title").GetComponent<TextMeshProUGUI>();
 
-            float[] sx = { -230, 0, 230 };
-            float[] sy = { -250, -215, -250 };
+            float[] sx = { -220, 0, 220 };
+            float[] sy = { -300, -262, -300 };
             for (int i = 0; i < 3; i++)
             {
-                float size = i == 1 ? 250 : 210;
-                _starEmpty[i] = UIKit.Image(Panel, "StarEmpty" + i, "star_big_empty");
-                UIKit.Place(_starEmpty[i].rectTransform, 0.5f, 1, sx[i], sy[i], size, size);
-                _starEmpty[i].rectTransform.localRotation = Quaternion.Euler(0, 0, i == 0 ? 10 : (i == 2 ? -10 : 0));
-                _starFull[i] = UIKit.Image(Panel, "StarFull" + i, "star_big_full");
+                float size = i == 1 ? 250 : 200;
+                Image empty = UIKit.Image(Panel, "StarEmpty" + i, "ic_star_empty");
+                UIKit.Place(empty.rectTransform, 0.5f, 1, sx[i], sy[i], size, size);
+                empty.rectTransform.localRotation = Quaternion.Euler(0, 0, i == 0 ? 10 : (i == 2 ? -10 : 0));
+                _starFull[i] = UIKit.Image(Panel, "StarFull" + i, "ic_star");
                 UIKit.Place(_starFull[i].rectTransform, 0.5f, 1, sx[i], sy[i], size, size);
-                _starFull[i].rectTransform.localRotation = _starEmpty[i].rectTransform.localRotation;
+                _starFull[i].rectTransform.localRotation = empty.rectTransform.localRotation;
             }
 
-            _detail = UIKit.Text(Panel, "Detail", "", 46, TextStyle.Plain, Palette.Ink);
-            UIKit.Place(_detail.rectTransform, 0.5f, 1, 0, -420, 760, 64);
-            _best = UIKit.Text(Panel, "Best", "", 34, TextStyle.Plain, new Color32(140, 98, 60, 255));
-            UIKit.Place(_best.rectTransform, 0.5f, 1, 0, -476, 760, 50);
+            _detail = UIKit.Text(Panel, "Detail", "", 50, TextStyle.Plain, Brown);
+            UIKit.Place(_detail.rectTransform, 0.5f, 1, 0, -470, 740, 64);
+            _best = UIKit.Text(Panel, "Best", "", 36, TextStyle.Plain, new Color32(176, 116, 64, 255));
+            UIKit.Place(_best.rectTransform, 0.5f, 1, 0, -530, 740, 50);
 
-            _coinRow = RewardRow("icon_coin", -150, out _coinText);
-            _woodRow = RewardRow("icon_wood", 150, out _woodText);
+            _coinRow = RewardRow("ic_coin", -170, out _coinText);
+            _woodRow = RewardRow("ic_logs", 170, out _woodText);
 
-            _next = UIKit.Button(Panel, "Next", "green", "Next", "next", 560, 180, delegate { R.PlayNext(); });
-            UIKit.Place((RectTransform)_next.transform, 0.5f, 0, 0, 275, 560, 180);
-            WoodButton replay = UIKit.Button(Panel, "Replay", "round_wood", null, "restart", 140, 146, delegate { R.Replay(); });
-            UIKit.Place((RectTransform)replay.transform, 0.5f, 0, -150, 100, 140, 146);
-            WoodButton home = UIKit.Button(Panel, "Home", "round_wood", null, "home", 140, 146, delegate { R.GoHome(); });
-            UIKit.Place((RectTransform)home.transform, 0.5f, 0, 150, 100, 140, 146);
-
-            _mascot = UIKit.Image(Panel, "Mascot", "mascot_maple").rectTransform;
-            UIKit.Place(_mascot, 0, 0, -10, 120, 280, 280);
+            _next = UIKit.Button(Panel, "Next", "ui_btn_green", "Next", "ic_next", 520, 170, delegate { R.PlayNext(); });
+            UIKit.Place((RectTransform)_next.transform, 0.5f, 0, 0, 300, 520, 170);
+            WoodButton replay = UIKit.Button(Panel, "Replay", "ui_btn_orange", null, "ic_restart", 128, 134, delegate { R.Replay(); });
+            UIKit.Place((RectTransform)replay.transform, 0.5f, 0, -110, 130, 128, 134);
+            WoodButton home = UIKit.Button(Panel, "Home", "ui_btn_orange", null, "ic_home", 128, 134, delegate { R.GoHome(); });
+            UIKit.Place((RectTransform)home.transform, 0.5f, 0, 110, 130, 128, 134);
         }
 
         private RectTransform RewardRow(string icon, float x, out TextMeshProUGUI text)
         {
-            Image pill = UIKit.Image(Panel, "Reward " + icon, "counter_pill");
-            UIKit.Place(pill.rectTransform, 0.5f, 1, x, -590, 260, 104);
+            Image pill = UIKit.Image(Panel, "Reward " + icon, "ui_pill_dark");
+            UIKit.Place(pill.rectTransform, 0.5f, 1, x, -650, 280, 100);
             Image ic = UIKit.Image(pill.rectTransform, "Icon", icon);
-            UIKit.Place(ic.rectTransform, 0, 0.5f, 26, 4, 108, 108);
-            text = UIKit.Text(pill.rectTransform, "Value", "+0", 52, TextStyle.Body, Color.white);
+            UIKit.Place(ic.rectTransform, 0, 0.5f, 8, 2, 124, 124);
+            text = UIKit.Text(pill.rectTransform, "Value", "+0", 54, TextStyle.Title, Color.white);
             UIKit.Stretch(text.rectTransform);
-            text.rectTransform.offsetMin = new Vector2(78, 4);
+            text.rectTransform.offsetMin = new Vector2(80, 2);
+            text.rectTransform.offsetMax = new Vector2(-14, 0);
             return pill.rectTransform;
         }
 
@@ -181,17 +192,17 @@ namespace ScrewClub.UI
                 _detail.text = "Time left: " + Mathf.FloorToInt(res.TimeLeft / 60) + ":" + Mathf.FloorToInt(res.TimeLeft % 60).ToString("00");
             else
                 _detail.text = "Solved in " + res.Moves + (res.Moves == 1 ? " move" : " moves");
-            _best.text = !res.Level.Challenge && res.Stars < 3 ? "Get 3 stars in " + res.Level.ThreeStarMoves + " moves or fewer" : (res.FirstClear ? "" : "Replay reward");
+            _best.text = !res.Level.Challenge && res.Stars < 3 ? "3 stars: " + res.Level.ThreeStarMoves + " moves or fewer" : (res.FirstClear ? "" : "Replay reward");
             for (int i = 0; i < 3; i++) _starFull[i].gameObject.SetActive(false);
             _coinText.text = "+0";
             _woodText.text = "+0";
             bool more = res.Level.Id < R.Levels.Count;
             _next.Label.text = more ? "Next" : "Home";
             Open();
-            _openedAt = Time.unscaledTime;
             R.Audio.Play("sfx_win");
             Confetti(46);
 
+            // stars land one by one, then the rewards count up and fly to the totals
             for (int i = 0; i < res.Stars; i++)
             {
                 int k = i;
@@ -221,37 +232,37 @@ namespace ScrewClub.UI
             Tween.Run(0.5f, delegate (float k) { t.text = "+" + Mathf.RoundToInt(value * k); }, Ease.OutQuad, null, this);
         }
 
-        /// <summary>Coins and wood fly up to the totals at the top of the screen.</summary>
+        /// <summary>Coins and logs fly up to the totals at the top of the screen.</summary>
         private void FlyRewards()
         {
             if (!IsOpen) return;
             var d = R.Save.Data;
-            Fly("icon_coin", RowStart(_coinRow), new Vector2(-300, 0), d.coins - _res.Coins, d.coins, Mathf.Clamp(_res.Coins / 3, 4, 10));
-            Fly("icon_wood", RowStart(_woodRow), new Vector2(300, 0), d.wood - _res.Wood, d.wood, Mathf.Clamp(_res.Wood / 3, 4, 10));
+            Fly("ic_coin", RowStart(_coinRow), new Vector2(-300, 0), d.coins - _res.Coins, d.coins, Mathf.Clamp(_res.Coins / 3, 4, 10));
+            Fly("ic_logs", RowStart(_woodRow), new Vector2(300, 0), d.wood - _res.Wood, d.wood, Mathf.Clamp(_res.Wood / 3, 4, 10));
             int newStars = Mathf.Max(0, _res.Stars - _res.PreviousStars);
             if (newStars > 0)
-                Fly("icon_star", _starFull[1].rectTransform.position, new Vector2(0, 0), d.TotalStars - newStars, d.TotalStars, newStars);
+                Fly("ic_star", _starFull[1].rectTransform.position, new Vector2(0, 0), d.TotalStars - newStars, d.TotalStars, newStars);
         }
 
         private static Vector3 RowStart(RectTransform row)
         {
-            return row.TransformPoint(new Vector3(-row.rect.width * 0.5f + 30, 0, 0));
+            return row.TransformPoint(new Vector3(-row.rect.width * 0.5f + 40, 0, 0));
         }
 
         private void Fly(string icon, Vector3 startWorld, Vector2 pillOffset, int oldTotal, int newTotal, int pieces)
         {
             // temporary total pill at the top of the screen
-            Image pill = UIKit.Image(_fx, "Total " + icon, "counter_pill");
+            Image pill = UIKit.Image(_fx, "Total " + icon, "ui_pill_dark");
             RectTransform prt = pill.rectTransform;
             prt.anchorMin = prt.anchorMax = new Vector2(0.5f, 1);
-            prt.sizeDelta = new Vector2(250, 96);
-            Vector2 pillPos = new Vector2(pillOffset.x * 0.8f, -80);
+            prt.sizeDelta = new Vector2(250, 92);
+            Vector2 pillPos = new Vector2(pillOffset.x * 0.8f, -90);
             prt.anchoredPosition = pillPos + new Vector2(0, 200);
             Image ic = UIKit.Image(prt, "Icon", icon);
-            UIKit.Place(ic.rectTransform, 0, 0.5f, 22, 4, 98, 98);
-            TextMeshProUGUI t = UIKit.Text(prt, "Value", oldTotal.ToString(), 50, TextStyle.Body, Color.white);
+            UIKit.Place(ic.rectTransform, 0, 0.5f, 6, 2, 116, 116);
+            TextMeshProUGUI t = UIKit.Text(prt, "Value", oldTotal.ToString(), 50, TextStyle.Title, Color.white);
             UIKit.Stretch(t.rectTransform);
-            t.rectTransform.offsetMin = new Vector2(74, 4);
+            t.rectTransform.offsetMin = new Vector2(70, 2);
             var count = t.gameObject.AddComponent<CountText>();
             count.Text = t;
             count.Set(oldTotal, false);
@@ -262,7 +273,7 @@ namespace ScrewClub.UI
             {
                 Image piece = UIKit.Image(_fx, "Fly", icon);
                 RectTransform rt = piece.rectTransform;
-                rt.sizeDelta = new Vector2(84, 84);
+                rt.sizeDelta = new Vector2(90, 90);
                 rt.position = startWorld;
                 Vector3 a = rt.position;
                 Vector3 spread = new Vector3(UnityEngine.Random.Range(-90f, 90f), UnityEngine.Random.Range(-40f, 90f), 0) * R.UI.Canvas.scaleFactor;
@@ -278,13 +289,12 @@ namespace ScrewClub.UI
                 {
                     Destroy(rt.gameObject);
                     arrived++;
-                    R.Audio.Play(icon == "icon_coin" ? "sfx_coin" : (icon == "icon_star" ? "sfx_star" : "sfx_button"), 0.6f, 1f + 0.03f * arrived);
+                    R.Audio.Play(icon == "ic_coin" ? "sfx_coin" : (icon == "ic_star" ? "sfx_star" : "sfx_button"), 0.6f, 1f + 0.03f * arrived);
                     int shown = oldTotal + Mathf.RoundToInt((newTotal - oldTotal) * (arrived / (float)pieces));
                     count.Set(shown, false);
                     count.Bump();
                 }, rt, true, delay);
-                // start hidden until its delay passes
-                rt.localScale = Vector3.zero;
+                rt.localScale = Vector3.zero; // hidden until its delay passes
             }
             Tween.Delay(0.25f + pieces * 0.05f + 1.7f, delegate
             {
@@ -348,45 +358,52 @@ namespace ScrewClub.UI
             }
         }
 
-        private void Update()
-        {
-            if (!IsOpen) return;
-            float t = Time.unscaledTime - _openedAt;
-            float hop = Mathf.Abs(Mathf.Sin(t * 5f)) * 30 * Mathf.Clamp01(2.5f - t * 0.6f) + Mathf.Abs(Mathf.Sin(t * 2f)) * 8;
-            _mascot.anchoredPosition = new Vector2(-10, 120 + hop);
-            _mascot.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 5f) * 6);
-        }
-
         public override bool OnBack() { R.GoHome(); return true; }
     }
 
-    // ====================================================================== simple message window
+    // ====================================================================== message window
 
     public sealed class MessagePopup : Popup
     {
         public bool BackCloses = true;
+        public WoodButton Primary { get; private set; }
         private Action _primary, _secondary;
-        private TextMeshProUGUI _message;
+        private TextMeshProUGUI _message, _title;
+        private Image _icon;
 
         public void Build(string title, string message, string icon, string primaryLabel, string primaryColor, Action primary,
             string secondaryLabel, Action secondary)
         {
             _primary = primary;
             _secondary = secondary;
-            BuildFrame(820, 900, title);
-            Image ic = UIKit.Image(Panel, "Icon", icon);
-            ic.color = new Color32(150, 100, 60, 255);
-            UIKit.Place(ic.rectTransform, 0.5f, 1, 0, -270, 170, 170);
-            _message = UIKit.Text(Panel, "Message", message, 46, TextStyle.Plain, Palette.Ink);
-            UIKit.Place(_message.rectTransform, 0.5f, 1, 0, -440, 660, 160);
+            BuildFrame(840, 900, title);
+            _title = Panel.Find("Ribbon/Title").GetComponent<TextMeshProUGUI>();
+            _icon = UIKit.Image(Panel, "Icon", icon);
+            UIKit.Place(_icon.rectTransform, 0.5f, 1, 0, -290, 190, 190);
+            _message = UIKit.Text(Panel, "Message", message, 46, TextStyle.Plain, new Color32(130, 66, 26, 255));
+            UIKit.Place(_message.rectTransform, 0.5f, 1, 0, -470, 660, 170);
             _message.enableAutoSizing = true; _message.fontSizeMin = 30; _message.fontSizeMax = 46;
-            WoodButton a = UIKit.Button(Panel, "Primary", primaryColor, primaryLabel, null, 560, 170, delegate { if (_primary != null) _primary(); });
-            UIKit.Place((RectTransform)a.transform, 0.5f, 0, 0, 290, 560, 170);
+            string color = primaryColor.StartsWith("ui_") ? primaryColor : "ui_btn_" + primaryColor;
+            Primary = UIKit.Button(Panel, "Primary", color, primaryLabel, null, 540, 160, delegate { if (_primary != null) _primary(); });
+            UIKit.Place((RectTransform)Primary.transform, 0.5f, 0, 0, 300, 540, 160);
             if (!string.IsNullOrEmpty(secondaryLabel))
             {
-                WoodButton b = UIKit.Button(Panel, "Secondary", "wood", secondaryLabel, null, 400, 140, delegate { if (_secondary != null) _secondary(); });
-                UIKit.Place((RectTransform)b.transform, 0.5f, 0, 0, 130, 400, 140);
+                WoodButton b = UIKit.Button(Panel, "Secondary", "ui_btn_orange", secondaryLabel, null, 400, 130, delegate { if (_secondary != null) _secondary(); });
+                UIKit.Place((RectTransform)b.transform, 0.5f, 0, 0, 140, 400, 130);
             }
+            else
+            {
+                ((RectTransform)Primary.transform).anchoredPosition = new Vector2(0, 200);
+                AddCloseButton(delegate { Close(); });
+            }
+        }
+
+        /// <summary>Changes the texts before opening (used by the "coming soon" window).</summary>
+        public void SetTexts(string title, string message, string icon)
+        {
+            _title.text = title;
+            _message.text = message;
+            if (!string.IsNullOrEmpty(icon)) _icon.sprite = GameAssets.Sprite(icon);
         }
 
         public override bool OnBack()
@@ -394,6 +411,78 @@ namespace ScrewClub.UI
             if (BackCloses) Close();
             else if (_secondary != null) _secondary();
             return true;
+        }
+    }
+}
+
+namespace ScrewClub.UI
+{
+    /// <summary>
+    /// Hidden test panel (development builds and the editor only): tap the logo on the Home screen 5 times.
+    /// Gives logs and coins, jumps to a level, changes the time of day and the graphics quality.
+    /// </summary>
+    public sealed class DevPopup : Popup
+    {
+        private GameRoot R;
+        private int _level = 1;
+        private TextMeshProUGUI _levelText, _info;
+
+        public void Build(GameRoot root)
+        {
+            R = root;
+            BuildFrame(900, 1180, "Test Panel");
+            AddCloseButton(delegate { Close(); });
+            Row(0, "+500 Logs", "ui_btn_orange", delegate { R.Save.Data.wood += 500; Saved(); });
+            Row(1, "+1000 Coins", "ui_btn_orange", delegate { R.Save.Data.coins += 1000; Saved(); });
+            Row(2, "Time of day", "ui_btn_blue", delegate
+            {
+                // cycles real time -> morning -> noon -> evening -> night
+                float[] hours = { -1, 8, 13, 18.5f, 22 };
+                int i = Array.IndexOf(hours, R.Home3D.HourOverride);
+                R.Home3D.HourOverride = hours[(i + 1) % hours.Length];
+                R.Lighting.SetHomeLook(R.Home3D.Hour);
+                Refresh();
+            });
+            Row(3, "Quality", "ui_btn_blue", delegate { R.SetQuality(Quality3D.High ? 0 : 1); Refresh(); });
+
+            WoodButton minus = UIKit.Button(Panel, "LevelMinus", "ui_btn_red", "-", null, 130, 120, delegate { _level = Mathf.Max(1, _level - 1); Refresh(); });
+            UIKit.Place((RectTransform)minus.transform, 0.5f, 0, -300, 300, 130, 120);
+            WoodButton plus = UIKit.Button(Panel, "LevelPlus", "ui_btn_green", "+", null, 130, 120, delegate { _level = Mathf.Min(R.Levels.Count, _level + 1); Refresh(); });
+            UIKit.Place((RectTransform)plus.transform, 0.5f, 0, 300, 300, 130, 120);
+            WoodButton play = UIKit.Button(Panel, "PlayLevel", "ui_btn_green", "Play 1", null, 400, 130, delegate { int id = _level; Close(); R.PlayLevel(id); });
+            UIKit.Place((RectTransform)play.transform, 0.5f, 0, 0, 300, 400, 130);
+            _levelText = play.Label;
+            _info = UIKit.Text(Panel, "Info", "", 34, TextStyle.Plain, new Color32(130, 66, 26, 255));
+            UIKit.Place(_info.rectTransform, 0.5f, 0, 0, 150, 760, 120);
+        }
+
+        private void Row(int i, string label, string color, Action onClick)
+        {
+            WoodButton b = UIKit.Button(Panel, label, color, label, null, 600, 130, onClick);
+            UIKit.Place((RectTransform)b.transform, 0.5f, 1, 0, -230 - i * 150, 600, 130);
+        }
+
+        private void Saved()
+        {
+            R.Save.MarkDirty();
+            R.Save.Flush();
+            R.UI.Home.Refresh(true);
+            Refresh();
+        }
+
+        private void Refresh()
+        {
+            _levelText.text = "Play " + _level;
+            float h = R.Home3D.HourOverride;
+            _info.text = "Logs " + R.Save.Data.wood + "   Coins " + R.Save.Data.coins + "\nTime " + (h < 0 ? "real clock" : h.ToString("0.#") + "h") +
+                         "   Quality " + (Quality3D.High ? "High" : "Low") + "   Clubhouse " + R.Save.Data.clubLevel + "/" + ScrewClub.Geo.ClubUpgrades.Count;
+        }
+
+        public void Show()
+        {
+            _level = Mathf.Clamp(R.Save.Data.nextLevel, 1, Mathf.Max(1, R.Levels.Count));
+            Refresh();
+            Open();
         }
     }
 }

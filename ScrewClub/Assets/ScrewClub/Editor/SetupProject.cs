@@ -1,5 +1,5 @@
 // Screw Club - "Screw Club > Set Up Project".
-// One click prepares a freshly opened project: text system resources, font, render pipeline,
+// One click prepares a freshly opened project: text system resources, fonts, 3D render pipeline,
 // materials, import settings, the Main scene, the GameRoot prefab, build list and player settings.
 // Safe to run again at any time: it only creates what is missing and re-applies settings.
 
@@ -30,7 +30,13 @@ namespace ScrewClub.EditorTools
         public const string BodyMat = Root + "/Resources/Fonts/Fredoka Body.mat";
         public const string SpriteMat = Root + "/Resources/Materials/SpriteUnlit.mat";
         public const string UrpAsset = Root + "/Settings/ScrewClubURP.asset";
-        public const string UrpRenderer = Root + "/Settings/ScrewClub2DRenderer.asset";
+        public const string UrpRenderer = Root + "/Settings/ScrewClubRenderer.asset";
+        public const string LitMat = Root + "/Resources/Materials/Lit3D.mat";
+        public const string LitEmissiveMat = Root + "/Resources/Materials/Lit3DEmissive.mat";
+        public const string UnlitMat = Root + "/Resources/Materials/Unlit3D.mat";
+        public const string TitleTtf = Root + "/Resources/Fonts/LilitaOne-Regular.ttf";
+        public const string TitleFontAsset = Root + "/Resources/Fonts/LilitaOne-Regular SDF.asset";
+        public const string LilitaTitleMat = Root + "/Resources/Fonts/Lilita Title.mat";
         public const string AppId = "com.blueferal.screwclub";
         public const string ExpectedUnity = "6000.3";
 
@@ -91,8 +97,8 @@ namespace ScrewClub.EditorTools
             // each step on its own, so one problem does not stop the others
             Step("Applying import settings...", 0.1f, delegate { Reimport(); });
             Step("Render pipeline...", 0.25f, delegate { urp = SetupRenderPipeline(); });
-            Step("Sprite material...", 0.4f, delegate { SetupSpriteMaterial(urp); });
-            Step("Font...", 0.5f, delegate { SetupFont(); });
+            Step("Materials...", 0.4f, delegate { SetupSpriteMaterial(urp); Setup3DMaterials(urp); });
+            Step("Fonts...", 0.5f, delegate { SetupFont(); SetupTitleFont(); });
             Step("Player settings...", 0.65f, delegate { SetupPlayerSettings(); });
             EditorUtility.ClearProgressBar(); // the scene step may show a "save changes?" window
             Step("Scene and prefab...", 0.85f, delegate { SetupSceneAndPrefab(); });
@@ -143,13 +149,13 @@ namespace ScrewClub.EditorTools
 
         private static void Reimport()
         {
-            foreach (string folder in new[] { ScrewClubImport.ArtFolder.TrimEnd('/'), ScrewClubImport.AudioFolder.TrimEnd('/') })
+            foreach (string folder in new[] { ScrewClubImport.ArtFolder.TrimEnd('/'), ScrewClubImport.AudioFolder.TrimEnd('/'), ScrewClubImport.TexturesFolder.TrimEnd('/') })
                 if (AssetDatabase.IsValidFolder(folder))
                     AssetDatabase.ImportAsset(folder, ImportAssetOptions.ImportRecursive | ImportAssetOptions.ForceUpdate);
             Note("Pictures and sounds: import settings applied (sizes, 9-slice borders, compression).");
         }
 
-        // ------------------------------------------------------------------ render pipeline (URP 2D)
+        // ------------------------------------------------------------------ render pipeline (URP, Universal 3D renderer)
 
         private static Type FindType(string fullName)
         {
@@ -166,15 +172,29 @@ namespace ScrewClub.EditorTools
             try
             {
                 Type assetType = FindType("UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset");
-                Type rendererType = FindType("UnityEngine.Rendering.Universal.Renderer2DData");
+                Type rendererType = FindType("UnityEngine.Rendering.Universal.UniversalRendererData");
                 Type baseRendererType = FindType("UnityEngine.Rendering.Universal.ScriptableRendererData");
                 if (assetType == null || rendererType == null || baseRendererType == null)
                 {
-                    Note("Render pipeline: URP package not found - using the built-in renderer (the game still works).");
+                    Note("WARNING: Render pipeline: the URP package was not found. The 3D look needs URP (Window > Package Manager > Universal RP).");
                     return false;
                 }
                 EnsureFolder(Root + "/Settings");
                 var asset = AssetDatabase.LoadAssetAtPath<RenderPipelineAsset>(UrpAsset);
+                // Stage 1 projects used the 2D renderer: replace it with the 3D one
+                if (asset != null)
+                {
+                    var so0 = new SerializedObject(asset);
+                    SerializedProperty list = so0.FindProperty("m_RendererDataList");
+                    bool is2D = list != null && list.arraySize > 0 && list.GetArrayElementAtIndex(0).objectReferenceValue != null &&
+                                list.GetArrayElementAtIndex(0).objectReferenceValue.GetType().Name == "Renderer2DData";
+                    if (is2D)
+                    {
+                        AssetDatabase.DeleteAsset(UrpAsset);
+                        asset = null;
+                        Note("Render pipeline: replaced the old 2D renderer with the 3D renderer.");
+                    }
+                }
                 if (asset == null)
                 {
                     var renderer = AssetDatabase.LoadAssetAtPath<ScriptableObject>(UrpRenderer);
@@ -186,10 +206,25 @@ namespace ScrewClub.EditorTools
                     MethodInfo create = assetType.GetMethod("Create", BindingFlags.Public | BindingFlags.Static, null, new[] { baseRendererType }, null);
                     asset = (RenderPipelineAsset)create.Invoke(null, new object[] { renderer });
                     AssetDatabase.CreateAsset(asset, UrpAsset);
-                    SetProp(asset, "supportsHDR", false);
-                    SetProp(asset, "msaaSampleCount", 1);
-                    EditorUtility.SetDirty(asset);
                 }
+                // soft sun shadows, 4x anti-aliasing, no HDR (the low quality mode turns shadows and MSAA down at run time)
+                var so = new SerializedObject(asset);
+                var missing = new List<string>();
+                SetBool(so, "m_SupportsHDR", false, missing);
+                SetInt(so, "m_MSAA", 4, missing);
+                SetFloat(so, "m_RenderScale", 1f, missing);
+                SetBool(so, "m_MainLightShadowsSupported", true, missing);
+                SetInt(so, "m_MainLightShadowmapResolution", 2048, missing);
+                SetFloat(so, "m_ShadowDistance", 60f, missing);
+                SetInt(so, "m_ShadowCascadeCount", 1, missing);
+                SetBool(so, "m_SoftShadowsSupported", true, missing);
+                SetInt(so, "m_AdditionalLightsRenderingMode", 0, missing); // the game uses only the sun
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(asset);
+                if (missing.Count > 0)
+                    Note("WARNING: Render pipeline: please check these by hand on " + UrpAsset + ": " + string.Join(", ", missing.ToArray()) +
+                         " (wanted: HDR off, MSAA 4x, main light shadows on, soft shadows on, shadow distance 60).");
+
                 GraphicsSettings.defaultRenderPipeline = asset;
                 int current = QualitySettings.GetQualityLevel();
                 for (int i = 0; i < QualitySettings.names.Length; i++)
@@ -198,25 +233,74 @@ namespace ScrewClub.EditorTools
                     QualitySettings.renderPipeline = asset;
                 }
                 QualitySettings.SetQualityLevel(current, false);
-                Note("Render pipeline: URP with the 2D renderer is active.");
+                Note("Render pipeline: URP with the Universal (3D) renderer, soft shadows and 4x anti-aliasing.");
                 return true;
             }
             catch (Exception e)
             {
                 Debug.LogException(e);
-                Note("Render pipeline: could not create the URP asset automatically (" + e.Message + "). The game still works with the built-in renderer. " +
-                     "To use URP: Assets > Create > Rendering > URP Asset (with 2D Renderer), then set it in Project Settings > Graphics and > Quality.");
+                Note("ERROR: Render pipeline: could not set up URP automatically (" + e.Message + "). By hand: Assets > Create > Rendering > URP Asset (with Universal Renderer), " +
+                     "set it in Project Settings > Graphics and > Quality, turn on soft shadows and set MSAA to 4x.");
                 return false;
             }
         }
 
-        private static void SetProp(object o, string name, object value)
+        private static void SetBool(SerializedObject so, string name, bool v, List<string> missing)
         {
-            PropertyInfo p = o.GetType().GetProperty(name, BindingFlags.Public | BindingFlags.Instance);
-            if (p != null && p.CanWrite) { try { p.SetValue(o, value, null); } catch (Exception) { } }
+            SerializedProperty p = so.FindProperty(name);
+            if (p != null && p.propertyType == SerializedPropertyType.Boolean) p.boolValue = v; else missing.Add(name);
         }
 
-        // ------------------------------------------------------------------ materials and font
+        private static void SetInt(SerializedObject so, string name, int v, List<string> missing)
+        {
+            SerializedProperty p = so.FindProperty(name);
+            if (p == null) { missing.Add(name); return; }
+            if (p.propertyType == SerializedPropertyType.Integer) p.intValue = v;
+            else if (p.propertyType == SerializedPropertyType.Enum) p.intValue = v;
+            else missing.Add(name);
+        }
+
+        private static void SetFloat(SerializedObject so, string name, float v, List<string> missing)
+        {
+            SerializedProperty p = so.FindProperty(name);
+            if (p != null && p.propertyType == SerializedPropertyType.Float) p.floatValue = v; else missing.Add(name);
+        }
+
+        // ------------------------------------------------------------------ materials and fonts
+
+        /// <summary>The 3D materials the game copies for every look (code sets colours and textures).</summary>
+        private static void Setup3DMaterials(bool urp)
+        {
+            EnsureFolder(Root + "/Resources/Materials");
+            Shader lit = urp ? Shader.Find("Universal Render Pipeline/Lit") : null;
+            Shader unlit = urp ? Shader.Find("Universal Render Pipeline/Unlit") : null;
+            if (lit == null) lit = Shader.Find("Standard");
+            if (unlit == null) unlit = Shader.Find("Unlit/Color");
+            Material m = MakeMaterial(LitMat, lit);
+            m.SetFloat("_Smoothness", 0.5f);
+            EditorUtility.SetDirty(m);
+            Material e = MakeMaterial(LitEmissiveMat, lit);
+            e.EnableKeyword("_EMISSION");                      // so the glowing version is kept in the build
+            e.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+            e.SetColor("_EmissionColor", Color.black);
+            EditorUtility.SetDirty(e);
+            MakeMaterial(UnlitMat, unlit);
+            Note("3D materials: Lit3D, Lit3DEmissive and Unlit3D (" + lit.name + ").");
+        }
+
+        private static Material MakeMaterial(string path, Shader sh)
+        {
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null)
+            {
+                m = new Material(sh);
+                AssetDatabase.CreateAsset(m, path);
+            }
+            else if (m.shader != sh) m.shader = sh;
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
 
         private static void SetupSpriteMaterial(bool urp)
         {
@@ -234,33 +318,45 @@ namespace ScrewClub.EditorTools
             Note("Sprite material: " + sh.name + ".");
         }
 
+        private static TMP_FontAsset MakeFontAsset(string ttfPath, string assetPath, string baseName)
+        {
+            var ttf = AssetDatabase.LoadAssetAtPath<Font>(ttfPath);
+            if (ttf == null) { Note("WARNING: font file missing: " + ttfPath); return null; }
+            var fa = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(assetPath);
+            if (fa != null) { Note("Font " + baseName + ": already set up."); return fa; }
+            fa = TMP_FontAsset.CreateFontAsset(ttf, 90, 14, GlyphRenderMode.SDFAA, 1024, 1024, AtlasPopulationMode.Dynamic, true);
+            if (fa == null) { Note("WARNING: could not create the " + baseName + " font asset."); return null; }
+            fa.name = baseName + " SDF";
+            AssetDatabase.CreateAsset(fa, assetPath);
+            if (fa.atlasTextures != null && fa.atlasTextures.Length > 0 && fa.atlasTextures[0] != null)
+            {
+                fa.atlasTextures[0].name = baseName + " Atlas";
+                AssetDatabase.AddObjectToAsset(fa.atlasTextures[0], fa);
+            }
+            if (fa.material != null)
+            {
+                fa.material.name = baseName + " Material";
+                AssetDatabase.AddObjectToAsset(fa.material, fa);
+            }
+            fa.TryAddCharacters("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 !?.,:;'\"-+&()/%#*<>=@");
+            EditorUtility.SetDirty(fa);
+            AssetDatabase.SaveAssets();
+            Note("Font " + baseName + ": text asset created.");
+            return fa;
+        }
+
+        /// <summary>Lilita One: titles, numbers and buttons, white with a thick dark brown outline.</summary>
+        private static void SetupTitleFont()
+        {
+            TMP_FontAsset fa = MakeFontAsset(TitleTtf, TitleFontAsset, "LilitaOne-Regular");
+            if (fa != null) MakeFontMaterial(fa, LilitaTitleMat, true);
+        }
+
+        /// <summary>Fredoka Bold: body text, and the default for any new text.</summary>
         private static void SetupFont()
         {
-            var ttf = AssetDatabase.LoadAssetAtPath<Font>(FontTtf);
-            if (ttf == null) { Note("WARNING: font file missing: " + FontTtf); return; }
-            var fa = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontAsset);
-            if (fa == null)
-            {
-                fa = TMP_FontAsset.CreateFontAsset(ttf, 90, 14, GlyphRenderMode.SDFAA, 1024, 1024, AtlasPopulationMode.Dynamic, true);
-                if (fa == null) { Note("WARNING: could not create the font asset."); return; }
-                fa.name = "Fredoka-Bold SDF";
-                AssetDatabase.CreateAsset(fa, FontAsset);
-                if (fa.atlasTextures != null && fa.atlasTextures.Length > 0 && fa.atlasTextures[0] != null)
-                {
-                    fa.atlasTextures[0].name = "Fredoka-Bold Atlas";
-                    AssetDatabase.AddObjectToAsset(fa.atlasTextures[0], fa);
-                }
-                if (fa.material != null)
-                {
-                    fa.material.name = "Fredoka-Bold Material";
-                    AssetDatabase.AddObjectToAsset(fa.material, fa);
-                }
-                fa.TryAddCharacters("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 !?.,:;'\"-+&()/%#*<>=@");
-                EditorUtility.SetDirty(fa);
-                AssetDatabase.SaveAssets();
-                Note("Font: Fredoka Bold text asset created.");
-            }
-            else Note("Font: already set up.");
+            TMP_FontAsset fa = MakeFontAsset(FontTtf, FontAsset, "Fredoka-Bold");
+            if (fa == null) return;
 
             MakeFontMaterial(fa, TitleMat, true);
             MakeFontMaterial(fa, BodyMat, false);
@@ -363,8 +459,10 @@ namespace ScrewClub.EditorTools
                 var camGo = new GameObject("Main Camera");
                 camGo.tag = "MainCamera";
                 var cam = camGo.AddComponent<Camera>();
-                cam.orthographic = true;
-                cam.orthographicSize = 8;
+                cam.orthographic = false;   // the game builds a tilted 3D view (CameraRig sets the rest)
+                cam.fieldOfView = 30;
+                cam.nearClipPlane = 0.3f;
+                cam.farClipPlane = 200;
                 cam.clearFlags = CameraClearFlags.SolidColor;
                 cam.backgroundColor = new Color32(70, 44, 28, 255);
                 camGo.transform.position = new Vector3(0, 0, -10);

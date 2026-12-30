@@ -28,6 +28,8 @@ namespace UnityEngine
         public Transform transform { get { return null; } }
         public string tag { get; set; }
         public T GetComponent<T>() { return default(T); }
+        public T[] GetComponentsInChildren<T>(bool includeInactive) { return new T[0]; }
+        public T GetComponentInParent<T>() { return default(T); }
     }
 
     public class Behaviour : Component { public bool enabled { get; set; } }
@@ -49,6 +51,7 @@ namespace UnityEngine
         public int layer { get; set; }
         public string tag { get; set; }
         public bool activeSelf { get { return true; } }
+        public bool activeInHierarchy { get { return true; } }
         public void SetActive(bool on) { }
         public T AddComponent<T>() where T : Component { return null; }
         public T GetComponent<T>() { return default(T); }
@@ -59,6 +62,9 @@ namespace UnityEngine
         public Vector3 position { get; set; }
         public Vector3 localPosition { get; set; }
         public Quaternion localRotation { get; set; }
+        public Quaternion rotation { get; set; }
+        public Vector3 lossyScale { get { return new Vector3(); } }
+        public Vector3 InverseTransformPoint(Vector3 p) { return p; }
         public Vector3 localScale { get; set; }
         public Transform parent { get { return null; } }
         public int childCount { get { return 0; } }
@@ -125,6 +131,17 @@ namespace UnityEngine
         public static Vector3 operator -(Vector3 a, Vector3 b) { return a; }
         public static Vector3 operator *(Vector3 a, float k) { return a; }
         public static Vector3 operator *(float k, Vector3 a) { return a; }
+        public static Vector3 operator /(Vector3 a, float k) { return a; }
+        public static Vector3 operator -(Vector3 a) { return a; }
+        public static Vector3 right { get { return new Vector3(); } }
+        public static Vector3 up { get { return new Vector3(); } }
+        public static Vector3 down { get { return new Vector3(); } }
+        public static Vector3 forward { get { return new Vector3(); } }
+        public Vector3 normalized { get { return this; } }
+        public float magnitude { get { return 0; } }
+        public static float Dot(Vector3 a, Vector3 b) { return 0; }
+        public static Vector3 Cross(Vector3 a, Vector3 b) { return a; }
+        public static float Distance(Vector3 a, Vector3 b) { return 0; }
     }
 
     public struct Vector4
@@ -138,6 +155,9 @@ namespace UnityEngine
     {
         public static Quaternion Euler(float x, float y, float z) { return new Quaternion(); }
         public static Quaternion identity { get { return new Quaternion(); } }
+        public static Quaternion LookRotation(Vector3 f) { return new Quaternion(); }
+        public static Quaternion operator *(Quaternion a, Quaternion b) { return a; }
+        public static Vector3 operator *(Quaternion a, Vector3 v) { return v; }
     }
 
     public struct Color
@@ -146,9 +166,13 @@ namespace UnityEngine
         public Color(float r, float g, float b, float a) { this.r = r; this.g = g; this.b = b; this.a = a; }
         public Color(float r, float g, float b) { this.r = r; this.g = g; this.b = b; a = 1; }
         public static Color white { get { return new Color(1, 1, 1, 1); } }
+        public static Color black { get { return new Color(0, 0, 0, 1); } }
         public static Color clear { get { return new Color(); } }
         public static Color Lerp(Color a, Color b, float t) { return a; }
         public static implicit operator Color(Color32 c) { return new Color(); }
+        public static Color operator *(Color a, float k) { return a; }
+        public static Color operator +(Color a, Color b) { return a; }
+        public static Color operator -(Color a, Color b) { return a; }
     }
 
     public struct Color32
@@ -196,6 +220,10 @@ namespace UnityEngine
         public static float Clamp(float v, float a, float b) { return 0; }
         public static int Clamp(int v, int a, int b) { return 0; }
         public static float Clamp01(float v) { return 0; }
+        public static float SmoothStep(float a, float b, float t) { return 0; }
+        public static float MoveTowards(float a, float b, float d) { return 0; }
+        public static float InverseLerp(float a, float b, float v) { return 0; }
+        public static float Tan(float a) { return 0; }
         public static float Lerp(float a, float b, float t) { return 0; }
         public static float LerpUnclamped(float a, float b, float t) { return 0; }
         public static float Repeat(float a, float b) { return 0; }
@@ -210,6 +238,7 @@ namespace UnityEngine
         public static float Range(float a, float b) { return a; }
         public static int Range(int a, int b) { return a; }
         public static float value { get { return 0; } }
+        public static Vector3 insideUnitSphere { get { return new Vector3(); } }
     }
 
     public static class Time
@@ -218,6 +247,7 @@ namespace UnityEngine
         public static float unscaledTime { get { return 0; } }
         public static float deltaTime { get { return 0; } }
         public static float unscaledDeltaTime { get { return 0; } }
+        public static int frameCount { get { return 0; } }
         public static float timeScale { get; set; }
     }
 
@@ -251,6 +281,7 @@ namespace UnityEngine
 
     public static class Debug
     {
+        public static bool isDebugBuild { get { return true; } }
         public static void Log(object o) { }
         public static void LogWarning(object o) { }
         public static void LogError(object o) { }
@@ -287,7 +318,18 @@ namespace UnityEngine
 
     public class TextAsset : Object { public string text { get { return ""; } } }
     public class Texture : Object { }
-    public class Texture2D : Texture { public static Texture2D whiteTexture { get { return null; } } }
+    public enum TextureWrapMode { Clamp, Repeat }
+    public enum FilterMode { Point, Bilinear, Trilinear }
+    public enum TextureFormat { RGBA32, ARGB32 }
+    public class Texture2D : Texture
+    {
+        public Texture2D(int w, int h, TextureFormat f, bool mips) { }
+        public static Texture2D whiteTexture { get { return null; } }
+        public TextureWrapMode wrapMode { get; set; }
+        public FilterMode filterMode { get; set; }
+        public void SetPixels(Color[] c) { }
+        public void Apply() { }
+    }
     public class Font : Object { }
 
     public class Sprite : Object
@@ -298,9 +340,17 @@ namespace UnityEngine
         public Texture2D texture { get { return null; } }
     }
 
-    public struct Bounds { public Vector3 size { get { return new Vector3(); } } }
+    public struct Bounds
+    {
+        public Bounds(Vector3 c, Vector3 s) { }
+        public Vector3 size { get { return new Vector3(); } }
+        public Vector3 center { get { return new Vector3(); } }
+        public Vector3 min { get { return new Vector3(); } }
+        public Vector3 max { get { return new Vector3(); } }
+        public void Encapsulate(Vector3 p) { }
+    }
 
-    public class Shader : Object { public static Shader Find(string n) { return null; } }
+    public class Shader : Object { public static Shader Find(string n) { return null; } public static int PropertyToID(string n) { return 0; } }
 
     public class Material : Object
     {
@@ -310,6 +360,10 @@ namespace UnityEngine
         public Texture mainTexture { get; set; }
         public void SetFloat(string n, float v) { }
         public void SetColor(string n, Color c) { }
+        public void SetColor(int n, Color c) { }
+        public void SetTexture(string n, Texture t) { }
+        public Color color { get; set; }
+        public MaterialGlobalIlluminationFlags globalIlluminationFlags { get; set; }
         public void EnableKeyword(string k) { }
         public void CopyPropertiesFromMaterial(Material m) { }
     }
@@ -344,6 +398,10 @@ namespace UnityEngine
         public Color backgroundColor { get; set; }
         public float nearClipPlane { get; set; }
         public float farClipPlane { get; set; }
+        public float fieldOfView { get; set; }
+        public bool allowMSAA { get; set; }
+        public Ray ScreenPointToRay(Vector3 p) { return new Ray(); }
+        public Ray ViewportPointToRay(Vector3 p) { return new Ray(); }
         public Vector3 ScreenToWorldPoint(Vector3 p) { return p; }
         public Vector3 WorldToScreenPoint(Vector3 p) { return p; }
     }

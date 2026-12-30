@@ -10,7 +10,7 @@ namespace ScrewClub.Services
     [Serializable]
     public sealed class PlayerData
     {
-        public int version = 1;
+        public int version = 2;
         public int nextLevel = 1;            // the level the Play button opens (highest unlocked)
         public int[] stars = new int[300];   // best stars per level (index = level - 1)
         public int[] bestMoves = new int[300];
@@ -23,8 +23,14 @@ namespace ScrewClub.Services
         public bool music = true;
         public bool vibration = true;
 
-        // boosters (used from Stage 2): three of each for free
-        public int undo = 3, extraHole = 3, hammer = 3, hint = 3, extraTime = 3;
+        public int quality = -1;             // graphics: -1 = choose automatically, 0 = Low, 1 = High
+
+        // clubhouse: number of upgrades built with logs (see ClubUpgrades)
+        public int clubLevel = 0;
+
+        // boosters: a starting gift of 3 Undo, 2 Hints and 1 Extra Hole
+        public int undo = 3, hint = 2, extraHole = 1, hammer = 0, removeScrew = 0;
+        public int extraTime = 0;            // old saves only (Extra Time was replaced by Remove Screw)
 
         // stats for future badges (Stage 3)
         public int noUndoWins = 0;
@@ -77,6 +83,14 @@ namespace ScrewClub.Services
             if (Data.stars == null || Data.stars.Length < 300) Data.stars = Resize(Data.stars, 300);
             if (Data.bestMoves == null || Data.bestMoves.Length < 300) Data.bestMoves = Resize(Data.bestMoves, 300);
             if (Data.nextLevel < 1) Data.nextLevel = 1;
+            if (Data.version < 2)
+            {
+                // saves from version 0.1.0: boosters were never usable there, so everyone gets the starting gift
+                Data.version = 2;
+                Data.undo = 3; Data.hint = 2; Data.extraHole = 1; Data.hammer = 0; Data.removeScrew = 0;
+                Data.quality = -1;
+                MarkDirty();
+            }
             TrackPlayDay();
         }
 

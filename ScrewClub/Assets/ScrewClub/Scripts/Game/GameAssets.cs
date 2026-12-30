@@ -11,7 +11,7 @@ namespace ScrewClub.Game
         private static readonly Dictionary<string, Sprite> Sprites = new Dictionary<string, Sprite>();
         private static readonly Dictionary<string, Material> ParticleMats = new Dictionary<string, Material>();
         private static Material _spriteMat;
-        private static TMP_FontAsset _font;
+        private static TMP_FontAsset _font, _titleFont;
         private static Material _titleMat, _bodyMat;
         private static Sprite _fallback;
 
@@ -86,17 +86,36 @@ namespace ScrewClub.Game
             }
         }
 
-        /// <summary>Chunky title style: thick dark outline and a soft drop shadow.</summary>
+        /// <summary>Lilita One: the chunky font of the titles, numbers and buttons (Fredoka stays for body text).</summary>
+        public static TMP_FontAsset TitleFont
+        {
+            get
+            {
+                if (_titleFont == null)
+                {
+                    _titleFont = Resources.Load<TMP_FontAsset>("Fonts/LilitaOne-Regular SDF");
+                    if (_titleFont == null)
+                    {
+                        Font ttf = Resources.Load<Font>("Fonts/LilitaOne-Regular");
+                        if (ttf != null) _titleFont = TMP_FontAsset.CreateFontAsset(ttf);
+                    }
+                    if (_titleFont == null) _titleFont = Font;
+                }
+                return _titleFont;
+            }
+        }
+
+        /// <summary>Chunky title style: white Lilita One with a thick dark brown outline and a soft drop shadow.</summary>
         public static Material TitleMaterial
         {
             get
             {
                 if (_titleMat == null)
                 {
-                    _titleMat = Resources.Load<Material>("Fonts/Fredoka Title");
-                    if (_titleMat == null && Font != null)
+                    _titleMat = Resources.Load<Material>("Fonts/Lilita Title");
+                    if (_titleMat == null && TitleFont != null)
                     {
-                        _titleMat = new Material(Font.material);
+                        _titleMat = new Material(TitleFont.material);
                         StyleTitle(_titleMat);
                     }
                 }
@@ -124,9 +143,9 @@ namespace ScrewClub.Game
 
         public static void StyleTitle(Material m)
         {
-            m.SetFloat("_FaceDilate", 0.15f);
-            m.SetColor("_OutlineColor", new Color32(58, 34, 20, 255));
-            m.SetFloat("_OutlineWidth", 0.28f);
+            m.SetFloat("_FaceDilate", 0.2f);
+            m.SetColor("_OutlineColor", new Color32(74, 37, 17, 255));
+            m.SetFloat("_OutlineWidth", 0.3f);
             m.EnableKeyword("OUTLINE_ON");
             m.EnableKeyword("UNDERLAY_ON");
             m.SetColor("_UnderlayColor", new Color(0.13f, 0.07f, 0.03f, 0.75f));

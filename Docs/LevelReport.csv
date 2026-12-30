@@ -10,7 +10,7 @@ level,chapter,type,planks,screws,holes,layers,moves,difficulty,dead_end_share,st
 9,1,Normal,4,7,10,3,7,3.9,0.002,7912,0,PASS,""
 10,1,Challenge,3,5,8,3,5,2.9,0.000,861,65,PASS,""
 11,1,Normal,4,7,9,3,7,4.1,0.050,1586,0,PASS,""
-12,1,Normal,4,7,9,3,7,4.3,0.032,2155,0,PASS,""
+12,1,Normal,5,10,13,3,10,5.1,0.010,26836,0,PASS,""
 13,1,Normal,4,6,7,3,6,3.5,0.049,246,0,PASS,""
 14,1,Normal,5,8,10,3,8,4.5,0.018,4467,0,PASS,""
 15,1,Normal,4,7,8,3,7,4.2,0.065,1084,0,PASS,""
