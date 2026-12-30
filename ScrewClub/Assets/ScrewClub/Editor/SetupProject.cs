@@ -71,6 +71,27 @@ namespace ScrewClub.EditorTools
             AssetDatabase.ImportPackage(pkg, false);
         }
 
+        /// <summary>
+        /// Command-line version of Set Up Project (no windows). Used by CIBuild:
+        /// Unity -batchmode -quit -projectPath ScrewClub -executeMethod ScrewClub.EditorTools.CIBuild.Setup
+        /// </summary>
+        public static void RunBatch()
+        {
+            Log.Clear();
+            if (!TmpEssentialsPresent())
+            {
+                string pkg = FindTmpEssentialsPackage();
+                if (pkg != null)
+                {
+                    AssetDatabase.ImportPackage(pkg, false); // non-interactive import finishes before returning
+                    AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+                    Note("Text resources: imported (" + (TmpEssentialsPresent() ? "ok" : "NOT FOUND after import") + ").");
+                }
+                else Note("WARNING: TMP Essential Resources package not found.");
+            }
+            Continue();
+        }
+
         private static void OnTmpImported(string name) { FinishTmpWait("imported"); }
         private static void OnTmpFailed(string name, string error) { FinishTmpWait("FAILED: " + error); }
         private static void OnTmpCancelled(string name) { FinishTmpWait("cancelled"); }

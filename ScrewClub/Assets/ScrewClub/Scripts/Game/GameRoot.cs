@@ -5,6 +5,7 @@
 using System;
 using ScrewClub.Core;
 using ScrewClub.Services;
+using ScrewClub.Services.Online;
 using ScrewClub.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -30,6 +31,7 @@ namespace ScrewClub.Game
         public Lighting3D Lighting { get; private set; }
         public HomeWorld Home3D { get; private set; }
         public UIRoot UI { get; private set; }
+        public OnlineSync Online { get; private set; }
 
         private bool _inLevel;
         private bool _justWon;
@@ -54,6 +56,7 @@ namespace ScrewClub.Game
             Save = new SaveService();
             Save.Load();
             Levels = new LevelRepository();
+            Online = new OnlineSync(Save, transform); // BlueFeral Game Platform (offline-safe)
             Haptics = new HapticsService(Save);
             Audio = new GameObject("Audio").AddComponent<AudioService>();
             Audio.transform.SetParent(transform, false);
@@ -89,6 +92,7 @@ namespace ScrewClub.Game
             UI = new GameObject("UI").AddComponent<UIRoot>();
             UI.transform.SetParent(transform, false);
             UI.Build(this);
+            UI.HookOnline(Online);
         }
 
         private void EnsureEventSystem()
@@ -116,6 +120,7 @@ namespace ScrewClub.Game
                 Debug.LogWarning("Screw Club: level " + startAt + " does not exist yet (" + Levels.Count + " levels available).");
             }
 #endif
+            Online.Start();
             // animated logo (about 1.5 s), then the clubhouse; a tap skips it
             bool left = false;
             Action leave = delegate { if (left) return; left = true; UI.Transition(ShowHomeNow); };
@@ -173,6 +178,7 @@ namespace ScrewClub.Game
                 Lighting.SetBoardLook();
                 Camera.SetSkyVisible(false);
                 Game.Begin(L);
+                Online.LevelStarted(L.Id);
                 UI.ShowHud();
                 Game.RefreshTutorial();
                 Audio.PlayMusic("music_game");
@@ -183,6 +189,7 @@ namespace ScrewClub.Game
         {
             Save.RecordWin(res.Level.Id, res.Stars, res.Moves, res.Coins, res.Wood, Levels.Count);
             _justWon = true;
+            Online.LevelWon(res.Level.Id, res.Stars, res.Moves, res.Level.Challenge);
             UI.ShowLevelComplete(res);
         }
 
@@ -247,9 +254,10 @@ namespace ScrewClub.Game
 
         private void OnApplicationPause(bool paused)
         {
-            if (!paused) return;
+            if (!paused) { if (Online != null) Online.AppForeground(); return; }
             if (Game != null) Game.OnAppBackground();
             if (Save != null) Save.Flush();
+            if (Online != null) Online.AppBackground();
         }
 
         private void OnApplicationFocus(bool focus)

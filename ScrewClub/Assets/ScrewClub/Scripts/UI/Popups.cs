@@ -71,6 +71,9 @@ namespace ScrewClub.UI
             UIKit.Place(_homeInfo, 0.5f, 0, 0, 200, 700, 300);
             TextMeshProUGUI g3 = UIKit.Text(_homeInfo, "Info", "Screw Club " + Application.version + "\nMade by BlueFeral", 36, TextStyle.Plain, Brown);
             UIKit.Place(g3.rectTransform, 0.5f, 0, 0, 40, 640, 110);
+            // account and cloud save (from the backend developer's online update)
+            WoodButton account = UIKit.Button(_homeInfo, "Account", "ui_btn_blue", "Account", null, 480, 130, delegate { R.UI.OpenAccount(); });
+            UIKit.Place((RectTransform)account.transform, 0.5f, 0, 0, 200, 480, 130);
         }
 
         /// <summary>A settings row: icon and name on the left, an ON/OFF switch on the right.</summary>
