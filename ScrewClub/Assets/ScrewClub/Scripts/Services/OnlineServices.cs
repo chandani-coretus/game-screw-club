@@ -162,5 +162,16 @@ namespace ScrewClub.Services.Online
         public static IServerTime ServerTime = new LocalServerTime();
         public static IPurchaseVerifier Purchases = new LocalPurchaseVerifier();
         public static IRemoteSettings RemoteSettings = new LocalRemoteSettings();
+
+        /// <summary>Switches every connection point to the BlueFeral Game Platform (Backend/PlatformServices.cs).</summary>
+        public static void UsePlatform()
+        {
+            Account = new PlatformAccount();
+            CloudSave = new PlatformCloudSave();
+            Leaderboard = new PlatformLeaderboard();
+            ServerTime = new PlatformServerTime();
+            Purchases = new PlatformPurchaseVerifier();
+            RemoteSettings = new PlatformRemoteSettings();
+        }
     }
 }

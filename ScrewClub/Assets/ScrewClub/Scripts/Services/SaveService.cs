@@ -33,6 +33,9 @@ namespace ScrewClub.Services
         public int playDayStreak = 0;
         public string firstPlayDate = "";
 
+        // cloud save: when this copy was last written (Unix seconds, UTC)
+        public long savedAtUnix = 0;
+
         public int TotalStars
         {
             get
@@ -111,6 +114,7 @@ namespace ScrewClub.Services
             if (!_dirty || Data == null) return;
             try
             {
+                Data.savedAtUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 string json = JsonUtility.ToJson(Data, true);
                 string tmp = FilePath + ".tmp";
                 File.WriteAllText(tmp, json);
@@ -143,6 +147,26 @@ namespace ScrewClub.Services
             MarkDirty();
             Flush();
             return first;
+        }
+
+        /// <summary>The save file as JSON text (for cloud save).</summary>
+        public string ToJson() { return JsonUtility.ToJson(Data, false); }
+
+        /// <summary>Replaces the progress with a cloud copy. Keeps this device's sound/music/vibration settings.</summary>
+        public bool AdoptJson(string json)
+        {
+            PlayerData d;
+            try { d = JsonUtility.FromJson<PlayerData>(json); }
+            catch (Exception e) { Debug.LogWarning("Screw Club: cloud save could not be read. " + e.Message); return false; }
+            if (d == null) return false;
+            d.sound = Data.sound; d.music = Data.music; d.vibration = Data.vibration;
+            if (d.stars == null || d.stars.Length < 300) d.stars = Resize(d.stars, 300);
+            if (d.bestMoves == null || d.bestMoves.Length < 300) d.bestMoves = Resize(d.bestMoves, 300);
+            if (d.nextLevel < 1) d.nextLevel = 1;
+            Data = d;
+            MarkDirty();
+            Flush();
+            return true;
         }
 
         public void ResetAll()

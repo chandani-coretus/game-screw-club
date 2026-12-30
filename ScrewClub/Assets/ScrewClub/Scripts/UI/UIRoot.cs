@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using ScrewClub.Game;
+using ScrewClub.Services.Online;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -29,6 +30,9 @@ namespace ScrewClub.UI
         public MessagePopup Stuck { get; private set; }
         public MessagePopup TimeUp { get; private set; }
         public MessagePopup Quit { get; private set; }
+        public MessagePopup CloudChoice { get; private set; }
+        public MessagePopup UpdateNeeded { get; private set; }
+        public AccountPopup Account { get; private set; }
 
         private CanvasScaler _scaler;
         private RectTransform _screens, _popups, _fx, _popupFx, _fadeLayer;
@@ -102,6 +106,41 @@ namespace ScrewClub.UI
             Quit = AddPopup(New<MessagePopup>(_popups, "Quit"));
             Quit.Build("Leaving?", "Your progress is saved.\nSee you soon at the club!", "icon_home", "Stay", "green",
                 delegate { Quit.Close(); }, "Quit", delegate { R.QuitApp(); });
+        }
+
+        private string _cloudJson, _storeUrl;
+
+        /// <summary>Connects the Game Platform events (cloud save conflict, forced update) to pop-ups.</summary>
+        public void HookOnline(OnlineSync online)
+        {
+            if (online == null) return;
+            Account = AddPopup(New<AccountPopup>(_popups, "Account")); Account.Build(R);
+            CloudChoice = AddPopup(New<MessagePopup>(_popups, "CloudChoice"));
+            CloudChoice.Build("Progress Found", "Another device has saved more progress.\nWhich one do you want to keep?", "icon_star",
+                "Keep Online", "green", delegate { CloudChoice.Close(); if (_cloudJson != null) online.KeepCloud(_cloudJson); _cloudJson = null; ShowHomeIfIdle(); },
+                "Keep This Phone", delegate { CloudChoice.Close(); _cloudJson = null; online.KeepDevice(); });
+            CloudChoice.BackCloses = false;
+            UpdateNeeded = AddPopup(New<MessagePopup>(_popups, "UpdateNeeded"));
+            UpdateNeeded.Build("Update Ready", "A new version of Screw Club is available.\nPlease update to keep playing online.", "icon_next",
+                "Update", "green", delegate { UpdateNeeded.Close(); if (!string.IsNullOrEmpty(_storeUrl)) Application.OpenURL(_storeUrl); },
+                "Later", delegate { UpdateNeeded.Close(); });
+
+            online.CloudConflict = delegate (string json, ScrewClub.Services.PlayerData cloud)
+            {
+                _cloudJson = json;
+                if (!CloudChoice.IsOpen) CloudChoice.Open();
+            };
+            online.UpdateRequired = delegate (string url)
+            {
+                _storeUrl = url;
+                if (!UpdateNeeded.IsOpen) UpdateNeeded.Open();
+            };
+        }
+
+        // After adopting a cloud save, refresh the Home counters (nothing to do while a level is running).
+        private void ShowHomeIfIdle()
+        {
+            if (Home != null && Home.gameObject.activeInHierarchy) ShowHome();
         }
 
         private T New<T>(Transform parent, string name) where T : Component
@@ -193,9 +232,10 @@ namespace ScrewClub.UI
         }
 
         public void OpenSettings() { Settings.OpenFor(false); }
+        public void OpenAccount() { if (Account != null) Account.Open(); }
 
-        public void ShowStuck() { Stuck.Open(); }
-        public void ShowTimeUp() { TimeUp.Open(); }
+        public void ShowStuck() { Stuck.Open(); if (R.Game.Level != null) R.Online.LevelFailed(R.Game.Level.Id, "no_moves"); }
+        public void ShowTimeUp() { TimeUp.Open(); if (R.Game.Level != null) R.Online.LevelFailed(R.Game.Level.Id, "time_up"); }
         public void ShowLevelComplete(LevelResult res)
         {
             // the top bar steps aside so the coin, wood and star totals can fly to the top of the screen

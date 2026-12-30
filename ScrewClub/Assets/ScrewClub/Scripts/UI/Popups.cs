@@ -63,6 +63,8 @@ namespace ScrewClub.UI
             UIKit.Place(ver.rectTransform, 0.5f, 0, 0, 40, 600, 50);
             WoodButton done = UIKit.Button(_homeButtons, "Done", "green", "Done", "check", 520, 170, delegate { Close(); });
             UIKit.Place((RectTransform)done.transform, 0.5f, 1, 0, -150, 520, 170);
+            WoodButton account = UIKit.Button(_homeButtons, "Account", "blue", "Account", null, 520, 150, delegate { R.UI.OpenAccount(); });
+            UIKit.Place((RectTransform)account.transform, 0.5f, 1, 0, -340, 520, 150);
         }
 
         private WoodButton Toggle(string label, float x, Action onClick)

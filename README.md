@@ -1,6 +1,6 @@
 # Screw Club: Wood Puzzle – Stage 1
 
-BlueFeral · Unity **6000.3.31f1** (Unity 6.3 LTS) · Android and iOS · portrait · app id `com.blueferal.screwclub`
+BlueFeral · Unity **6000.3.31f1** (Unity 6.3 LTS) · Android and iOS · portrait · app id `com.blueferal.skrewclub`
 
 ## Start here
 1. **Developer:** read `Docs/HowToOpen.md`, open the `ScrewClub` folder in Unity 6000.3.31f1, and run **Screw Club > Set Up Project**.

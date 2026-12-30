@@ -31,7 +31,7 @@ namespace ScrewClub.EditorTools
         public const string SpriteMat = Root + "/Resources/Materials/SpriteUnlit.mat";
         public const string UrpAsset = Root + "/Settings/ScrewClubURP.asset";
         public const string UrpRenderer = Root + "/Settings/ScrewClub2DRenderer.asset";
-        public const string AppId = "com.blueferal.screwclub";
+        public const string AppId = "com.blueferal.skrewclub";
         public const string ExpectedUnity = "6000.3";
 
         private static readonly List<string> Log = new List<string>();
@@ -63,6 +63,27 @@ namespace ScrewClub.EditorTools
             AssetDatabase.importPackageFailed += OnTmpFailed;
             AssetDatabase.importPackageCancelled += OnTmpCancelled;
             AssetDatabase.ImportPackage(pkg, false);
+        }
+
+        /// <summary>
+        /// Command-line version of Set Up Project (no windows). Used by CIBuild:
+        /// Unity -batchmode -quit -projectPath ScrewClub -executeMethod ScrewClub.EditorTools.CIBuild.Setup
+        /// </summary>
+        public static void RunBatch()
+        {
+            Log.Clear();
+            if (!TmpEssentialsPresent())
+            {
+                string pkg = FindTmpEssentialsPackage();
+                if (pkg != null)
+                {
+                    AssetDatabase.ImportPackage(pkg, false); // non-interactive import finishes before returning
+                    AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+                    Note("Text resources: imported (" + (TmpEssentialsPresent() ? "ok" : "NOT FOUND after import") + ").");
+                }
+                else Note("WARNING: TMP Essential Resources package not found.");
+            }
+            Continue();
         }
 
         private static void OnTmpImported(string name) { FinishTmpWait("imported"); }
