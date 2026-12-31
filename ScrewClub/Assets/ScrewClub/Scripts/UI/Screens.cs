@@ -206,7 +206,7 @@ namespace ScrewClub.UI
             // bottom menu
             string[] names = { "Shop", "Skins", "Map", "Missions", "Daily" };
             string[] icons = { "ic_shop", "ic_skins", "ic_map", "ic_missions", "ic_daily" };
-            string[] badges = { null, "!", null, "3", "1" };
+            string[] badges = { "!", "!", "!", "3", "1" }; // sample dots on every menu button until the features arrive
             string[] soon =
             {
                 "Boosters, coin packs, the one-time starter pack and cosmetics arrive in Phase 3.",
@@ -310,7 +310,7 @@ namespace ScrewClub.UI
 
     public sealed class HudScreen : ScreenBase
     {
-        private TextMeshProUGUI _level, _moves, _movesLabel, _hint;
+        private TextMeshProUGUI _level, _moves, _movesLabel, _hint, _challenge;
         private CountText _coins;
         private Image _hintBox;
         private Image[] _stars = new Image[3];
@@ -334,6 +334,11 @@ namespace ScrewClub.UI
             UIKit.Place(_level.rectTransform, 0.5f, 1, -70, -92, 520, 120);
             UIKit.Wrap(_level, false);
             _level.enableAutoSizing = true; _level.fontSizeMin = 50; _level.fontSizeMax = 92;
+            // "Challenge!" under the level name on timed levels
+            _challenge = UIKit.Text(Root, "Challenge", "Challenge!", 52, TextStyle.Title, Palette.Gold);
+            UIKit.Place(_challenge.rectTransform, 0.5f, 1, -70, -172, 420, 64);
+            UIKit.Wrap(_challenge, false);
+            _challenge.gameObject.SetActive(false);
 
             _coins = CoinCounter(Root, 1, -215, -92);
 
@@ -343,8 +348,11 @@ namespace ScrewClub.UI
             UIKit.Place(_movesLabel.rectTransform, 0.5f, 0.5f, -50, 36, 200, 56);
             _movesLabel.alignment = TextAlignmentOptions.Left;
             _moves = UIKit.Text(moves.rectTransform, "Value", "0", 62, TextStyle.Title, Color.white);
-            UIKit.Place(_moves.rectTransform, 0.5f, 0.5f, 74, 36, 110, 70);
+            // wide enough for a timer like "1:20" (it used to wrap onto two lines), same right edge
+            UIKit.Place(_moves.rectTransform, 0.5f, 0.5f, 44, 36, 170, 70);
             _moves.alignment = TextAlignmentOptions.Right;
+            UIKit.Wrap(_moves, false);
+            _moves.enableAutoSizing = true; _moves.fontSizeMin = 40; _moves.fontSizeMax = 62;
             for (int i = 0; i < 3; i++)
             {
                 _stars[i] = UIKit.Image(moves.rectTransform, "Star" + i, "ic_star");
@@ -394,6 +402,13 @@ namespace ScrewClub.UI
             if (L == null) return;
             _level.text = "LEVEL " + L.Id;
             _movesLabel.text = L.Challenge ? "Time" : "Moves";
+            _challenge.gameObject.SetActive(L.Challenge);
+            if (L.Challenge)
+            {
+                RectTransform cr = _challenge.rectTransform;
+                cr.localScale = Vector3.zero;
+                Tween.Run(0.45f, delegate (float t) { cr.localScale = Vector3.one * t; }, Ease.OutBack, null, this, false, 0.2f);
+            }
             _shownMoves = _shownStars = _shownSeconds = -1;
             RectTransform lr = _level.rectTransform;
             lr.localScale = Vector3.zero;

@@ -109,15 +109,21 @@ namespace ScrewClub.UI
             Stuck = AddPopup(New<MessagePopup>(_popups, "Stuck"));
             Stuck.Build("No Moves Left", "The planks are stuck.\nUndo a move or try again!", "ic_restart", "Try Again", "green",
                 delegate { Stuck.Close(); R.Game.Restart(); }, "Undo", delegate { StuckUndo(); });
+            Stuck.SetOffset(-220); // Maple's worried face above the board stays in view
+            Stuck.SetIconColor(new Color32(196, 120, 50, 255));
             TimeUp = AddPopup(New<MessagePopup>(_popups, "TimeUp"));
             TimeUp.Build("Time's Up!", "So close! Your retry is free.", "ic_restart", "Retry", "green",
                 delegate { TimeUp.Close(); R.Game.Restart(); }, "Home", delegate { TimeUp.Close(); R.GoHome(); });
             TimeUp.BackCloses = false;
+            TimeUp.SetOffset(-220);
+            TimeUp.SetIconColor(new Color32(196, 120, 50, 255));
             Quit = AddPopup(New<MessagePopup>(_popups, "Quit"));
             Quit.Build("Leaving?", "Your progress is saved.\nSee you soon at the club!", "ic_home", "Stay", "green",
                 delegate { Quit.Close(); }, "Quit", delegate { R.QuitApp(); });
+            Quit.SetIconColor(new Color32(196, 120, 50, 255)); // a white icon on the cream card was hard to see
             Soon = AddPopup(New<MessagePopup>(_popups, "Soon"));
             Soon.Build("Coming Soon", "", "ic_lock", "OK", "green", delegate { Soon.Close(); }, null, null);
+            Soon.SetIconColor(new Color32(196, 120, 50, 255));
             Dev = AddPopup(New<DevPopup>(_popups, "Dev")); Dev.Build(R);
         }
 

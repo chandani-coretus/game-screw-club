@@ -33,6 +33,9 @@ namespace ScrewClub.Game
         private ParticleSystem _smoke, _snore;
         private MaterialPropertyBlock _mpb;
         private float _smokeTimer, _idle, _windowBoost;
+        private Material _cloudMat;
+        private static readonly Color SunsetBottom = new Color32(255, 176, 120, 255), SunsetTop = new Color32(104, 112, 196, 255);
+        private static readonly Color NightBottom = new Color32(40, 52, 104, 255), NightTop = new Color32(10, 16, 46, 255);
         private int _clubLevel = -1;
 
         public void Build(GameRoot root)
@@ -63,7 +66,7 @@ namespace ScrewClub.Game
             if (Beaver != null)
             {
                 Beaver.Init(map, "Beaver", false);
-                Beaver.OnSnore = delegate (Vector3 at) { Emit(_snore, at, new Vector3(0.25f, 0.7f, 0), 0.45f, Color.white, 1.8f); };
+                Beaver.OnSnore = delegate (Vector3 at) { Emit(_snore, at, new Vector3(0.25f, 0.7f, 0), 0.45f, Color.white, 1.8f, 1, 15f); }; // Zs stay upright
             }
             _smoke = Fx.MakeSystem(transform, "Smoke", "fx_dust", -0.02f, 3.5f, true);
             _snore = Fx.MakeSystem(transform, "Snore", "fx_z", -0.05f, 1.8f, true);
@@ -257,8 +260,24 @@ namespace ScrewClub.Game
             if (R.Lighting != null) R.Lighting.SetHomeLook(h);
             float day = Lighting3D.DayAmount(h);
             float sunset = Mathf.Clamp01(1 - Mathf.Abs(h - 18.5f) / 2f);
-            Color sky = Color.Lerp(new Color(0.22f, 0.27f, 0.55f), Color.Lerp(Color.white, new Color(1f, 0.78f, 0.62f), sunset), day);
-            R.Camera.SetSkyTint(sky);
+            // the sky gradient itself changes colour (a tint on a blue picture could only make it grey)
+            Color bottom = Color.Lerp(NightBottom, Color.Lerp(CameraRig.SkyDayBottom, SunsetBottom, sunset), day);
+            Color top = Color.Lerp(NightTop, Color.Lerp(CameraRig.SkyDayTop, SunsetTop, sunset), day);
+            R.Camera.SetSkyTint(Color.white);
+            R.Camera.SetSkyGradient(bottom, top);
+            // clouds glow softly by day, warm at sunset, and dim at night
+            if (_cloudMat == null && _clouds.Count > 0)
+            {
+                MeshRenderer mr = _clouds[0].GetComponentInChildren<MeshRenderer>();
+                if (mr != null) _cloudMat = mr.sharedMaterial;
+            }
+            if (_cloudMat != null)
+            {
+                Color em = Color.Lerp(new Color(0.03f, 0.04f, 0.09f), Color.Lerp(new Color(0.42f, 0.45f, 0.5f), new Color(0.55f, 0.34f, 0.26f), sunset), day);
+                Color baseC = Color.Lerp(new Color(0.45f, 0.5f, 0.68f), Color.Lerp(Color.white, new Color(1f, 0.86f, 0.78f), sunset), day);
+                _cloudMat.SetColor(Mats.EmissionColor, em);
+                _cloudMat.SetColor(Mats.BaseColor, baseC);
+            }
         }
 
         private void Update()
@@ -307,7 +326,8 @@ namespace ScrewClub.Game
             mr.SetPropertyBlock(_mpb);
         }
 
-        private static void Emit(ParticleSystem ps, Vector3 pos, Vector3 vel, float size, Color c, float life, int count = 1)
+        /// <param name="spin">Random tilt either way, in degrees (180 = any angle; letters such as Z use a small value).</param>
+        private static void Emit(ParticleSystem ps, Vector3 pos, Vector3 vel, float size, Color c, float life, int count = 1, float spin = 180f)
         {
             if (ps == null) return;
             var ep = new ParticleSystem.EmitParams();
@@ -318,7 +338,7 @@ namespace ScrewClub.Game
                 ep.startSize = size * Random.Range(0.85f, 1.15f);
                 ep.startColor = c;
                 ep.startLifetime = life * Random.Range(0.85f, 1.1f);
-                ep.rotation = Random.Range(0f, 360f);
+                ep.rotation = Random.Range(-spin, spin);
                 ps.Emit(ep, 1);
             }
         }

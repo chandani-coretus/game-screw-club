@@ -401,6 +401,12 @@ namespace ScrewClub.UI
             }
         }
 
+        /// <summary>Moves the window down (negative) or up, e.g. so the mascot above the board stays visible.</summary>
+        public void SetOffset(float y) { Panel.anchoredPosition = new Vector2(0, y); }
+
+        /// <summary>Tints the icon (white icons need a colour to show on the cream window).</summary>
+        public void SetIconColor(Color c) { _icon.color = c; }
+
         /// <summary>Changes the texts before opening (used by the "coming soon" window).</summary>
         public void SetTexts(string title, string message, string icon)
         {

@@ -121,12 +121,28 @@ namespace ScrewClub.Game
             }
 #endif
             Online.Start();
+            Camera.SetSkyVisible(true);
+            StartCoroutine(SplashWhenSmooth());
+        }
+
+        /// <summary>The first frames after loading are long (meshes and shaders warming up). The animated logo
+        /// waits for a few smooth frames, so the player sees all of it instead of its last moment.</summary>
+        private System.Collections.IEnumerator SplashWhenSmooth()
+        {
+            float waited = 0;
+            int smooth = 0;
+            while (smooth < 3 && waited < 3f)
+            {
+                yield return null;
+                float dt = Time.unscaledDeltaTime;
+                waited += dt;
+                smooth = dt < 0.05f ? smooth + 1 : 0;
+            }
             // animated logo (about 1.5 s), then the clubhouse; a tap skips it
             bool left = false;
             Action leave = delegate { if (left) return; left = true; UI.Transition(ShowHomeNow); };
             UI.Splash.Skip = leave;
             UI.ShowSplash();
-            Camera.SetSkyVisible(true);
             Audio.PlayMusic("music_home");
             Tween.Delay(2.2f, delegate { leave(); }, this);
         }
@@ -158,7 +174,12 @@ namespace ScrewClub.Game
             if (count == 0) { Debug.LogError("Screw Club: no levels found in Resources/Levels"); return; }
             int id = Mathf.Clamp(Save.Data.nextLevel, 1, count);
             // from the Level Complete window on the last level: go home instead
-            if (_inLevel && Game.Level != null && Game.Level.Id >= count && Game.Phase == PlayPhase.Won) { GoHome(); return; }
+            if (_inLevel && Game.Level != null && Game.Level.Id >= count && Game.Phase == PlayPhase.Won)
+            {
+                Game.SetPaused(false);
+                UI.Transition(delegate { ShowHomeNow(); UI.Toast("More levels are coming soon!"); });
+                return;
+            }
             PlayLevel(id);
         }
 
@@ -232,8 +253,37 @@ namespace ScrewClub.Game
 
         // ------------------------------------------------------------------ device events
 
+        // automatic quality check: only when the player has not chosen a quality themselves
+        private bool _qualityChecked;
+        private float _qualityWarm, _qualityTime;
+        private int _qualityFrames;
+        public const float SmoothFps = 45f;
+
+        /// <summary>If High was picked automatically but the phone cannot keep it smooth, switch to Low once
+        /// (saved, and the player is told; Settings can turn High back on).</summary>
+        private void CheckAutoQuality()
+        {
+            if (_qualityChecked) return;
+            if (Save.Data.quality >= 0 || !Quality3D.High) { _qualityChecked = true; return; }
+            bool steady = (UI.Home.Visible || (_inLevel && Game.Phase == PlayPhase.Playing)) && !UI.InTransition && !UI.AnyPopupOpen;
+            if (!steady) { _qualityWarm = _qualityTime = 0; _qualityFrames = 0; return; }
+            float dt = Time.unscaledDeltaTime;
+            _qualityWarm += dt;
+            if (_qualityWarm < 2f) return; // let the scene settle first
+            _qualityTime += dt;
+            _qualityFrames++;
+            if (_qualityTime < 6f) return;
+            _qualityChecked = true;
+            float fps = _qualityFrames / _qualityTime;
+            if (fps >= SmoothFps) return;
+            Debug.Log("Screw Club: High quality ran at " + fps.ToString("0") + " FPS, switching to Low.");
+            SetQuality(0);
+            UI.Toast("Graphics set to Low for smoother play");
+        }
+
         private void Update()
         {
+            CheckAutoQuality();
             if (BackPressed() && !UI.InTransition)
             {
                 if (UI.HandleBack()) return;

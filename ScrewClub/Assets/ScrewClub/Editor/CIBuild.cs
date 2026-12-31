@@ -1,7 +1,7 @@
 // Screw Club - command-line setup and builds (no Unity windows needed).
 //
 //   Unity -batchmode -quit -projectPath ScrewClub -executeMethod ScrewClub.EditorTools.CIBuild.Setup
-//   Unity -batchmode -quit -projectPath ScrewClub -executeMethod ScrewClub.EditorTools.CIBuild.BuildAndroid [-out Builds/ScrewClub.apk] [-emulator]
+//   Unity -batchmode -quit -projectPath ScrewClub -executeMethod ScrewClub.EditorTools.CIBuild.BuildAndroid [-out Builds/ScrewClub.apk] [-emulator] [-development]
 //
 // -emulator also adds x86_64 so the APK runs on the Android emulator. Store builds stay ARM64 only.
 // Signing: without the SC_KEYSTORE* environment variables the APK is signed with Unity's debug key
@@ -28,6 +28,7 @@ namespace ScrewClub.EditorTools
         {
             string output = Arg("-out", "Builds/Android/ScrewClub.apk");
             bool emulator = HasArg("-emulator");
+            bool development = HasArg("-development"); // enables the hidden test panel
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output)));
 
             if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
@@ -56,7 +57,7 @@ namespace ScrewClub.EditorTools
                 locationPathName = output,
                 target = BuildTarget.Android,
                 targetGroup = BuildTargetGroup.Android,
-                options = BuildOptions.None
+                options = development ? BuildOptions.Development : BuildOptions.None
             };
             BuildReport report = BuildPipeline.BuildPlayer(options);
             BuildSummary s = report.summary;

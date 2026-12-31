@@ -40,21 +40,19 @@ namespace ScrewClub.Game
             BuildSky();
         }
 
+        public static readonly Color SkyDayBottom = new Color32(168, 222, 250, 255), SkyDayTop = new Color32(46, 150, 232, 255);
+        private Texture2D _skyTex;
+        private Color _skyBottom, _skyTop;
+        private readonly Color[] _skyPx = new Color[4 * 128];
+
         /// <summary>Gradient sky picture far behind everything (seen on the home screen).</summary>
         private void BuildSky()
         {
             var tex = new Texture2D(4, 128, TextureFormat.RGBA32, false);
             tex.wrapMode = TextureWrapMode.Clamp;
             tex.filterMode = FilterMode.Bilinear;
-            var px = new Color[4 * 128];
-            for (int y = 0; y < 128; y++)
-            {
-                float t = y / 127f;
-                Color c = Color.Lerp(new Color32(168, 222, 250, 255), new Color32(46, 150, 232, 255), Mathf.SmoothStep(0, 1, t));
-                for (int x = 0; x < 4; x++) px[y * 4 + x] = c;
-            }
-            tex.SetPixels(px);
-            tex.Apply();
+            _skyTex = tex;
+            SetSkyGradient(SkyDayBottom, SkyDayTop);
             var go = new GameObject("Sky");
             go.transform.SetParent(transform, false);
             go.AddComponent<MeshFilter>().sharedMesh = SceneBuilder.MeshFor(ScrewClub.Geo.MeshGen.Quad(1, 1), "SkyQuad");
@@ -72,6 +70,27 @@ namespace ScrewClub.Game
         {
             if (_sky == null) return;
             _sky.GetComponent<MeshRenderer>().sharedMaterial.SetColor(Mats.BaseColor, c);
+        }
+
+        /// <summary>Repaints the sky gradient (time of day). Skipped when the colours barely change.</summary>
+        public void SetSkyGradient(Color bottom, Color top)
+        {
+            if (_skyTex == null) return;
+            if (Near(bottom, _skyBottom) && Near(top, _skyTop) && _skyBottom.a > 0) return;
+            _skyBottom = bottom; _skyTop = top;
+            _skyBottom.a = _skyTop.a = 1;
+            for (int y = 0; y < 128; y++)
+            {
+                Color c = Color.Lerp(_skyBottom, _skyTop, Mathf.SmoothStep(0, 1, y / 127f));
+                for (int x = 0; x < 4; x++) _skyPx[y * 4 + x] = c;
+            }
+            _skyTex.SetPixels(_skyPx);
+            _skyTex.Apply();
+        }
+
+        private static bool Near(Color a, Color b)
+        {
+            return Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) < 0.004f;
         }
 
         public void SetSkyVisible(bool on) { if (_sky != null) _sky.gameObject.SetActive(on); }

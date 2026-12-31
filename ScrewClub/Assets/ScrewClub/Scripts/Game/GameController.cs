@@ -86,6 +86,21 @@ namespace ScrewClub.Game
             _inputLockUntil = Time.unscaledTime + 0.35f;
             PlayIntro();
             UpdateTutorial();
+            if (Debug.isDebugBuild) LogHoleScreenPositions();
+        }
+
+        /// <summary>Development builds only: where each hole is on the screen (top-left origin, pixels), so a
+        /// device test script can play the level with real taps (adb input tap).</summary>
+        private void LogHoleScreenPositions()
+        {
+            var sb = new System.Text.StringBuilder("Screw Club test: level ");
+            sb.Append(Level.Id).Append(" screen ").Append(Screen.width).Append('x').Append(Screen.height).Append(" holes");
+            for (int i = 0; i < Level.Holes.Length; i++)
+            {
+                Vector2 p = R.Camera.WorldToScreen(_board.HoleWorld(i));
+                sb.Append(' ').Append(i).Append(':').Append(Mathf.RoundToInt(p.x)).Append(',').Append(Mathf.RoundToInt(Screen.height - p.y));
+            }
+            Debug.Log(sb.ToString());
         }
 
         private void PlayIntro()
@@ -240,10 +255,13 @@ namespace ScrewClub.Game
 
             _fallsPending += r.Falls.Count;
             _winPending = r.Won;
-            float bottom = R.Camera.BottomY - 0.3f;
+            // planks land (thud, dust) as they tumble over the board's bottom rail, where the player can see it,
+            // then keep falling and are removed below the screen (behind the booster tray)
+            float screenBottom = R.Camera.BottomY - 0.3f;
+            float rail = Mathf.Max(_board.Frame.yMin, screenBottom);
             foreach (PlankFall f in r.Falls)
             {
-                _board.Planks[f.Plank].AnimateFall(bottom, delegate (Vector2 at)
+                _board.Planks[f.Plank].AnimateFall(rail, screenBottom, delegate (Vector2 at)
                 {
                     R.Audio.Play("sfx_thud", 0.9f, Random.Range(0.9f, 1.05f));
                     R.Haptics.Play(Haptic.Medium);

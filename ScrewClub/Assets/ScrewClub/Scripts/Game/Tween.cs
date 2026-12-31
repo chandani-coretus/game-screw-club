@@ -31,6 +31,9 @@ namespace ScrewClub.Game
             public bool HasOwner;
         }
 
+        /// <summary>Longest time one frame may advance a tween (seconds).</summary>
+        public const float MaxStep = 0.1f;
+
         private static Tween _instance;
         private readonly List<Entry> _active = new List<Entry>();
         private readonly List<Entry> _pending = new List<Entry>();
@@ -80,7 +83,8 @@ namespace ScrewClub.Game
             {
                 Entry e = _active[i];
                 if (e.Handle.Killed || (e.HasOwner && e.Owner == null)) { e.Handle.Done = true; _active.RemoveAt(i--); continue; }
-                float dt = e.Unscaled ? UnityEngine.Time.unscaledDeltaTime : UnityEngine.Time.deltaTime;
+                // a long frame (loading, shader warm-up) slows an animation down instead of skipping it
+                float dt = Mathf.Min(e.Unscaled ? UnityEngine.Time.unscaledDeltaTime : UnityEngine.Time.deltaTime, MaxStep);
                 if (e.Delay > 0) { e.Delay -= dt; continue; }
                 e.Time += dt;
                 float p = Mathf.Clamp01(e.Time / e.Duration);

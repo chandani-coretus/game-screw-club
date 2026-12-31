@@ -325,7 +325,7 @@ namespace ScrewClub.Geo
         {
             MatDesc log = MatDesc.Get("log", Col.Rgb(176, 108, 60), 0.35f, 0, "wood_grain");
             MatDesc logEnd = MatDesc.Get("log_end", Col.White, 0.3f, 0, "log_end");
-            MatDesc metal = MatDesc.Get("screw_metal", Col.Rgb(214, 218, 228), 0.82f, 0.85f, "screw_head");
+            MatDesc metal = PieceLooks.Screw;
             MatDesc stem = M("mush_stem", 246, 236, 214, 0.4f);
             MatDesc cap = M("mush_cap", 232, 62, 58, 0.6f);
             MatDesc dot = M("white_gloss", 252, 252, 250, 0.8f);

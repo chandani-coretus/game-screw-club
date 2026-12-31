@@ -319,6 +319,7 @@ namespace ScrewClub.Game
     {
         public static bool High { get; private set; }
         private static float _origRenderScale = -1;
+        private static int _origMsaa = -1;
 
         /// <summary>Mesh detail: smaller cells = smoother plank outlines.</summary>
         public static float Cell { get { return High ? 0.045f : 0.08f; } }
@@ -341,6 +342,13 @@ namespace ScrewClub.Game
                     if (_origRenderScale < 0) _origRenderScale = (float)p.GetValue(rp, null);
                     p.SetValue(rp, high ? _origRenderScale : Mathf.Min(_origRenderScale, 0.8f), null);
                 }
+                // 2x anti-aliasing on High (4x cost a mid-range phone about half its frame rate in the Phase 1 test)
+                PropertyInfo msaa = rp.GetType().GetProperty("msaaSampleCount", BindingFlags.Public | BindingFlags.Instance);
+                if (msaa != null && msaa.CanWrite)
+                {
+                    if (_origMsaa < 0) _origMsaa = (int)msaa.GetValue(rp, null);
+                    msaa.SetValue(rp, high ? Mathf.Min(_origMsaa, 2) : 1, null);
+                }
             }
         }
 
@@ -352,11 +360,15 @@ namespace ScrewClub.Game
             if (rp == null) return;
             PropertyInfo p = rp.GetType().GetProperty("renderScale", BindingFlags.Public | BindingFlags.Instance);
             if (p != null && p.CanWrite) p.SetValue(rp, _origRenderScale, null);
+            PropertyInfo msaa = rp.GetType().GetProperty("msaaSampleCount", BindingFlags.Public | BindingFlags.Instance);
+            if (msaa != null && msaa.CanWrite && _origMsaa > 0) msaa.SetValue(rp, _origMsaa, null);
         }
 
         public static bool Suggest()
         {
-            return SystemInfo.systemMemorySize >= 3500 && SystemInfo.processorCount >= 6;
+            // Phase 1 phone test: a 3.6 GB / 8-core phone ran High at about 28 FPS, so High needs a stronger phone.
+            // GameRoot also drops an automatic High to Low if it does not run smoothly.
+            return SystemInfo.systemMemorySize >= 5500 && SystemInfo.processorCount >= 6;
         }
     }
 }

@@ -197,6 +197,9 @@ namespace ScrewClub.Geo
     /// <summary>Colours and surfaces of the gameplay pieces (shared by the game and the preview tool).</summary>
     public static class PieceLooks
     {
+        // Less mirror-like than pure chrome, so the dark cross slot still reads on small screws (Phase 1 test).
+        public const float ScrewSmooth = 0.7f, ScrewMetal = 0.6f;
+
         /// <summary>Plank colours by "tone" in the level files: natural, red, blue, green, purple, yellow.</summary>
         public static readonly Col[] Tones =
         {
@@ -207,8 +210,8 @@ namespace ScrewClub.Geo
         public static MatDesc Board { get { return MatDesc.Get("board", Col.Rgb(150, 92, 54), 0.35f, 0, "board_wood"); } }
         public static MatDesc Rim { get { return MatDesc.Get("rim", Col.Rgb(214, 140, 74), 0.45f, 0, "wood_grain"); } }
         public static MatDesc Wall { get { return MatDesc.Get("wall", Col.White, 0.2f, 0, "wall_teal"); } }
-        public static MatDesc Screw { get { return MatDesc.Get("screw_metal", Col.Rgb(214, 218, 228), 0.82f, 0.85f, "screw_head"); } }
-        public static MatDesc GoldScrew { get { return MatDesc.Get("screw_gold", Col.Rgb(240, 196, 84), 0.8f, 0.9f, "screw_head"); } }
+        public static MatDesc Screw { get { return MatDesc.Get("screw_metal", Col.Rgb(214, 218, 228), ScrewSmooth, ScrewMetal, "screw_head"); } }
+        public static MatDesc GoldScrew { get { return MatDesc.Get("screw_gold", Col.Rgb(240, 196, 84), ScrewSmooth, ScrewMetal, "screw_head"); } }
         public static MatDesc HoleBack { get { return MatDesc.Get("hole_back", Col.Rgb(30, 18, 12), 0.1f); } }
     }
 }

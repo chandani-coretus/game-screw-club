@@ -292,7 +292,7 @@ namespace ScrewClub.Game
         private Vector2 _t;
         private TweenHandle _anim;
         private Rigidbody _rb;
-        private float _bottomY;
+        private float _bottomY, _killY;
         private bool _landed;
         private Action<Vector2> _onLanded;
 
@@ -369,12 +369,15 @@ namespace ScrewClub.Game
         /// Drops off the board with real physics (it tumbles a little towards the camera and can knock
         /// into other falling planks). onLanded(position) is called as it passes the bottom of the screen.
         /// </summary>
-        public void AnimateFall(float bottomY, Action<Vector2> onLanded)
+        /// <param name="bottomY">Where it "lands" (thud and dust): the bottom rail of the board, so the player sees it.</param>
+        /// <param name="killY">Below this (off the screen) it is removed.</param>
+        public void AnimateFall(float bottomY, float killY, Action<Vector2> onLanded)
         {
             if (_anim != null) _anim.Kill();
             Falling = true;
             _landed = false;
             _bottomY = bottomY;
+            _killY = Mathf.Min(killY, bottomY);
             _onLanded = onLanded;
             float thick = PieceSizes.PlankThickness, w = PieceSizes.PlankHalfWidth * 2;
             foreach (Seg s in _def.Segments)
@@ -426,7 +429,7 @@ namespace ScrewClub.Game
                 _landed = true;
                 if (_onLanded != null) _onLanded(new Vector2(local.x, _bottomY));
             }
-            if (local.y + radius < _bottomY - 3f) Destroy(gameObject);
+            if (local.y + radius < _killY - 3f) Destroy(gameObject);
         }
     }
 }
