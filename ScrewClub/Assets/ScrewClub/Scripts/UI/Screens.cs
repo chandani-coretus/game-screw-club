@@ -449,14 +449,15 @@ namespace ScrewClub.UI
             if (i == 0)
             {
                 if (R.Save.Data.undo <= 0) { R.UI.ShowSoon("Undo", "You are out of Undos. Buying more with coins arrives in Phase 3."); return; }
-                if (!R.Game.CanUndo) { R.UI.Toast("Nothing to undo yet"); return; }
-                if (R.Game.Undo())
+                // right after a move the pieces may still be moving: the Undo then happens as soon as they stop
+                if (!R.Game.RequestUndo(delegate
                 {
                     R.Save.Data.undo--;
                     R.Save.MarkDirty();
                     R.Save.Flush();
                     RefreshBoosters();
-                }
+                }))
+                    R.UI.Toast("Nothing to undo yet");
                 return;
             }
             R.UI.ShowSoon(BoosterNames[i], BoosterNames[i] + " works from Phase 3. You keep the boosters you already have.");

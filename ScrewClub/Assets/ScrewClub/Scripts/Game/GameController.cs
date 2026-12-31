@@ -44,6 +44,7 @@ namespace ScrewClub.Game
         private int _fallsPending;
         private bool _winPending;
         private readonly List<PuzzleState> _history = new List<PuzzleState>();
+        private System.Action _undoWhenSettled;
 
         // background stuck check
         private readonly object _stuckLock = new object();
@@ -77,6 +78,7 @@ namespace ScrewClub.Game
             _fallsPending = 0;
             _winPending = false;
             _stuckShown = false;
+            _undoWhenSettled = null;
             _history.Clear();
             lock (_stuckLock) { _stuckToken++; _stuckAnswerToken = -1; }
             _board.Build(State);
@@ -128,6 +130,7 @@ namespace ScrewClub.Game
             Phase = PlayPhase.None;
             Level = null;
             State = null;
+            _undoWhenSettled = null;
             Paused = false;
             Time.timeScale = 1;
             Application.targetFrameRate = GameRoot.TargetFps;
@@ -149,6 +152,7 @@ namespace ScrewClub.Game
         {
             if (Phase != PlayPhase.Playing || Paused || State == null) return;
             if (Time.unscaledTime < _inputLockUntil) return;
+            if (_undoWhenSettled != null) return; // the board is about to go back one move
             Vector2 w = R.Camera.ScreenToWorld(screenPos);
             int hole = _board.HoleAt(w, TapReach);
             if (hole < 0)
@@ -174,6 +178,7 @@ namespace ScrewClub.Game
             R.Haptics.Play(Haptic.Light);
             Fx.Sparks(v.transform.position, 5);
             _board.RefreshHoleSurfaces();
+            _board.ShowSelected(State.ScrewHole[screw]);
             // The glowing free holes are a teaching aid for the tutorial levels (1-3), whose hints say "tap the glowing
             // hole". From level 4 on a lifted screw gives no hint: the player works out where it can go.
             if (Level.Tutorial) _board.ShowUsable(State.UsableHoles());
@@ -211,6 +216,7 @@ namespace ScrewClub.Game
             if (sound) R.Audio.Play("sfx_screw_in", 0.6f, 1.1f);
             _selected = -1;
             _board.ShowUsable(null);
+            _board.ShowSelected(-1);
             UpdateTutorial();
         }
 
@@ -225,6 +231,7 @@ namespace ScrewClub.Game
             if (_history.Count > 50) _history.RemoveAt(0);
             _selected = -1;
             _board.ShowUsable(null);
+            _board.ShowSelected(-1);
             _inputLockUntil = Time.unscaledTime + 0.42f;
             if (TutorialActive) _tutorialStep++;
             R.Audio.Play("sfx_whoosh", 0.45f, Random.Range(0.95f, 1.1f));
@@ -294,6 +301,7 @@ namespace ScrewClub.Game
             if (Phase != PlayPhase.Playing) return;
             Phase = PlayPhase.Won;
             _timerRunning = false;
+            _undoWhenSettled = null; // the winning move stands
             if (_board.Peek != null) _board.Peek.Celebrate();
             if (R.UI.Hand != null) R.UI.Hand.Hide();
             PuzzleState wonState = State;
@@ -315,12 +323,35 @@ namespace ScrewClub.Game
 
         // ------------------------------------------------------------------ boosters
 
-        public bool CanUndo { get { return Phase == PlayPhase.Playing && !Paused && _history.Count > 0 && !AnythingMoving(); } }
+        public bool CanUndo { get { return HasMoveToUndo && !Paused && !AnythingMoving(); } }
 
-        /// <summary>Takes back the last move (the Undo booster). The board is rebuilt in the earlier position.</summary>
+        /// <summary>A move has been made that Undo can take back (perhaps once the pieces stop moving).</summary>
+        public bool HasMoveToUndo { get { return Phase == PlayPhase.Playing && _history.Count > 0; } }
+
+        /// <summary>
+        /// The Undo booster. Takes back the last move now, or, if the screw is still flying or a plank still swinging
+        /// or falling, as soon as everything has stopped (round 5 test: a quick Undo right after a move said
+        /// "Nothing to undo yet" and was lost). 'undone' runs when the move has really been taken back.
+        /// Returns false if there is no move to take back.
+        /// </summary>
+        public bool RequestUndo(System.Action undone)
+        {
+            if (!HasMoveToUndo) return false;
+            if (_undoWhenSettled != null) return true; // already asked for; one tap = one Undo
+            if (CanUndo)
+            {
+                if (Undo() && undone != null) undone();
+                return true;
+            }
+            _undoWhenSettled = undone ?? delegate { };
+            return true;
+        }
+
+        /// <summary>Takes back the last move. The board is rebuilt in the earlier position.</summary>
         public bool Undo()
         {
             if (!CanUndo) return false;
+            _undoWhenSettled = null;
             if (_selected >= 0) Deselect(false);
             State = _history[_history.Count - 1];
             _history.RemoveAt(_history.Count - 1);
@@ -427,6 +458,13 @@ namespace ScrewClub.Game
                 if (TimeLeft <= 0) { OnTimeUp(); return; }
             }
 
+            if (_undoWhenSettled != null && !Paused && !AnythingMoving())
+            {
+                System.Action undone = _undoWhenSettled;
+                _undoWhenSettled = null;
+                if (Undo()) undone();
+            }
+
             if (!_stuckShown && !Paused)
             {
                 bool stuck = false;
@@ -447,6 +485,7 @@ namespace ScrewClub.Game
         {
             Phase = PlayPhase.TimeUp;
             _timerRunning = false;
+            _undoWhenSettled = null;
             if (_selected >= 0) Deselect(false);
             R.Audio.Play("sfx_time_up");
             R.Haptics.Play(Haptic.Heavy);

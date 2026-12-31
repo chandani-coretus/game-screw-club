@@ -7,12 +7,46 @@ Legend: ✅ pass · ❌ fail · ⚠️ pass with a note / partly tested · ⬜ n
 
 ---
 
+## Test run – 31 Dec 2026, round 5: Phase 1 retest of the final build (r10) and two fixes (r11)
+
+| | |
+|---|---|
+| Phone | Xiaomi **Redmi Note 9 Pro** (Android 12), driven over USB with `adb`, Wi-Fi on. Every tap checked first that Screw Club was the app in front (the notification shade was open once at the start; no tap was sent then). |
+| Builds | Tested `ScrewClub_dev_r10.apk` first. **`ScrewClub_dev_r11.apk`** = r10 + R5-1 and R5-2 (final). Installed over r10: save kept. Built with Unity 6000.3.29f1, 0 errors. |
+| Automated tests | EditMode: **33 passed, 0 failed** (after the r11 changes). |
+| Log | No exceptions or errors from the game in either build. |
+| Screenshots | `Docs/Phase1/TestShots_2026-12-31/r5/` (names in **[brackets]** with `r5/`): `l04_lift_r10`, `l04_lift_r11`, `l04_lift_zoom_r10_vs_r11`, `undo_right_after_move_r10`, `undo_right_after_move_r11`. |
+| Phone left as found | The phone's save was backed up before testing and restored afterwards (byte-identical). An earlier session had left the phone's battery reporting "unplugged" (`dumpsys battery unplug`); it was reset to normal. |
+
+### What was tested in round 5
+
+| Area | Result |
+|---|---|
+| Fresh install (data cleared) | ✅ Splash: logo drops in, both screws spin in, then Home with 50 coins and **LEVEL 1** |
+| Tutorial levels 1–3 | ✅ Hand, hint texts and green glowing holes as before. **Undo during the tutorial** (new check): the move is taken back, the hand and hint go back to step 1, Undo x3 → x2 |
+| Level 4 onwards | ✅ No glowing holes when a screw is lifted (C4-1) – but see R5-1 |
+| All 20 levels, fresh save, real taps | ✅ 20 / 20 won with **Next**, each in its best move count with 3 stars; 480 coins, 340 logs, 60 stars at the end (same totals as rounds 3–4) |
+| All 20 levels again on r11 | ✅ 20 / 20 won, 3 stars each, no errors |
+| Picking another screw while one is lifted | ✅ The first goes back, the second lifts |
+| Android Back while a screw is lifted | ✅ Pause; Back again resumes with the screw still lifted |
+| No Moves Left (level 12 dead end) → Undo | ✅ Window closes, moves 4 → 3, Undo x2 → x1, the window does not come back |
+| Undo right after a move | ❌ on r10 (R5-2), ✅ on r11 |
+
+### Found and fixed in round 5
+
+| # | Severity | Problem | Status |
+|---|---|---|---|
+| R5-1 | **Medium (feel)** | Since free holes no longer glow from level 4 (C4-1), the lifted screw's gold colour is the only sign of which screw is picked up – and that gold (255, 214, 102) is almost the same colour as the **yellow** planks (255, 204, 72) and close to the **natural** planks (240, 172, 96). On level 4 the picked screw on the yellow plank was hard to see **[r5/l04_lift_r10] [r5/l04_lift_zoom_r10_vs_r11]** | **Fixed in r11** – a white ring now circles the hole of the picked screw on every level (gently pulsing, wider than the screw head, so it shows around it). White stands out on all six plank colours and on the board. It shows *which screw you picked*, not where it can go, so levels 4+ still give no hint. Levels 1–3 keep their green glow and hand. Checked on the phone on all 20 levels **[r5/l04_lift_r11]** (`HoleView.SetSelected`, `Board.ShowSelected`) |
+| R5-2 | Low (flow) | Tapping **Undo right after a move**, while the screw was still flying or a plank still swinging or falling (up to about 2 s after every move), said **"Nothing to undo yet"** even though there was a move, and the tap was lost **[r5/undo_right_after_move_r10]** | **Fixed in r11** – the Undo now happens as soon as the pieces stop (`GameController.RequestUndo`). Checked on the phone: Undo 0.15 s after a move → no message, the move is taken back when the plank stops, one Undo used; two quick taps → one Undo; a screw tapped while the Undo waits is ignored; Undo right after the **winning** move → the win stands and no Undo is used; Undo with no move made still says "Nothing to undo yet" **[r5/undo_right_after_move_r11]** |
+
+---
+
 ## Test run – 31 Dec 2026, round 4: second phone, and the items that were partly tested or not tested
 
 | | |
 |---|---|
 | Phone | Xiaomi **Redmi Note 9 Pro** (curtana), Android 12 (API 31), 1080×2400 (20:9), 3.6 GB RAM, Snapdragon 720G (2020, older and slower than the realme). Driven over USB with `adb`. Wi-Fi and mobile data were **off** until 14:12, so most of this round also ran offline. Someone switched Wi-Fi on at 14:12 and was handling the phone: every tap checked first that Screw Club was the app in front (one tap was skipped because the control centre was open). |
-| Builds | `ScrewClub_dev_r6.apk` = r5 + the save fix R3-1. `ScrewClub_dev_r7.apk` = r6 + sound fix R4-1. `ScrewClub_dev_r8.apk` = r7 + *Next* fix R4-2. **`ScrewClub_dev_r9.apk`** = r8 + the freeze fix R4-6 and the tablet Home fix R4-4 (final). Each installed over the last one: save kept. Built with Unity 6000.3.29f1, 0 errors. |
+| Builds | `ScrewClub_dev_r6.apk` = r5 + the save fix R3-1. `ScrewClub_dev_r7.apk` = r6 + sound fix R4-1. `ScrewClub_dev_r8.apk` = r7 + *Next* fix R4-2. `ScrewClub_dev_r9.apk` = r8 + the freeze fix R4-6 and the tablet Home fix R4-4. **`ScrewClub_dev_r10.apk`** = r9 + no hole glow after level 3 (your request, C4-1) (final). Each installed over the last one: save kept. Built with Unity 6000.3.29f1, 0 errors. |
 | Automated tests | EditMode: **33 passed, 0 failed** – new: which level *Next* opens (R4-2) and three tests for the new stuck check (R4-6), including 874 random-play positions compared with the old check. |
 | Log | No exceptions or errors from the game. When offline, calls to the BlueFeral server failed quietly ("could not resolve host"), with no crash, hang or message. |
 | Screenshots | `Docs/Phase1/TestShots_2026-12-31/redmi/` (names in **[brackets]** with `redmi/`). |
@@ -34,6 +68,8 @@ Legend: ✅ pass · ❌ fail · ⚠️ pass with a note / partly tested · ⬜ n
 | Combo pitch | not heard | ✅ | Level 12: `sfx_combo` pitch 1.00 ("Nice!") then 1.09 ("Great!"); star sounds 1.00 → 1.12 → 1.24 |
 | Rotation | not tried | ✅ | Auto-rotate off and the screen forced to landscape (both ways) and upside down: the game stayed portrait 1080×2400. Phone settings restored |
 | Offline | ⬜ | ✅ | No network at all (Wi-Fi and mobile data off): start, levels, Challenge, saves, backup restore and Build all worked. Wi-Fi switched on mid-session: no change |
+| R4-6 freeze (found this round) | 1.7 s freeze, level 12, second pass (r8) | ✅ fixed in r9 | r9 soak, second pass: level 12 won at **59.3 FPS**, worst frame **34 ms** (r8: 1,688 ms), memory **323 MB** (r8: 404 MB); 32 of 32 levels won |
+| Hole glow after level 3 (your request) | free holes glowed on every level | ✅ changed in r10 | From level 4 on, lifting a screw shows no glowing holes; the tutorial levels 1–3 keep the glow and the hand, because their hints say "tap the glowing hole". Level 4: no ring on any hole **[redmi/l04_glow_r10_before] [redmi/l04_glow_r10_lifted]**; level 2: the target hole glows **[redmi/l02_glow_r10_lifted]** |
 
 
 
@@ -109,9 +145,9 @@ Other changes in this round: "Challenge!" label under the level name; the timer 
 - [x] ✅ Level 1: after the first move the plank swings down on its last screw; after the second it falls **[c_swing_mid] [c_after_move1] [c_fall_1-2]**
 
 ## D. Gameplay feel
-- [x] ✅ Tapping a screw lifts it with a spin, a small spark and a sound; free holes glow green — *lift, gold colour and green glow seen. Round 3 log for one move: `sfx_screw_out` → `sfx_whoosh` → `sfx_screw_in` → `sfx_spark` → `sfx_creak`, with haptics. Sound effects OFF: no sound calls at all.*
+- [x] ✅ Tapping a screw lifts it with a spin, a small spark and a sound; free holes glow green **in levels 1–3 only** (from level 4 no hint, changed on request in r10, C4-1 **[redmi/l04_glow_r10_lifted]**); from r11 a white ring circles the picked screw on every level (R5-1 **[r5/l04_lift_r11]**) — *lift, gold colour and green glow seen. Round 3 log for one move: `sfx_screw_out` → `sfx_whoosh` → `sfx_screw_in` → `sfx_spark` → `sfx_creak`, with haptics. Sound effects OFF: no sound calls at all.*
 - [x] ✅ Tapping the lifted screw again puts it back — *no move counted* **[d_putback]**
-- [x] ✅ Tapping a glowing hole moves the screw there; it turns as it tightens, with sparks
+- [x] ✅ Tapping a free hole (glowing in levels 1–3) moves the screw there; it turns as it tightens, with sparks
 - [x] ✅ Tapping a covered hole shakes it with a red flash, wiggles the plank on top and buzzes softly — *red ring on the hole, the triangle on top shifts, Moves stays 2, the screw stays lifted* **[d_covered_lift] [d_covered_tap] [d_covered_after]**
 - [x] ✅ A plank with one screw left swings with weight, creaks, overshoots a little and settles
 - [x] ✅ A swinging plank stops against planks on the same layer and against any screw — *level 2: the yellow plank swings and rests on the blue plank's screw* **[e_before_restart]**
@@ -284,9 +320,12 @@ Recovery ✅, installation ✅, upgrade ✅ (r5 → r6 → r7 → r8 on the Redm
 | R4-2 | Medium (flow) | After **replaying** an old level, *Next* opened the furthest level instead of the next one (replay of level 1 → level 20; after finishing all 20, Next from any replay → level 20 again) | **Fixed in r8** – *Next* opens the level after the one just won (`Progress.NextAfterWin`, unit test). Home's Play button still opens the furthest level. First clears behave as before |
 | R4-3 | Info (accessibility) | With colour blindness two plank pairs look alike: blue/purple (deuteranopia, ΔE 2.7) and natural/green (protanopia, ΔE 4.0). Planks still separate by their 3D edges and shadows. The only loss: in level 20 a blue plank lies exactly under the purple one, and its blue rim (a hint that something is underneath) does not show | **Open – your call** (art). Options: a more colour-blind-safe palette (the closest one found changes purple and green noticeably), a small pattern per colour, or another colour for level 20's top plank |
 | R4-4 | Low (layout) | Tablet 4:3: the upgrade card covered the lower edge of the floating island on Home (clubhouse fully visible). Cause: the space kept free for the island ended at 620 layout units, but the card's log icon reaches 679 | **Fixed in r9 and verified** – `HomeScreen.BottomReserved` 620 → 690; at 4:3 the whole island is now above the card, phone Home unchanged **[redmi/h_tablet_4x3_home_r9] [redmi/b_r9_home_phone]** |
-| R4-6 | **Medium (performance)** | Found by the 1-hour soak on the Redmi (r8): in the second pass through the levels, level 12 froze for **1.7 s** right after the first move; both taps of the second move arrived during the freeze and only the first counted (R4-7), so the scripted play went wrong and the level was not finished. Memory had grown (level 12: 342 MB on the first pass, 404 MB on the second; level 1: 285 → 311 MB). Cause: after every move the game checks in the background whether the level can still be won (for "No Moves Left"). That check searched breadth first and kept every position it saw – up to 22,707 full positions per move on level 12, tens of MB of garbage each time – and on a slow phone the garbage collection stopped the game | **Fixed in r9** – the check now searches depth first and keeps only short keys (`Solver.CanStillWin`): at most 530 positions per move on level 12, under 600 on every level. Same answers as the old check on 874 random-play positions (13 of them dead ends) and on the known level 12 dead end (new tests in `StuckCheckTests.cs`). SOAK_R9 |
+| R4-6 | **Medium (performance)** | Found by the 1-hour soak on the Redmi (r8): in the second pass through the levels, level 12 froze for **1.7 s** right after the first move; both taps of the second move arrived during the freeze and only the first counted (R4-7), so the scripted play went wrong and the level was not finished. Memory had grown (level 12: 342 MB on the first pass, 404 MB on the second; level 1: 285 → 311 MB). Cause: after every move the game checks in the background whether the level can still be won (for "No Moves Left"). That check searched breadth first and kept every position it saw – up to 22,707 full positions per move on level 12, tens of MB of garbage each time – and on a slow phone the garbage collection stopped the game | **Fixed in r9** – the check now searches depth first and keeps only short keys (`Solver.CanStillWin`): at most 530 positions per move on level 12, under 600 on every level. Same answers as the old check on 874 random-play positions (13 of them dead ends) and on the known level 12 dead end (new tests in `StuckCheckTests.cs`). **Verified on the Redmi** (r9 soak, second pass): level 12 won at 59.3 FPS, worst frame 34 ms, 323 MB |
 | R4-7 | Info (input) | During a long freeze, two quick taps that arrive in the same frame count as one (seen once, during the R4-6 freeze: a screw was lifted but never placed). Android hands Unity only one tap per finger per frame, so the game cannot recover it | Note – goes away with R4-6; matters only if a phone ever stalls |
+| C4-1 | Change (your request) | "After level 3, when a screw is chosen, no hint is needed": the free holes glowed green on every level whenever a screw was lifted | **Done in r10** – `GameController.TapScrew` shows the glow only in tutorial levels (1–3, `"tutorial": true`). The lifted screw still turns gold, and a covered hole still flashes red when tapped (that is feedback on the tap, not a hint). Checked on the Redmi: level 4 no glow, level 2 glow and hand as before **[redmi/l04_glow_r10_lifted] [redmi/l02_glow_r10_lifted]** |
 | R4-5 | Info (save) | The backup is the previous save, so a restore can be one change behind (seen: a sound toggle reverted) | By design – note only |
+| R5-1 | Medium (feel) | From level 4 (no glowing holes) the gold lifted screw was hard to see on yellow and natural planks | **Fixed in r11 and verified** – white ring around the picked screw (see round 5) |
+| R5-2 | Low (flow) | Undo right after a move said "Nothing to undo yet" while pieces were still moving | **Fixed in r11 and verified** – the Undo waits until the pieces stop (see round 5) |
 
 ## Still to do
 Items 1–4 of the round-3 list (pause FPS, dust, save backup, Challenge background/Retry/ticks, tablet layout, offline) were done in round 4 on the Redmi.

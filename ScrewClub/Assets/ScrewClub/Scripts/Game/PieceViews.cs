@@ -37,11 +37,14 @@ namespace ScrewClub.Game
 
     // ====================================================================== hole
 
-    /// <summary>A board hole. Its ring glows green when the lifted screw can go there, red when blocked.</summary>
+    /// <summary>
+    /// A board hole. Its ring glows green when the lifted screw can go there (tutorial levels), red when blocked.
+    /// A wider white ring circles the hole of the screw the player has picked up (every level).
+    /// </summary>
     public sealed class HoleView : MonoBehaviour
     {
         public int Index;
-        private MeshRenderer _ring;
+        private MeshRenderer _ring, _selRing;
         private MaterialPropertyBlock _mpb;
         private bool _usable;
         private float _flash;
@@ -59,8 +62,20 @@ namespace ScrewClub.Game
             v._ring = ViewUtil.NewMesh(go.transform, "Ring", ringMesh, Mats.Glow("hole", new Color(0.5f, 1f, 0.45f)), false);
             v._ring.receiveShadows = false;
             v._ring.enabled = false;
+            // Round 5 test: the lifted screw's gold is nearly the same colour as the yellow and natural planks, and
+            // from level 4 the free holes no longer glow, so the gold alone did not show which screw was picked.
+            // White stands out on every plank colour and on the board.
+            v._selRing = ViewUtil.NewMesh(go.transform, "Selected", ringMesh, Mats.Glow("hole_selected", Color.white), false);
+            v._selRing.receiveShadows = false;
+            v._selRing.enabled = false;
             v._mpb = new MaterialPropertyBlock();
             return v;
+        }
+
+        /// <summary>White ring around this hole while its screw is lifted (the screw the next tap will move).</summary>
+        public void SetSelected(bool on)
+        {
+            _selRing.enabled = on;
         }
 
         /// <summary>Height of the surface around the hole (top of the highest plank there).</summary>
@@ -100,6 +115,12 @@ namespace ScrewClub.Game
 
         private void Update()
         {
+            if (_selRing.enabled)
+            {
+                // wider than the lifted head (radius 0.27 x 1.1) so it shows around it, with a slow pulse
+                float s = 0.5f + 0.5f * Mathf.Sin(Time.time * 5f);
+                _selRing.transform.localScale = new Vector3(1.5f + 0.12f * s, 1.5f + 0.12f * s, 1f);
+            }
             if (_flash > 0)
             {
                 _flash -= Time.deltaTime;

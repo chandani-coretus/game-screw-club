@@ -207,6 +207,12 @@ namespace ScrewClub.Game
             for (int i = 0; i < Holes.Length; i++) Holes[i].SetUsable(usable != null && usable.Contains(i));
         }
 
+        /// <summary>Rings the hole of the lifted screw (-1: none).</summary>
+        public void ShowSelected(int hole)
+        {
+            for (int i = 0; i < Holes.Length; i++) Holes[i].SetSelected(i == hole);
+        }
+
         public Vector3 HoleWorld(int hole)
         {
             return transform.TransformPoint(Holes[hole].transform.localPosition);
