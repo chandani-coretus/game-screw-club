@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Screw Club: keep the sign-in tokens (stored in Unity PlayerPrefs) out of Android backups and device transfers.
+     The progress file (screwclub_save.json) is still backed up as before. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application
+        android:fullBackupContent="@xml/sc_backup_rules"
+        android:dataExtractionRules="@xml/sc_data_extraction_rules" />
+</manifest>

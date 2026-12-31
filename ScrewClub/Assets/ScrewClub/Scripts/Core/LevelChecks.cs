@@ -162,4 +162,16 @@ namespace ScrewClub.Core
             return ((t + 4) / 5) * 5;
         }
     }
+
+    public static class Progress
+    {
+        /// <summary>The level the Level Complete window's "Next" opens after winning <paramref name="wonId"/>: the one after it,
+        /// or 0 after the last level (go Home). Not the furthest unlocked level: after replaying level 3 the player goes on
+        /// to level 4 (test round 4: a replay of level 1 jumped to level 20). Winning a level always unlocks the next one.</summary>
+        public static int NextAfterWin(int wonId, int levelCount)
+        {
+            if (levelCount <= 0 || wonId >= levelCount) return 0;
+            return Math.Max(1, wonId + 1);
+        }
+    }
 }

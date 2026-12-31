@@ -37,6 +37,7 @@ namespace ScrewClub.Services
             if (_save != null && !_save.Data.vibration) return;
             if (Time.unscaledTime - _last < 0.04f) return; // don't buzz continuously
             _last = Time.unscaledTime;
+            if (Debug.isDebugBuild) Debug.Log("Screw Club test: haptic " + kind);
 #if UNITY_IOS && !UNITY_EDITOR
             try { ScrewClub_Haptic((int)kind); } catch (Exception) { }
 #elif UNITY_ANDROID && !UNITY_EDITOR

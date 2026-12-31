@@ -1,0 +1,23 @@
+# ninja log v5
+0	11125	1798633162806111547	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	7553e8703687cc99
+426	4623	1798633156320490478	FramePacing/CMakeFiles/swappywrapper.dir/UnitySwappyWrapper.cpp.o	a60a289bc814aa53
+10	10282	1798633161974270471	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	419eef9da261df11
+8	11126	1798633162805111541	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	f697697017ac6f33
+1	10988	1798633162675219361	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	72ebbca3c06c4b9e
+7	10562	1798633162252565728	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	bc11467a8ece5b60
+6	11019	1798633162709110906	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	996a2763749ef909
+330	10563	1798633162257107917	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	cb3ae64bf6254d5
+11126	11203	1798633162902112182	/home/coretus-05/chandani/game/game-screw-club/ScrewClub/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/Debug/1j6o404m/obj/arm64-v8a/libgame.so	c70a32b5427c1db3
+333	11000	1798633162683110734	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	a8aba6aebdd88f51
+4623	7992	1798633159690090941	/home/coretus-05/chandani/game/game-screw-club/ScrewClub/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/Debug/1j6o404m/obj/arm64-v8a/libswappywrapper.so	89a0233c34b36689
+36	834	1798700779137518592	FramePacing/CMakeFiles/swappywrapper.dir/UnitySwappyWrapper.cpp.o	a60a289bc814aa53
+835	1172	1798700779501284309	/home/coretus-05/chandani/game/game-screw-club/ScrewClub/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/Debug/1j6o404m/obj/arm64-v8a/libswappywrapper.so	89a0233c34b36689
+35	2248	1798700780578179956	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	419eef9da261df11
+35	2259	1798700780587144616	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	bc11467a8ece5b60
+36	2274	1798700780594589635	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	cb3ae64bf6254d5
+35	2308	1798700780637988826	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	72ebbca3c06c4b9e
+35	2315	1798700780645872910	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	996a2763749ef909
+36	2328	1798700780653505769	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	a8aba6aebdd88f51
+35	2372	1798700780701434328	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	f697697017ac6f33
+34	2385	1798700780713208814	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	7553e8703687cc99
+2386	2421	1798700780754346353	/home/coretus-05/chandani/game/game-screw-club/ScrewClub/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/Debug/1j6o404m/obj/arm64-v8a/libgame.so	c70a32b5427c1db3

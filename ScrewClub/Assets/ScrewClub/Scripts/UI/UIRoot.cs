@@ -467,6 +467,7 @@ namespace ScrewClub.UI
         public void Nudge()
         {
             _nudge = 0.4f;
+            if (Debug.isDebugBuild) Debug.Log("Screw Club test: hand nudge");
             if (GameRoot.I != null) GameRoot.I.Audio.Play("sfx_tap_blocked", 0.4f, 1.2f);
         }
 

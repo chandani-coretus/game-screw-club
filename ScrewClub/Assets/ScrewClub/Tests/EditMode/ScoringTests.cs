@@ -98,6 +98,18 @@ namespace ScrewClub.Tests
         }
 
         [Test]
+        public void NextAfterAWinIsTheFollowingLevel()
+        {
+            // first clears and replays both go on in order; the last level goes Home (0)
+            Assert.AreEqual(2, Progress.NextAfterWin(1, 20));
+            Assert.AreEqual(4, Progress.NextAfterWin(3, 20), "a replay of level 3 goes on to 4, not to the furthest level");
+            Assert.AreEqual(20, Progress.NextAfterWin(19, 20));
+            Assert.AreEqual(0, Progress.NextAfterWin(20, 20));
+            Assert.AreEqual(0, Progress.NextAfterWin(5, 0), "no levels: go Home");
+            for (int id = 1; id < 20; id++) Assert.AreEqual(id + 1, Progress.NextAfterWin(id, 20));
+        }
+
+        [Test]
         public void BrokenLevelFilesAreRejected()
         {
             // negative tests: bad input must not crash the game silently

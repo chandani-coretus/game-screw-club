@@ -76,7 +76,8 @@ namespace ScrewClub.EditorTools
         {
             string path = Path.Combine(Application.persistentDataPath, "screwclub_save.json");
             if (!EditorUtility.DisplayDialog("Reset saved progress", "Delete the saved progress on this computer?\n\n" + path, "Delete", "Cancel")) return;
-            if (File.Exists(path)) File.Delete(path);
+            // the backup copy too, otherwise the game would restore the old progress from it
+            foreach (string f in new[] { path, path + ".bak", path + ".tmp" }) if (File.Exists(f)) File.Delete(f);
             Debug.Log("Screw Club: saved progress deleted.");
         }
 

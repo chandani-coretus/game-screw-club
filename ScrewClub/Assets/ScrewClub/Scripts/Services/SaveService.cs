@@ -60,6 +60,7 @@ namespace ScrewClub.Services
         private bool _dirty;
 
         public string FilePath { get { return Path.Combine(Application.persistentDataPath, FileName); } }
+        private string BackupPath { get { return FilePath + ".bak"; } }
 
         public event Action Changed;
 
@@ -78,9 +79,25 @@ namespace ScrewClub.Services
             }
             catch (Exception e)
             {
-                Debug.LogWarning("Screw Club: save file could not be read, starting fresh. " + e.Message);
+                Debug.LogWarning("Screw Club: save file could not be read (kept as .broken). " + e.Message);
                 try { File.Copy(FilePath, FilePath + ".broken", true); } catch (Exception) { }
                 Data = null;
+            }
+            if (Data == null && File.Exists(BackupPath))
+            {
+                // the main file is missing or broken: fall back to the previous good copy
+                try
+                {
+                    Data = JsonUtility.FromJson<PlayerData>(File.ReadAllText(BackupPath));
+                    if (Data != null)
+                    {
+                        Debug.LogWarning("Screw Club: save restored from the backup copy.");
+                        // keep the bad main file only as .broken: left in place, the next save would rotate it over the good .bak
+                        if (File.Exists(FilePath)) { File.Copy(FilePath, FilePath + ".broken", true); File.Delete(FilePath); }
+                        MarkDirty();
+                    }
+                }
+                catch (Exception e) { Debug.LogWarning("Screw Club: backup save could not be read either. " + e.Message); Data = null; }
             }
             if (Data == null) Data = new PlayerData();
             if (Data.stars == null || Data.stars.Length < 300) Data.stars = Resize(Data.stars, 300);
@@ -135,8 +152,9 @@ namespace ScrewClub.Services
                 if (!File.Exists(FilePath)) File.Move(tmp, FilePath);
                 else
                 {
-                    try { File.Replace(tmp, FilePath, null); } // swaps in one step
-                    catch (Exception) { File.Delete(FilePath); File.Move(tmp, FilePath); } // platforms without Replace
+                    // swaps in one step and keeps the previous good copy as .bak
+                    try { File.Replace(tmp, FilePath, BackupPath); }
+                    catch (Exception) { File.Copy(FilePath, BackupPath, true); File.Delete(FilePath); File.Move(tmp, FilePath); } // platforms without Replace
                 }
                 _dirty = false;
             }
@@ -186,6 +204,7 @@ namespace ScrewClub.Services
 
         public void ResetAll()
         {
+            try { if (File.Exists(BackupPath)) File.Delete(BackupPath); } catch (Exception) { } // a reset must not come back
             Data = new PlayerData();
             MarkDirty();
             Flush();

@@ -140,8 +140,10 @@ namespace ScrewClub.UI
 
     public sealed class HomeScreen : ScreenBase
     {
-        /// <summary>Reference pixels above and below the 3D island that the interface uses.</summary>
-        public const float TopReserved = 470, BottomReserved = 620;
+        /// <summary>Reference pixels above and below the 3D island that the interface uses.
+        /// Bottom: up to the top of the upgrade card's log icon (card centre 600, icon 150 high, so 679) plus a small gap.
+        /// It was 620, so on 4:3 tablets, where the island fills the height, the card covered the island's lower edge (test round 4).</summary>
+        public const float TopReserved = 470, BottomReserved = 690;
 
         private CountText _coins, _wood, _stars;
         private WoodButton _play;

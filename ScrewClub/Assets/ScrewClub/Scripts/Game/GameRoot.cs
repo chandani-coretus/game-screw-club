@@ -49,7 +49,7 @@ namespace ScrewClub.Game
             if (I != null && I != this) { Destroy(gameObject); return; }
             I = this;
             DontDestroyOnLoad(gameObject);
-            Application.targetFrameRate = 60;
+            Application.targetFrameRate = TargetFps;
             QualitySettings.vSyncCount = 0;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
 
@@ -167,18 +167,23 @@ namespace ScrewClub.Game
             UI.Transition(ShowHomeNow);
         }
 
-        /// <summary>Plays the level the Play button shows (the next unfinished one).</summary>
+        /// <summary>Home's Play button: the level it shows (the next unfinished one).
+        /// Level Complete's Next: the level after the one just won, so a replay goes on in order.</summary>
         public void PlayNext()
         {
             int count = Levels.Count;
             if (count == 0) { Debug.LogError("Screw Club: no levels found in Resources/Levels"); return; }
             int id = Mathf.Clamp(Save.Data.nextLevel, 1, count);
-            // from the Level Complete window on the last level: go home instead
-            if (_inLevel && Game.Level != null && Game.Level.Id >= count && Game.Phase == PlayPhase.Won)
+            if (_inLevel && Game.Level != null && Game.Phase == PlayPhase.Won)
             {
-                Game.SetPaused(false);
-                UI.Transition(delegate { ShowHomeNow(); UI.Toast("More levels are coming soon!"); });
-                return;
+                id = ScrewClub.Core.Progress.NextAfterWin(Game.Level.Id, count);
+                if (id == 0)
+                {
+                    // from the Level Complete window on the last level: go home instead
+                    Game.SetPaused(false);
+                    UI.Transition(delegate { ShowHomeNow(); UI.Toast("More levels are coming soon!"); });
+                    return;
+                }
             }
             PlayLevel(id);
         }
@@ -257,6 +262,7 @@ namespace ScrewClub.Game
         private bool _qualityChecked;
         private float _qualityWarm, _qualityTime;
         private int _qualityFrames;
+        public const int TargetFps = 60, PausedFps = 30;
         public const float SmoothFps = 45f;
 
         /// <summary>If High was picked automatically but the phone cannot keep it smooth, switch to Low once

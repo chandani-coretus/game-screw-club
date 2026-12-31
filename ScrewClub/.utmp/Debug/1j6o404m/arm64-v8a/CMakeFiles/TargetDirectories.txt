@@ -1,0 +1,8 @@
+/home/coretus-05/chandani/game/game-screw-club/ScrewClub/.utmp/Debug/1j6o404m/arm64-v8a/CMakeFiles/edit_cache.dir
+/home/coretus-05/chandani/game/game-screw-club/ScrewClub/.utmp/Debug/1j6o404m/arm64-v8a/CMakeFiles/rebuild_cache.dir
+/home/coretus-05/chandani/game/game-screw-club/ScrewClub/.utmp/Debug/1j6o404m/arm64-v8a/GameActivity/CMakeFiles/game.dir
+/home/coretus-05/chandani/game/game-screw-club/ScrewClub/.utmp/Debug/1j6o404m/arm64-v8a/GameActivity/CMakeFiles/edit_cache.dir
+/home/coretus-05/chandani/game/game-screw-club/ScrewClub/.utmp/Debug/1j6o404m/arm64-v8a/GameActivity/CMakeFiles/rebuild_cache.dir
+/home/coretus-05/chandani/game/game-screw-club/ScrewClub/.utmp/Debug/1j6o404m/arm64-v8a/FramePacing/CMakeFiles/swappywrapper.dir
+/home/coretus-05/chandani/game/game-screw-club/ScrewClub/.utmp/Debug/1j6o404m/arm64-v8a/FramePacing/CMakeFiles/edit_cache.dir
+/home/coretus-05/chandani/game/game-screw-club/ScrewClub/.utmp/Debug/1j6o404m/arm64-v8a/FramePacing/CMakeFiles/rebuild_cache.dir

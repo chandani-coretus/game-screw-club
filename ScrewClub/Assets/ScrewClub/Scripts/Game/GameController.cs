@@ -70,6 +70,7 @@ namespace ScrewClub.Game
             Phase = PlayPhase.Playing;
             Paused = false;
             Time.timeScale = 1;
+            Application.targetFrameRate = GameRoot.TargetFps;
             _selected = -1;
             _combo = 0;
             _tutorialStep = 0;
@@ -129,6 +130,7 @@ namespace ScrewClub.Game
             State = null;
             Paused = false;
             Time.timeScale = 1;
+            Application.targetFrameRate = GameRoot.TargetFps;
             _board.Clear();
             if (R.UI.Hand != null) R.UI.Hand.Hide();
         }
@@ -137,6 +139,8 @@ namespace ScrewClub.Game
         {
             Paused = on;
             Time.timeScale = on ? 0 : 1;
+            // nothing moves while paused: 30 FPS saves battery (round 2 test: ~0.8 CPU cores at 60 FPS)
+            Application.targetFrameRate = on ? GameRoot.PausedFps : GameRoot.TargetFps;
         }
 
         // ------------------------------------------------------------------ taps
@@ -170,7 +174,9 @@ namespace ScrewClub.Game
             R.Haptics.Play(Haptic.Light);
             Fx.Sparks(v.transform.position, 5);
             _board.RefreshHoleSurfaces();
-            _board.ShowUsable(State.UsableHoles());
+            // The glowing free holes are a teaching aid for the tutorial levels (1-3), whose hints say "tap the glowing
+            // hole". From level 4 on a lifted screw gives no hint: the player works out where it can go.
+            if (Level.Tutorial) _board.ShowUsable(State.UsableHoles());
             UpdateTutorial();
         }
 
@@ -266,7 +272,7 @@ namespace ScrewClub.Game
                     R.Audio.Play("sfx_thud", 0.9f, Random.Range(0.9f, 1.05f));
                     R.Haptics.Play(Haptic.Medium);
                     R.Camera.Shake(0.11f, 0.25f);
-                    Fx.Dust(new Vector3(at.x, at.y + 0.3f, -1f), 12, 1.2f);
+                    Fx.Dust(new Vector3(at.x, at.y + 0.3f, -1f), 22, 1.4f); // bigger puff on the rail (round 2: faint)
                     _fallsPending--;
                     if (_fallsPending <= 0 && _winPending) WinSoon();
                 });

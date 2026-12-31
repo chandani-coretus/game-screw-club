@@ -56,6 +56,7 @@ namespace ScrewClub.Services
             free.volume = volume;
             free.pitch = pitch;
             free.Play();
+            if (Debug.isDebugBuild) Debug.Log("Screw Club test: sfx " + name + " pitch " + pitch.ToString("0.00"));
         }
 
         public void PlayMusic(string name)
@@ -70,6 +71,7 @@ namespace ScrewClub.Services
             _music.clip = c;
             _music.volume = 0;
             _music.Play();
+            if (Debug.isDebugBuild) Debug.Log("Screw Club test: music " + name + " loop " + _music.loop);
             StopAllCoroutines();
             StartCoroutine(Fade(_music, 0.35f, 1.2f));
             StartCoroutine(Fade(_musicFade, 0f, 0.8f));
@@ -77,6 +79,7 @@ namespace ScrewClub.Services
 
         public void StopMusic()
         {
+            if (Debug.isDebugBuild) Debug.Log("Screw Club test: music stop");
             StopAllCoroutines();
             StartCoroutine(Fade(_music, 0f, 0.4f));
             StartCoroutine(Fade(_musicFade, 0f, 0.4f));

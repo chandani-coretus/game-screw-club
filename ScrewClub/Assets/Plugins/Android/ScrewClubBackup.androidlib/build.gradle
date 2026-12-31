@@ -1,0 +1,24 @@
+// Screw Club backup rules (resources + manifest only, no code)
+apply plugin: 'com.android.library'
+
+android {
+    namespace "com.blueferal.screwclub.backup"
+    compileSdk getProperty("unity.compileSdkVersion") as int
+    buildToolsVersion getProperty("unity.buildToolsVersion")
+
+    defaultConfig {
+        minSdk getProperty("unity.minSdkVersion") as int
+        targetSdk getProperty("unity.targetSdkVersion") as int
+    }
+
+    lint {
+        abortOnError false
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile 'src/main/AndroidManifest.xml'
+            res.srcDirs = ['res']
+        }
+    }
+}

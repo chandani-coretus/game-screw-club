@@ -1,6 +1,7 @@
 // Screw Club - automatic solver used by the level checker, the "stuck" check and (later) hints.
-// It tries every possible move, breadth first, using the real rules in PuzzleState,
-// so the first win it finds uses the fewest possible moves. Boosters are never used.
+// Solve tries every possible move, breadth first, using the real rules in PuzzleState,
+// so the first win it finds uses the fewest possible moves. The "stuck" check (CanStillWin) only needs to know
+// whether any win is left, so it searches depth first, which is much cheaper. Boosters are never used.
 
 using System;
 using System.Collections.Generic;
@@ -136,10 +137,46 @@ namespace ScrewClub.Core
         /// </summary>
         public static bool CanStillWin(PuzzleState s, int maxStates)
         {
+            int explored;
+            return CanStillWin(s, maxStates, out explored);
+        }
+
+        /// <summary>
+        /// Same question, answered depth first: it only has to find *a* win, not the shortest, so it usually stops after a few
+        /// hundred positions and keeps only their keys. (The breadth-first <see cref="Solve"/> kept up to the whole budget of
+        /// full positions: on level 12 a single check made tens of MB of garbage, and on a slow phone the garbage collection
+        /// froze the game for 1.7 s – test round 4.) When no win exists, both explore the same positions, so "stuck" answers
+        /// are the same as before.
+        /// </summary>
+        public static bool CanStillWin(PuzzleState s, int maxStates, out int explored)
+        {
+            explored = 1;
             if (s.IsWon) return true;
-            SolveResult r = Solve(s, maxStates, false);
-            if (r.Solvable) return true;
-            return !r.Exhaustive;
+            var seen = new HashSet<string>();
+            var stack = new Stack<PuzzleState>();
+            PuzzleState root = s.Clone();
+            seen.Add(root.Key());
+            stack.Push(root);
+            while (stack.Count > 0)
+            {
+                if (seen.Count >= maxStates) { explored = seen.Count; return true; } // unsure: never call the player stuck
+                PuzzleState cur = stack.Pop();
+                List<int> usable = cur.UsableHoles();
+                for (int sc = 0; sc < cur.ScrewHole.Length; sc++)
+                {
+                    if (!cur.CanLift(sc)) continue;
+                    foreach (int h in usable)
+                    {
+                        if (h == cur.ScrewHole[sc]) continue;
+                        PuzzleState c = cur.Clone();
+                        c.ApplyMove(sc, h);
+                        if (c.IsWon) { explored = seen.Count + 1; return true; }
+                        if (seen.Add(c.Key())) stack.Push(c);
+                    }
+                }
+            }
+            explored = seen.Count;
+            return false; // every reachable position was explored and none wins
         }
 
         /// <summary>Next move of a shortest solution from this position, or null if none was found.</summary>

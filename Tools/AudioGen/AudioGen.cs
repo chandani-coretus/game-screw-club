@@ -404,7 +404,9 @@ namespace ScrewClub.AudioGen
 
         // ------------------------------------------------------------------ WAV writing
 
-        static void Save(string dir, string name, float[] data) { SaveRate(dir, name, data, Rate); }
+        // every sound effect ends with a 10 ms fade, so none stops with a click
+        // (test round 4: sfx_screw_in and sfx_time_up ended at about -22 dB). Music is not faded: it loops.
+        static void Save(string dir, string name, float[] data) { FadeOut(data, 0.01f); SaveRate(dir, name, data, Rate); }
 
         static void SaveRate(string dir, string name, float[] data, int outRate)
         {

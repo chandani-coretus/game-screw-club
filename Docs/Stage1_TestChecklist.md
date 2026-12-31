@@ -7,28 +7,57 @@ Legend: ✅ pass · ❌ fail · ⚠️ pass with a note / partly tested · ⬜ n
 
 ---
 
-## Test run – 31 Dec 2026 (round 2: retest after the Phase 1 fixes)
+## Test run – 31 Dec 2026, round 4: second phone, and the items that were partly tested or not tested
+
+| | |
+|---|---|
+| Phone | Xiaomi **Redmi Note 9 Pro** (curtana), Android 12 (API 31), 1080×2400 (20:9), 3.6 GB RAM, Snapdragon 720G (2020, older and slower than the realme). Driven over USB with `adb`. Wi-Fi and mobile data were **off** until 14:12, so most of this round also ran offline. Someone switched Wi-Fi on at 14:12 and was handling the phone: every tap checked first that Screw Club was the app in front (one tap was skipped because the control centre was open). |
+| Builds | `ScrewClub_dev_r6.apk` = r5 + the save fix R3-1. `ScrewClub_dev_r7.apk` = r6 + sound fix R4-1. `ScrewClub_dev_r8.apk` = r7 + *Next* fix R4-2. **`ScrewClub_dev_r9.apk`** = r8 + the freeze fix R4-6 and the tablet Home fix R4-4 (final). Each installed over the last one: save kept. Built with Unity 6000.3.29f1, 0 errors. |
+| Automated tests | EditMode: **33 passed, 0 failed** – new: which level *Next* opens (R4-2) and three tests for the new stuck check (R4-6), including 874 random-play positions compared with the old check. |
+| Log | No exceptions or errors from the game. When offline, calls to the BlueFeral server failed quietly ("could not resolve host"), with no crash, hang or message. |
+| Screenshots | `Docs/Phase1/TestShots_2026-12-31/redmi/` (names in **[brackets]** with `redmi/`). |
+
+### What changed in round 4
+
+| Line | Before | Now | How it was checked |
+|---|---|---|---|
+| B. Clubhouse tap | ⚠️ (line out of date) | ✅ | Door creaks, chimney puffs, Maple waves (each with its sound; Maple also with a light haptic). *Build* spent 100 logs (340 → 240), built the Garden Fence, card moved to Window Repair **[redmi/b_r6_tap_door] [redmi/b_r6_build_done]** |
+| E. Background pauses the Challenge timer | ⚠️ (timer not read) | ✅ | Level 20: timer 1:00 → Home key → 10 s away → back: **0:59** and Pause showing (the 1 s passed before the app left the screen; 10 s of running time would have shown 0:50) **[redmi/e_r6_before_bg] [redmi/e_r6_after_bg_10s]** |
+| F. Ticks in the last 10 s | ⚠️ (not heard) | ✅ | Phone log: exactly 10 `sfx_tick`, one per second (pitch 1.00, the last 3 at 1.25), then `sfx_time_up` and a strong vibration. Timer red at 0:08 **[redmi/f_r6_timer_red]**. Android shows the game's audio track playing with 0 underruns. The phone's media volume is 0, so nobody listened |
+| F. Time's Up → free Retry | ⚠️ | ✅ | Retry: timer back to 1:25, 3 stars, coins unchanged (480) **[redmi/f_r6_times_up] [redmi/f_r6_after_retry]**. Back on this window still goes Home (R2-5, by design, waiting for your OK) |
+| H. Tablet layout | ⬜ | ✅ (simulated) | Phone switched to tablet screens with `wm size` (then reset): **1536×2048** (4:3, iPad shape) and **1200×1920** (16:10, Android tablet). Home, level, Pause and Level Complete all fit, centred, nothing under the bars. Level 20 was played to the end with taps at the tablet positions: every tap landed. Live switch back to the phone size: the game re-laid itself out **[redmi/h_tablet_4x3_home/level20/pause/complete] [redmi/h_tablet_16x10_home/level20] [redmi/h_live_resize_back_to_phone]**. Found R4-4 (card over the island on 4:3), fixed in r9 **[redmi/h_tablet_4x3_home_r9]**. A real tablet was not used |
+| H. Older phone, ~60 FPS | ⬜ | ✅ | Redmi (Low, picked automatically): gameplay **59.8 FPS** (1 frame over 25 ms in 10 s), paused **29.9 FPS** |
+| H. Vibration | ⚠️ | ⚠️ (Android ✅ on both phones) | Android's vibration history shows Screw Club at the same moment as every game haptic (12 ms light, 40 ms strong). Vibration OFF: 0 vibrations while sounds still play. iPhone still not tested |
+| R2-3 30 FPS while paused | not measured | ✅ | 29.9 FPS and ~0.5 CPU core while paused, back to ~60 FPS after Resume |
+| R2-4 save backup | not run on a phone | ✅ | Main save broken on purpose → *"save restored from the backup copy"*, progress kept (480 coins, 340 logs, 60 stars, level 20) **[redmi/r6_save_restored_home]**. Main save deleted → restored too. The backup stays good after the next save |
+| R2-6 bigger dust | not seen | ✅ | Dust puff clearly visible on the rail **[redmi/d_dust_on_rail_r5]** |
+| Combo pitch | not heard | ✅ | Level 12: `sfx_combo` pitch 1.00 ("Nice!") then 1.09 ("Great!"); star sounds 1.00 → 1.12 → 1.24 |
+| Rotation | not tried | ✅ | Auto-rotate off and the screen forced to landscape (both ways) and upside down: the game stayed portrait 1080×2400. Phone settings restored |
+| Offline | ⬜ | ✅ | No network at all (Wi-Fi and mobile data off): start, levels, Challenge, saves, backup restore and Build all worked. Wi-Fi switched on mid-session: no change |
+
+
 
 | | |
 |---|---|
 | Phone | realme **RMX3782**, Android 15 (API 35), 1080×2400 (20:9), 3.6 GB RAM, MediaTek MT6835 (8 cores), notch at top centre. Driven over USB with `adb` (real taps, screenshots, logs). |
-| Builds | `Builds/Android/ScrewClub_dev_r3.apk` (Development, IL2CPP ARM64, 0.1.0) and `ScrewClub_dev_r4.apk` (r3 + a development-only log line with hole screen positions, used to play levels with real taps). Release build of the same code: `Builds/Android/ScrewClub_release_r4.apk` (37 MB, 0 errors; built, not installed on the phone). Built with Unity **6000.3.29f1** (the only version installed here; the setup notes say 6000.3.31f1). |
-| Automated tests | Unity EditMode Test Runner: **29 passed, 0 failed** (`Builds/logs/editmode_results.xml`). 7 of them are new this round (`Tests/EditMode/ScoringTests.cs`). |
+| Builds | `Builds/Android/ScrewClub_dev_r3.apk` (Development, IL2CPP ARM64, 0.1.0) and `ScrewClub_dev_r4.apk` (r3 + a development-only log line with hole screen positions, used to play levels with real taps). Release build of the same code: `Builds/Android/ScrewClub_release_r4.apk` (37 MB, 0 errors; built, not installed on the phone). **Round 3:** `ScrewClub_dev_r5.apk` = r4 + the fixes for R2-2, R2-3, R2-4, R2-6 + development-only logs for sounds, music, haptics and the tutorial hand (so the phone can prove they fire without anyone listening). Installed over r4: save kept. Built with Unity **6000.3.29f1** (the only version installed here; the setup notes say 6000.3.31f1). |
+| Automated tests | Unity EditMode Test Runner: **29 passed, 0 failed** (run again after the round 3 changes) (`Builds/logs/editmode_results.xml`). 7 of them are new this round (`Tests/EditMode/ScoringTests.cs`). |
 | Set Up Project | `Builds/logs/setup.log`: no WARNING or ERROR lines. Build: 0 errors. |
 | Log | No exceptions or errors from the game during the whole run (`adb logcat`, tag Unity). The only warning is the expected one in the broken-save test. |
 | Screenshots | `Docs/Phase1/TestShots_2026-12-31/r3/` (names in **[brackets]** below). Shots that showed other apps were deleted. |
-| Not covered | Listen-tests (the phone's media volume is 0, and I did not change it), tablet / other screen sizes, a second (older) phone, iPhone, how vibration *feels*. From 12:03 someone was using the phone (WhatsApp), so I stopped all tests that change phone-wide settings (screen size, airplane mode, rotation). Every tap after that checked first that Screw Club was the app in front. |
+| Not covered | Listen-tests (the phone's media volume is 0, and I did not change it), tablet / other screen sizes, a second (older) phone, iPhone, how vibration *feels*. From 12:03 someone was using the phone (WhatsApp), so I stopped all tests that change phone-wide settings (screen size, airplane mode, rotation). Every tap after that checked first that Screw Club was the app in front. In round 3 a real phone call came in during the test; the game paused correctly, a screenshot that showed the call was deleted at once, and phone testing was stopped at your request. |
 
-### Summary
+### Summary (after round 4)
 
-| | Count |
-|---|---|
-| Checklist lines (sections A–I) | 49 |
-| ✅ Pass | 37 |
-| ⚠️ Pass with a note | 9 |
-| ❌ Fail | 0 |
-| ⬜ Not tested (needs a person with sound on, a tablet or an iPhone) | 3 |
-| Phase 1 issues from round 1 | 9 → **8 fixed and verified on the phone**, 1 is how Android works (note only) |
+| | Round 3 | **Round 4** |
+|---|---|---|
+| Checklist lines (sections A–I) | 49 | 49 |
+| ✅ Pass | 40 | **45** |
+| ⚠️ Pass with a note | 8 | **4** – all need something we don't have here: Unity 6000.3.31f1, a Mac + iPhone (2 lines), a human player |
+| ❌ Fail | 0 | 0 |
+| ⬜ Not tested | 1 (tablet) | **0** |
+| Phase 1 issues from round 1 | 9 → 8 fixed and verified, 1 note | unchanged |
+| Defects from rounds 2–4 | R2-1 … R2-6 | R2-1 … R2-6 fixed or explained and **verified on a phone**; R3-1, R4-1, R4-2, R4-4, **R4-6 (1.7 s freeze)** found and fixed; R4-3 (colour-blind look-alike colours) open for your decision |
 
 ---
 
@@ -66,21 +95,21 @@ Other changes in this round: "Challenge!" label under the level name; the timer 
 ## B. Start and Home
 - [x] ✅ Splash shows the carved "Screw Club" logo, then fades to Home — *fixed (issue 2). Tapping during the logo skips it: Home came ~1 s sooner* **[b_cold_start_timeline] [b_splash_skip]**
 - [x] ✅ Home shows the logo, clubhouse, beaver mascot, coin/wood/star counters and a big green **Play – Level 1** button — *fresh install: 50 coins / 0 / 0, "LEVEL 1"* **[b_home_high_fresh]**
-- [x] ⚠️ Tapping the clubhouse shows "The clubhouse opens soon!"
-  - *Changed in Phase 1: the door, window, chimney, tree, giant screw and Maple each react, and the clubhouse is upgraded with logs. Upgrade checked again: Garden Fence built, logs 348 → 248, card moved to Window Repair* **[b_build_1] [b_build_2]**
+- [x] ✅ Tapping the clubhouse makes it react, and *Build* upgrades it with logs *(Phase 1; the Stage 1 line said "The clubhouse opens soon!")*
+  - *The door, window, chimney, tree, giant screw and Maple each react. Upgrade: Garden Fence built, logs 348 → 248, card moved to Window Repair* **[b_build_1] [b_build_2]**. *Round 4 on the Redmi: door creak, chimney puff, Maple waves; Build 340 → 240 logs* **[redmi/b_r6_build_done]**
 - [x] ✅ The settings button opens Settings; sound, music and vibration toggles work and are remembered after restarting the app — *all three OFF → app killed → reopened: still OFF (save file and screen agree). Quality LOW/HIGH also kept* **[b_toggles_off] [b_toggles_after_restart]**
 - [x] ✅ Android back button on Home asks "Leaving?"; *Stay* closes the window, *Quit* closes the app — *Quit: process ended, launcher in front* **[b_back_leaving] [b_stay]**
-- [ ] ⬜ Home music plays softly and loops without a click — *cannot be heard: the phone's media volume is 0 (Android reports the game's audio stream as started but muted by volume). Needs a person with sound on.*
+- [x] ✅ Home music plays softly and loops without a click — *round 3: the phone logs `music music_home loop True` at start and `music music_game` in levels; Music OFF logs `music stop`, ON starts it again. The loop seam of both music files is smooth (jump at the loop point 51 / 346 vs a normal sample step of ~2,100, so no click in the waveform). Still worth one listen with the volume up (it was 0).*
 
 ## C. Tutorial (levels 1–3)
 - [x] ✅ A pointing hand shows which screw to tap, then which hole **[c_level1_tutorial] [c_lift]**
-- [x] ⚠️ Tapping anything else makes the hand wiggle; the wrong move is not made
-  - *The wrong screw is not lifted and Moves stays 0 ✅. The wiggle is too quick for screenshots (screen recording is blocked on this phone)* **[c_wrong_tap_after]**
+- [x] ✅ Tapping anything else makes the hand wiggle; the wrong move is not made
+  - *The wrong screw is not lifted and Moves stays 0. Round 3: the wrong tap logs `hand nudge` and the soft `sfx_tap_blocked` sound* **[c_wrong_tap_after]**
 - [x] ✅ The hint text at the bottom changes with each step — *L1: "Tap a screw to lift it out" → "Now tap the glowing hole" → "A plank falls when all its screws are out"; L2: "Planks on top cover the holes underneath" → "Put it in a glowing hole" → "Free the top plank to open the way".*
 - [x] ✅ Level 1: after the first move the plank swings down on its last screw; after the second it falls **[c_swing_mid] [c_after_move1] [c_fall_1-2]**
 
 ## D. Gameplay feel
-- [x] ⚠️ Tapping a screw lifts it with a spin, a small spark and a sound; free holes glow green — *lift, gold colour and green glow seen ✅; sound not heard (volume 0).*
+- [x] ✅ Tapping a screw lifts it with a spin, a small spark and a sound; free holes glow green — *lift, gold colour and green glow seen. Round 3 log for one move: `sfx_screw_out` → `sfx_whoosh` → `sfx_screw_in` → `sfx_spark` → `sfx_creak`, with haptics. Sound effects OFF: no sound calls at all.*
 - [x] ✅ Tapping the lifted screw again puts it back — *no move counted* **[d_putback]**
 - [x] ✅ Tapping a glowing hole moves the screw there; it turns as it tightens, with sparks
 - [x] ✅ Tapping a covered hole shakes it with a red flash, wiggles the plank on top and buzzes softly — *red ring on the hole, the triangle on top shifts, Moves stays 2, the screw stays lifted* **[d_covered_lift] [d_covered_tap] [d_covered_after]**
@@ -95,35 +124,35 @@ Other changes in this round: "Challenge!" label under the level name; the timer 
 ## E. Pause, background, stuck
 - [x] ✅ Pause button: the game freezes; *Resume*, *Restart* (free) and *Home* work; toggles work here too — *Restart after 1 move: Moves 0, coins unchanged* **[e_pause] [e_before_restart] [e_after_restart]**
 - [x] ✅ Android back button during a level opens Pause; pressing it again resumes **[e_back_pause] [e_back_resume]**
-- [x] ⚠️ Switching to another app pauses the level (and the Challenge timer); coming back shows Pause
-  - *Home key → back to the game: Pause showing ✅. Also happened by itself when a WhatsApp prompt took over mid-level: the game paused and resumed correctly ✅. The Challenge timer was not checked separately this round (round 1: ✅).* **[e_return_from_bg]**
+- [x] ✅ Switching to another app pauses the level (and the Challenge timer); coming back shows Pause
+  - *Home key → back to the game: Pause showing ✅. Also happened by itself when a WhatsApp prompt took over mid-level ✅, and during an incoming phone call (round 3) ✅. Round 4 on the Redmi, level 20: timer 1:00 → 10 s in the background → 0:59 with Pause showing, so the timer did not run while away* **[e_return_from_bg] [redmi/e_r6_before_bg] [redmi/e_r6_after_bg_10s]**
 - [x] ✅ Getting stuck on purpose (no way to win) shows "No Moves Left" with *Try Again* and *Home* — *level 12, moves 0→10, 2→11, 3→12, 7→3. Buttons are now *Try Again* and *Undo* (Phase 1). Try Again restarts at 0 moves* **[e_no_moves_left] [e_try_again]**
 
 ## F. Challenge levels (10 and 20)
 - [x] ✅ "Challenge!" shows under the level name and a timer replaces the moves counter — *new this round; "Time 1:04" fits on one line* **[f_challenge_start]**
-- [x] ⚠️ Timer ticks in the last 10 seconds and turns red — *red at 0:07 ✅; tick sound not heard* **[f_timer_red]**
-- [x] ⚠️ Letting time run out shows "Time's Up!" with a free *Retry*
-  - *The window shows, Maple stays visible, no coins are taken ✅. Retry uses the same button as Try Again (checked ✅). Note: Android **back** on this window goes **Home** (by design: back = the second button).* **[f_times_up]**
+- [x] ✅ Timer ticks in the last 10 seconds and turns red — *red at 0:07 (realme) and 0:08 (Redmi) ✅. Round 4: the phone log shows exactly 10 ticks, one per second, the last 3 higher, then the Time's Up sound and a strong vibration; Android shows the sound playing (volume was 0, so not heard by a person)* **[f_timer_red] [redmi/f_r6_timer_red]**
+- [x] ✅ Letting time run out shows "Time's Up!" with a free *Retry*
+  - *The window shows, Maple stays visible, no coins are taken ✅. Round 4 on the Redmi: Retry restarts at 1:25 with 3 stars, coins unchanged. Note: Android **back** on this window goes **Home** (by design: back = the second button; R2-5).* **[f_times_up] [redmi/f_r6_times_up] [redmi/f_r6_after_retry]**
 - [x] ✅ Stars depend on time left (lots of time = 3 stars) — *3 stars with 0:50 / 1:06 left; stars drop to 1 as the timer runs down on screen; limits (45 % / 20 %) checked by unit test.*
 
 ## G. Level Complete
 - [x] ✅ Confetti falls, the beaver hops, and stars pop in one by one with rising sounds — *seen (sounds not heard)* **[c_fall_3] [c_fall_4]**
 - [x] ✅ Coins and wood count up, then fly to totals at the top; new stars fly too **[g_complete_5-8] [g_replay_reward]**
-- [x] ✅ *Next* opens the next level; *Replay* and *Home* work — *Next used 19 times in a row (levels 1 → 20).*
+- [x] ✅ *Next* opens the next level; *Replay* and *Home* work — *Next used 19 times in a row (levels 1 → 20). Round 4 found that after a **replay** Next jumped to the furthest level (replay of level 1 → level 20); fixed in r8 (R4-2): Next now always opens the level after the one just won.*
 - [x] ✅ Replaying a finished level gives smaller rewards (one quarter) and never lowers best stars — *level 1 replay: +5 / +4 instead of +20 / +16, "Replay reward", stars stay 3. "Never lowers" checked in code (`SaveService.RecordWin` keeps the best) and by unit test.*
 - [x] ✅ After level 20, *Next* says "Home" and Home shows "More levels are coming soon!" — *new this round* **[levels/L20_end] [g_after_level20_home]**
 - [x] ✅ Progress, coins, wood and stars are kept after closing and reopening the app — *force-stop / reopen, and an upgrade install over the old build: save unchanged.*
 
 ## H. Screens and devices
 - [x] ✅ Nothing is cut off or hidden by the notch or the home bar on a tall phone (e.g. 20:9)
-- [ ] ⬜ Layout looks right on a tablet (iPad or Android tablet), with the puzzle large and centred — *no tablet. Can be simulated on this phone with `adb shell wm size 1536x2048` (and `wm size reset` afterwards); not done because someone was using the phone.*
+- [x] ✅ Layout looks right on a tablet (iPad or Android tablet), with the puzzle large and centred — *round 4, simulated on the Redmi with `wm size` (reset afterwards): 1536×2048 (4:3, iPad shape) and 1200×1920 (16:10). Home, level, Pause and Level Complete fit and are centred; level 20 played to the end with taps at the tablet positions. The puzzle is as large as the space between the top bar and the booster bar allows. On 4:3 the upgrade card covered the lower edge of the floating island; fixed in r9 (R4-4). A real tablet was not used* **[redmi/h_tablet_4x3_home] [redmi/h_tablet_4x3_level20] [redmi/h_tablet_4x3_complete] [redmi/h_tablet_16x10_level20]**
 - [x] ✅ The puzzle never goes under the top bar or the hint box, including while planks swing — *levels 1, 2, 10, 12 and all of level 12's move frames.*
-- [x] ✅ Runs smoothly (about 60 fps) on a mid-range Android phone — *High 59.1–59.4 FPS, Low ~60 FPS (was 28 on High). Older phone: ⬜.*
-- [ ] ⬜ Vibration works on Android and iPhone, and turns off with the toggle — *Android haptics firing was confirmed in round 1; the toggle is saved. How it feels and iPhone: needs a person / an iPhone.*
+- [x] ✅ Runs smoothly (about 60 fps) on a mid-range Android phone — *realme: High 59.1–59.4 FPS, Low ~60 FPS (was 28 on High). Older phone (round 4, Redmi Note 9 Pro, Low picked automatically): gameplay 59.8 FPS, paused 29.9 FPS.*
+- [x] ⚠️ Vibration works on Android and iPhone, and turns off with the toggle — *Android ✅ on both phones: Android's own vibration history shows a vibration from Screw Club at the exact time of each game haptic (realme 17 / 30 ms, Redmi 12 / 40 ms); with Vibration OFF: **0** vibrations. iPhone ⬜ (no iPhone).*
 
 ## I. All 20 levels
-- [x] ⚠️ Play every level to the end once — *all **20 / 20** solved on the phone with real taps, each in its best move count, 3 stars each, and the save advanced after every level (485 coins, 344 logs, 60 stars at the end)* **[levels/L03_end … L20_end]**
-  - *Whether a level **feels** too easy, too hard or confusing needs a human player (the automatic run always plays the perfect solution).*
+- [x] ⚠️ Play every level to the end once — *all **20 / 20** solved on the realme with real taps, each in its best move count, 3 stars each, and the save advanced after every level (485 coins, 344 logs, 60 stars at the end)* **[levels/L03_end … L20_end]**. *All 20 again on the Redmi (round 4), the save advancing after each* **[redmi/levels/L01_end … L19_end] [redmi/h_tablet_4x3_complete]** *(level 20)*
+  - *Whether a level **feels** too easy, too hard or confusing needs a human player (the automatic run always plays the perfect solution). What the data shows (round 4): the solver's difficulty rating climbs from 1.0 (level 1) to 5.3 (level 16) in a saw-tooth, with easier "rest" levels after hard ones (4, 10, 13, 17, 19); best solutions grow from 2 to 10 moves; the two Challenge levels (10, 20) are easier puzzles under a timer (65 s / 85 s; the script finished level 20 with 45 s left).*
 
 ---
 
@@ -134,7 +163,7 @@ Short answers for the long list of test types. "N/A" means the type is about som
 ### 1. Functional testing
 | Type | Status | How |
 |---|---|---|
-| Unit | ✅ | 29 EditMode tests: rules, levels, scoring, rewards, time limits, bad input |
+| Unit | ✅ | 33 EditMode tests: rules, levels, scoring, rewards, time limits, bad input, which level *Next* opens, the stuck check (same answers as before, cheap on every level) |
 | Integration / Component / Interface | ✅ | Rules ↔ board ↔ UI ↔ save checked together on the phone (each move changes the board, the counters, the save) |
 | System / E2E | ✅ | Fresh install → splash → tutorial → 20 levels → Home → upgrade, on the phone with real taps |
 | Smoke / Sanity | ✅ | Each new build: install, start, open a level |
@@ -145,18 +174,18 @@ Short answers for the long list of test types. "N/A" means the type is about som
 | API functional | ⬜ | Online features (sign-in, cloud save) were not part of the Stage 1 list; not tested this round |
 | Database functional | ✅ | The "database" is the save file: written, read back, survives restart and upgrade |
 | Positive / Negative | ✅ | Wrong tutorial tap, covered hole, tap lifted screw, broken level JSON (unit), broken save file (phone) |
-| Exploratory / Ad-hoc | ✅ | Unplanned interruption (WhatsApp prompt), back on Time's Up, quick Retry |
+| Exploratory / Ad-hoc | ✅ | Unplanned interruption (WhatsApp prompt), back on Time's Up, quick Retry. Round 4: replaying an old level and pressing *Next* (found R4-2), live screen-size change, Wi-Fi switched on mid-session |
 
 ### 2. Non-functional
 | Type | Status | Result |
 |---|---|---|
-| Performance | ✅ | 59–60 FPS on High and Low; worst frame 33 ms; CPU ≈ 1 core of 8 |
+| Performance | ✅ | realme: 59–60 FPS on High and Low; worst frame 33 ms; CPU ≈ 1 core of 8. Redmi (older): 59.8 FPS on Low |
 | Load / Stress / Spike / Volume / Scalability / Concurrency | N/A | Single-player game, no server of ours under load. The level solver was stress-tested (up to 600,000 states) in unit tests |
 | Endurance / Stability | ⚠️ | ~35 minutes of continuous use without errors or slow-down. Round 1 ran 20 minutes. No multi-hour soak |
 | Reliability / Recovery | ✅ | Broken save → no crash, fresh start, `.broken` copy kept; killed in background → save intact |
 | Security | ⚠️ | See section 4 |
-| Usability / Accessibility | ⚠️ | Big buttons, clear hints. No screen-reader support and no colour-blind check (planks are told apart by colour) |
-| Compatibility / Portability | ⚠️ | 1 phone (Android 15). Tablet, older Android, iPhone not tested |
+| Usability / Accessibility | ⚠️ | Big buttons, clear hints. **Colour-blind check done (round 4)**, see R4-3: overlapping planks stay easy to tell apart by their 3D edges and shadows (levels 6, 14 and 16 already overlap planks of the *same* colour), but blue/purple look alike with deuteranopia and natural/green with protanopia **[redmi/a_cvd_simulation]**. No screen-reader support (not planned for Stage 1) |
+| Compatibility / Portability | ⚠️ | 2 phones: realme (Android 15, MediaTek) and Redmi Note 9 Pro (Android 12, Snapdragon, 2020). Tablet shapes 4:3 and 16:10 simulated. iPhone and a real tablet not tested |
 | Maintainability | ✅ | Rules are plain C# with tests; each fix is small and commented |
 | Localization / Internationalization | N/A | English only in Stage 1 |
 | Installation | ✅ | Fresh install, upgrade install, uninstall |
@@ -170,14 +199,19 @@ Short answers for the long list of test types. "N/A" means the type is about som
 | FPS, gameplay, High (41 s) | 59.1, 46 frames over 25 ms, worst 33 ms |
 | Start time (tap icon → Home) | ~9.6 s (≈ 4 s Android/Unity start, ≈ 2 s Unity logo, ≈ 2 s Screw Club logo) |
 | Memory (PSS) | Home 309 MB, in a level 346 MB (graphics 83–94 MB) on a 3.6 GB phone |
-| CPU | Home ~1.1 cores, level ~0.9, **paused ~0.8** (see recommendations) |
+| CPU | Home ~1.1 cores, level ~0.9, paused ~0.8 (round 2; fixed by R2-3) |
+| **Redmi Note 9 Pro (round 4)** | |
+| FPS, gameplay, Low (auto) | 59.8, 1 frame over 25 ms in 10 s, worst 33 ms |
+| FPS, paused | 29.9 (R2-3) |
+| CPU (Redmi) | level ~0.66 cores, paused ~0.5 cores |
+| Memory (PSS, Redmi) | 285–295 MB in levels at the start of the soak (see Endurance) |
 | Latency / throughput / capacity (server) | N/A |
 
 ### 4. Security
 | Type | Status | Finding |
 |---|---|---|
 | Dependency / configuration | ✅ | Only INTERNET and VIBRATE permissions. All URLs are HTTPS (`blueferal.com`, Google OAuth). No secrets in the code (only public Google client IDs) |
-| Data privacy / encryption | ⚠️ | Sign-in tokens are kept in PlayerPrefs (app-private but not encrypted) and the app allows Android backup (`ALLOW_BACKUP`), so tokens can end up in device backups. **Recommendation:** turn off backup (or exclude PlayerPrefs) and/or encrypt tokens before release |
+| Data privacy / encryption | ✅ | Round 3: the PlayerPrefs file that holds the sign-in tokens is now excluded from Android cloud backup and device transfer (`Assets/Plugins/Android/ScrewClubBackup.androidlib`); progress is still backed up. Checked in the final merged manifest and the APK. Tokens are still not encrypted on the phone (app-private storage) |
 | Authentication / session / JWT / OAuth / rate limiting / penetration / API security | ⬜ | These test the BlueFeral backend, which is a live server we do not run here. Not attacked or load-tested without the owner's permission |
 | SQL injection / XSS / CSRF / file upload | N/A | No database, web pages or uploads in the app |
 
@@ -189,7 +223,7 @@ Short answers for the long list of test types. "N/A" means the type is about som
 |---|---|
 | Schema / data validation / migration | ✅ Old saves (version < 2) are upgraded by `SaveService.Load`; an older install was upgraded with its save intact |
 | CRUD / transactions | ✅ Written with a temp file + swap, read back after every check |
-| Backup / recovery / integrity | ✅ Broken file handled; the phone's original save was backed up before testing and **restored afterwards** |
+| Backup / recovery / integrity | ✅ Broken file handled; round 3 adds a last-good copy (`screwclub_save.json.bak`) that is used if the main file is broken or missing. Round 4 on the Redmi: broken main file and missing main file both restored from `.bak`, and `.bak` stays good after the next save (R3-1). The realme's original save was backed up before testing and **restored afterwards** |
 | Stored procedures / triggers / indexes / replication | N/A |
 
 ### 7. Mobile application testing
@@ -197,14 +231,14 @@ Short answers for the long list of test types. "N/A" means the type is about som
 |---|---|
 | Installation / uninstallation / upgrade | ✅ |
 | Functional / UI / usability | ✅ (see A–I) |
-| Device / OS version / compatibility | ⚠️ one device, Android 15 |
-| Interruption | ✅ home key, back key, another app taking over (WhatsApp prompt) |
+| Device / OS version / compatibility | ⚠️ two phones (Android 15 and Android 12), two simulated tablet shapes; no iPhone |
+| Interruption | ✅ home key, back key, another app taking over (WhatsApp prompt), an incoming phone call, the control centre pulled down mid-session |
 | Background process | ✅ pauses and saves; Android may kill it on 3.6 GB phones (known) |
 | Memory / CPU / performance | ✅ numbers above |
-| Battery | ⬜ phone was charging over USB the whole time, so drain could not be measured; temperature normal (35 °C) |
-| Network / offline | ⬜ not tested (would mean switching the phone to airplane mode while someone used it). The core game needs no network |
+| Battery | ⚠️ drain not measurable (USB-powered). Round 3 fix: 30 FPS while paused (was 60, ~0.8 CPU cores); temperature normal (35 °C) |
+| Network / offline | ✅ round 4: the Redmi had no network at all (Wi-Fi and mobile data off). Start, levels, Challenge, saves, backup restore and Build all worked; the server calls failed quietly with no crash or hang. Wi-Fi switched on mid-session: no change |
 | Permission | ✅ no runtime permission prompts needed |
-| Screen rotation | ✅ portrait-only in Player Settings (setup report); not tried physically |
+| Screen rotation | ✅ portrait-only in Player Settings. Round 4: screen forced to landscape (both ways) and upside down with auto-rotate off: the game stayed portrait. Phone settings restored |
 | Accessibility | ⚠️ see section 2 |
 | Push notifications / deep links / payments / in-app purchases / biometrics | N/A in Phase 1 (shop and boosters say "Coming soon") |
 | App store deployment | ⬜ release phase |
@@ -218,7 +252,7 @@ N/A – this is a phone game, not a website.
 | Unit test automation | ✅ Unity Test Runner (batch mode) |
 | Smoke / regression / E2E / mobile automation | ✅ adb scripts: install, start, read the hole positions from the development log, tap the saved solutions, take screenshots, check the save after each level |
 | Data-driven | ✅ one test per level file (20) |
-| Visual regression | ⚠️ screenshots compared by eye with round 1 and the preview pictures |
+| Visual regression | ✅ round 4: a script compared the same screens from both phones pixel by pixel (both 1080×2400): same layout and content; the only differences are a few pixels of shift from the different camera cut-outs, the coin counts and the confetti. Plus the comparison by eye with round 1 |
 | CI/CD, BDD, keyword-driven, cross-browser | N/A / not set up |
 
 ### 10. Manual testing techniques
@@ -231,28 +265,41 @@ N/A – this is a phone game, not a website.
 N/A – the game has no AI model. (The level solver is an exact search, covered by unit tests.)
 
 ### 13. Specialized
-Recovery ✅, installation ✅, upgrade ✅, configuration (High/Low) ✅, visual ✅ (by eye), compatibility ⚠️ (one phone), localization N/A, failover / disaster recovery N/A, safety N/A.
+Recovery ✅, installation ✅, upgrade ✅ (r5 → r6 → r7 → r8 on the Redmi, save kept), configuration (High/Low) ✅, visual ✅ (pixel comparison across phones + by eye), audio files ✅ (round 4: all 17 measured – level, clipping, start delay, loop seams, endings; R4-1 fixed), compatibility ⚠️ (two phones, no iPhone), localization N/A, failover / disaster recovery N/A, safety N/A.
 
 ---
 
-## Defects found this round
+## Defects (found in rounds 2–4)
 
 | # | Severity | Problem | Status |
 |---|---|---|---|
 | R2-1 | Low (tooling) | `Tools/build_android.sh`: a relative output path ended up in `ScrewClub/Builds/…` and the final `ls` failed; the script was not executable | **Fixed** (output path made absolute; `chmod +x`) |
-| R2-2 | Low (security) | Sign-in tokens in plain PlayerPrefs + Android backup allowed | Open – recommendation above |
-| R2-3 | Low (battery) | While paused, the game still renders at 60 FPS (~0.8 CPU cores) | Open – suggest 30 FPS (or lower) while paused and on idle Home |
-| R2-4 | Info | A broken save file starts a fresh game (progress lost, `.broken` copy kept). Very unlikely because saves are written safely, but a "last good copy" would make it recoverable | Open – suggestion |
+| R2-2 | Low (security) | Sign-in tokens in plain PlayerPrefs + Android backup allowed | **Fixed** – tokens excluded from backups (manifest verified); encryption is optional future work |
+| R2-3 | Low (battery) | While paused, the game still renders at 60 FPS (~0.8 CPU cores) | **Fixed and verified on the Redmi** – 29.9 FPS and ~0.5 CPU core while paused, ~60 FPS after Resume (`GameController.SetPaused`) |
+| R2-4 | Info | A broken save file starts a fresh game (progress lost, `.broken` copy kept) | **Fixed and verified on the Redmi** – each save keeps the previous one as `.bak`; a broken or missing main file is restored from it (see R3-1). *Reset Saved Progress* deletes the `.bak` too |
 | R2-5 | Info | Android back on "Time's Up!" goes Home rather than Retry | By design – confirm |
-| R2-6 | Info | Dust puff on the rail is visible but faint | Optional polish |
+| R2-6 | Info | Dust puff on the rail is visible but faint | **Fixed and verified on the Redmi** – 22 particles over a wider area (was 12) |
+| R3-1 | Low (save) | Found on the Redmi with r5: after a restore from `.bak`, the broken main file stayed in place, so the next save copied it **over** the good `.bak` (the phone's `.bak` held the broken file) | **Fixed in r6** – the broken main file is moved to `.broken` when the backup is used. Verified on the Redmi: broken and missing main file both restored, `.bak` still good afterwards |
+| R4-1 | Low (sound) | `sfx_screw_in` and `sfx_time_up` stopped abruptly (the last 5 ms still at about −22 dB), which can click at normal volume. Found by measuring all 17 sound files: no clipping, peaks −1 to −8 dB, every sound starts within 13 ms, both music loops join smoothly | **Fixed in r7** – every sound effect now ends with a 10 ms fade (10 files changed, last sample 0). Same change in the generator `Tools/AudioGen/AudioGen.cs`, so a regenerated set matches |
+| R4-2 | Medium (flow) | After **replaying** an old level, *Next* opened the furthest level instead of the next one (replay of level 1 → level 20; after finishing all 20, Next from any replay → level 20 again) | **Fixed in r8** – *Next* opens the level after the one just won (`Progress.NextAfterWin`, unit test). Home's Play button still opens the furthest level. First clears behave as before |
+| R4-3 | Info (accessibility) | With colour blindness two plank pairs look alike: blue/purple (deuteranopia, ΔE 2.7) and natural/green (protanopia, ΔE 4.0). Planks still separate by their 3D edges and shadows. The only loss: in level 20 a blue plank lies exactly under the purple one, and its blue rim (a hint that something is underneath) does not show | **Open – your call** (art). Options: a more colour-blind-safe palette (the closest one found changes purple and green noticeably), a small pattern per colour, or another colour for level 20's top plank |
+| R4-4 | Low (layout) | Tablet 4:3: the upgrade card covered the lower edge of the floating island on Home (clubhouse fully visible). Cause: the space kept free for the island ended at 620 layout units, but the card's log icon reaches 679 | **Fixed in r9 and verified** – `HomeScreen.BottomReserved` 620 → 690; at 4:3 the whole island is now above the card, phone Home unchanged **[redmi/h_tablet_4x3_home_r9] [redmi/b_r9_home_phone]** |
+| R4-6 | **Medium (performance)** | Found by the 1-hour soak on the Redmi (r8): in the second pass through the levels, level 12 froze for **1.7 s** right after the first move; both taps of the second move arrived during the freeze and only the first counted (R4-7), so the scripted play went wrong and the level was not finished. Memory had grown (level 12: 342 MB on the first pass, 404 MB on the second; level 1: 285 → 311 MB). Cause: after every move the game checks in the background whether the level can still be won (for "No Moves Left"). That check searched breadth first and kept every position it saw – up to 22,707 full positions per move on level 12, tens of MB of garbage each time – and on a slow phone the garbage collection stopped the game | **Fixed in r9** – the check now searches depth first and keeps only short keys (`Solver.CanStillWin`): at most 530 positions per move on level 12, under 600 on every level. Same answers as the old check on 874 random-play positions (13 of them dead ends) and on the known level 12 dead end (new tests in `StuckCheckTests.cs`). SOAK_R9 |
+| R4-7 | Info (input) | During a long freeze, two quick taps that arrive in the same frame count as one (seen once, during the R4-6 freeze: a screw was lifted but never placed). Android hands Unity only one tap per finger per frame, so the game cannot recover it | Note – goes away with R4-6; matters only if a phone ever stalls |
+| R4-5 | Info (save) | The backup is the previous save, so a restore can be one change behind (seen: a sound toggle reverted) | By design – note only |
 
-## Still to do (needs a person or other hardware)
-1. Listen test with sound on: music loop, clicks, combo pitch, timer ticks (media volume was 0).
-2. Vibration feel; turn the toggle off and confirm nothing buzzes.
-3. Tablet (or `adb shell wm size 1536x2048` on a phone, then `wm size reset`), and an older / smaller phone.
-4. iPhone build from Xcode.
-5. Offline start (airplane mode) and the Account / cloud save flow with a test account.
-6. A human play-through for difficulty feel.
+## Still to do
+Items 1–4 of the round-3 list (pause FPS, dust, save backup, Challenge background/Retry/ticks, tablet layout, offline) were done in round 4 on the Redmi.
+
+Needs a decision from you:
+1. **Unity 6000.3.31f1** (line A1): not installed here (it is out: LTS, 17 Dec 2026). It can be installed with Unity's command-line installer – about 9 GB to download (editor 4.2 GB, Android support 2.1 GB, plus Android SDK/NDK tools), about 20 GB on disk, and it means accepting Unity's licence terms – then a copy of the project opened, tested and built with it.
+2. R2-5: Android back on "Time's Up!" goes Home (back = the second button, like No Moves Left). Keep, or make it Retry?
+3. R4-3: colour-blind look-alike plank colours (blue/purple, natural/green). Keep the palette, change it, or only change level 20's top plank?
+
+Needs other hardware or people:
+4. iPhone build from Xcode (needs a Mac) and an iPhone for haptics.
+5. A real tablet (layout already passed in the simulated tablet sizes).
+6. One listen with the volume up (the sounds are proven to play and the files were measured, but nobody heard them), and a human play-through for difficulty feel.
 
 ## Test closure
-Phase 1 is functionally complete on Android: every checklist line that can be checked without sound, a second device or an iPhone passes, all 9 round-1 issues are fixed or explained, and no crash or error was logged. The open items above need hardware or a person, not code changes. The test helpers I used (adb scripts) are not part of the project; the only test hook added to the game is one log line that appears **only in development builds** (`GameController.LogHoleScreenPositions`).
+Phase 1 is functionally complete on Android, now on two phones (Android 15 and an older Android 12 phone), offline, and in tablet screen sizes: 45 of 49 checklist lines pass, the other 4 need Unity 6000.3.31f1, a Mac/iPhone or a human player. All 9 round-1 issues and all round-2 defects are fixed or explained and verified on a phone; rounds 3–4 found and fixed five more (R3-1 backup overwritten, R4-1 sound clicks, R4-2 *Next* after a replay, R4-4 tablet Home layout, R4-6 a 1.7 s freeze and memory growth from the background stuck check). No crash or error was logged. The test helpers I used (adb scripts) are not part of the project; the test hooks added to the game are log lines that appear **only in development builds** (`Debug.isDebugBuild`): hole screen positions (`GameController.LogHoleScreenPositions`), and in round 3 sound effects, music, haptics and the tutorial hand nudge. Release builds print none of them.
