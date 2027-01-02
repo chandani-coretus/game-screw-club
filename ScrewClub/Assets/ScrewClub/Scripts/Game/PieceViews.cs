@@ -175,6 +175,18 @@ namespace ScrewClub.Game
             return v;
         }
 
+        /// <summary>Test builds: the material this screw really renders with (checks skins).</summary>
+        public string DescribeLook()
+        {
+            Material m = _mr != null ? _mr.sharedMaterial : null;
+            if (m == null) return "no material";
+            Texture t = m.HasProperty("_BaseMap") ? m.GetTexture("_BaseMap") : null;
+            return m.name + " shader " + m.shader.name + " color " + (m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor").ToString() : "-") +
+                   " tex " + (t != null ? t.name : "none") + " metal " + (m.HasProperty("_Metallic") ? m.GetFloat("_Metallic").ToString("0.00") : "-") +
+                   " smooth " + (m.HasProperty("_Smoothness") ? m.GetFloat("_Smoothness").ToString("0.00") : "-") +
+                   " keywords " + string.Join(",", m.shaderKeywords) + " same " + ReferenceEquals(m, _normal);
+        }
+
         public Vector2 Position { get { return transform.localPosition; } }
 
         /// <summary>Where the head sits: the top of the highest plank it holds (or the board).</summary>
@@ -216,6 +228,26 @@ namespace ScrewClub.Game
                 _tilt = Mathf.Lerp(t0, 16, t);
                 Apply();
             }, Ease.OutBack, done, this, false);
+        }
+
+        /// <summary>Remove Screw booster: unscrews, flies up towards the camera spinning, shrinks and is gone.</summary>
+        public void FlyAway()
+        {
+            Stop();
+            Lifted = false;
+            float a0 = _angle, t0 = _tilt;
+            Vector3 p0 = transform.localPosition;
+            float drift = (Index % 2 == 0 ? 1 : -1) * 0.8f;
+            _anim = Tween.Run(0.55f, delegate (float t)
+            {
+                _lift = 1 + t * 4f;
+                _angle = a0 + 900f * t;
+                _tilt = Mathf.Lerp(t0, 40, t);
+                Apply();
+                Vector3 p = transform.localPosition;
+                transform.localPosition = new Vector3(p0.x + drift * t, p0.y + 1.2f * t, p.z);
+                transform.localScale = Vector3.one * Mathf.Lerp(1f, 0.2f, t * t);
+            }, Ease.InQuad, delegate { gameObject.SetActive(false); }, this, false);
         }
 
         /// <summary>Screw back into the same hole (spins clockwise as it goes down).</summary>

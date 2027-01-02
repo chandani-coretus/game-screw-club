@@ -71,7 +71,14 @@ namespace ScrewClub.Core
     public sealed class ScrewDef
     {
         public int Hole;                 // index into LevelDef.Holes
-        public string Kind = "normal";   // later: "locked", "frozen", "rusty"
+        /// <summary>"normal", "locked" (Phase 4: cannot be lifted until the plank carrying its key has fallen) or
+        /// "rusty" (Phase 4: the first tap only loosens it, which costs a move; after that it is a normal screw).</summary>
+        public string Kind = "normal";
+        /// <summary>Locked screws: the plank that carries the key (the lock opens when that plank falls off). -1 otherwise.</summary>
+        public int KeyPlank = -1;
+
+        public bool IsLocked { get { return Kind == "locked"; } }
+        public bool IsRusty { get { return Kind == "rusty"; } }
     }
 
     public sealed class SolutionInfo
@@ -89,8 +96,7 @@ namespace ScrewClub.Core
         public int Id;
         public int Chapter;
         public string Name = "";
-        public bool Challenge;
-        public int TimeLimitSeconds;   // Challenge levels only
+        public bool Hard;              // every 10th level: a harder puzzle, no timer, 2.5 x the coins and logs (Phase 2)
         public bool Tutorial;          // levels 1-3: hand pointer follows the saved solution
         public Pt[] Holes;
         public PlankDef[] Planks;
@@ -100,6 +106,9 @@ namespace ScrewClub.Core
         public int ThreeStarMoves;     // written by the level checker
         public int TwoStarMoves;
         public long[] Frame;           // area the level can ever use: minX, minY, maxX, maxY (milli)
+        /// <summary>Phase 4: pairs of chained planks [a, b]. A chained plank with no screw left does not fall while the plank
+        /// it is chained to is still on the board: chained planks fall together.</summary>
+        public List<int[]> Chains = new List<int[]>();
         public string Source = "";     // "handmade" or generator notes
 
         public int MaxLayer
@@ -122,8 +131,9 @@ namespace ScrewClub.Core
             L.Id = Json.GetInt(root, "id", 0);
             L.Chapter = Json.GetInt(root, "chapter", 1);
             L.Name = Json.GetString(root, "name", "");
-            L.Challenge = Json.GetBool(root, "challenge", false);
-            L.TimeLimitSeconds = Json.GetInt(root, "timeLimit", 0);
+            // "hard" since Phase 2. Older files (and backend copies) marked every 10th level "challenge" with a timer:
+            // those are read as hard levels and the time limit is ignored (the new brief has no timers).
+            L.Hard = Json.GetBool(root, "hard", Json.GetBool(root, "challenge", false));
             L.Tutorial = Json.GetBool(root, "tutorial", false);
             L.Difficulty = Json.GetNumber(root, "difficulty", 0);
             L.Source = Json.GetString(root, "source", "");
@@ -161,8 +171,20 @@ namespace ScrewClub.Core
                     var o = Json.AsObject(screws[i], "screw " + (i + 1));
                     s.Hole = Json.GetInt(o, "hole", -1);
                     s.Kind = Json.GetString(o, "kind", "normal");
+                    s.KeyPlank = Json.GetInt(o, "key", -1);
                 }
                 L.Screws[i] = s;
+            }
+
+            var chains = Json.Get(root, "chains") as List<object>;
+            if (chains != null)
+            {
+                foreach (object c in chains)
+                {
+                    var pair = Json.AsArray(c, "chain");
+                    if (pair.Count != 2) throw new FormatException("A chain must join exactly two planks: [a, b]");
+                    L.Chains.Add(new int[] { (int)Json.ToNumber(pair[0], "chain"), (int)Json.ToNumber(pair[1], "chain") });
+                }
             }
 
             var sol = Json.Get(root, "solution") as Dictionary<string, object>;
@@ -225,8 +247,7 @@ namespace ScrewClub.Core
             root["id"] = Id;
             root["chapter"] = Chapter;
             if (!string.IsNullOrEmpty(Name)) root["name"] = Name;
-            root["challenge"] = Challenge;
-            if (Challenge) root["timeLimit"] = TimeLimitSeconds;
+            root["hard"] = Hard;
             if (Tutorial) root["tutorial"] = true;
             root["holes"] = PointsOut(Holes);
 
@@ -256,10 +277,17 @@ namespace ScrewClub.Core
                     var o = new Dictionary<string, object>();
                     o["hole"] = s.Hole;
                     o["kind"] = s.Kind;
+                    if (s.IsLocked) o["key"] = s.KeyPlank;
                     screws.Add(o);
                 }
             }
             root["screws"] = screws;
+            if (Chains.Count > 0)
+            {
+                var chains = new List<object>();
+                foreach (int[] c in Chains) chains.Add(new List<object> { c[0], c[1] });
+                root["chains"] = chains;
+            }
 
             if (Solution != null)
             {

@@ -8,7 +8,7 @@ Pictures: `Docs/Phase1/Previews/`. They are drawn from the real game art, level 
 ## 1. Logo and app icon
 - **Logo B (plank banner)** is now the game logo: "SCREW" in honey wood on a red "CLUB" plank held by two chrome screws (`Resources/Art/logo.png`).
 - **Animated splash screen:** the logo drops in with a bounce, then its two screws spin in one after the other with a click sound. Tap to skip. Total about 2 seconds.
-- **App icon** (1024 × 1024, no text): a red plank and a big chrome screw on a blue sky. It is set by Set Up Project. The separate Android adaptive layers (foreground and background) are in `Docs/Phase1/AppIcon/`.
+- **App icon** (1024 × 1024, no text): a red plank and a big chrome screw on a blue sky. It is set by Set Up Project. On Android 8 and later the game also has an **adaptive icon** (sky background + plank-and-screw foreground), so the phone can crop it to its own shape (circle, squircle, rounded square) without cutting off the plank. The layers are in `Assets/ScrewClub/Icons/`, made from `Docs/Phase1/AppIcon/` by `Tools/LogoGen/adaptive_icon.py`, and Set Up Project puts them into Player Settings.
 
 ## 2. Real 3D, built in code
 - Everything in the game world is now real 3D (Unity URP, Universal renderer): wood with grain, chrome Phillips screws, soft sun shadows, reflections on the metal. The models are built by code, so no 3D model files are needed.
@@ -27,10 +27,11 @@ Pictures: `Docs/Phase1/Previews/`. They are drawn from the real game art, level 
 - **3D board:** a wooden tray with a raised frame and gold corner screws on the teal plank wall, with Maple peeking over the top with arms up. Maple cheers when you win and looks worried when you are stuck.
 - **New plank shapes:** filled **triangle** and round **ring**, as well as L shapes and straight or angled bars. The rules treat them exactly as they look.
 - **Showcase level (level 12)**, laid out like the reference: triangle, ring, crossing bar, L and a hanging bar, with 3 open holes. The level checker confirms it can be solved (10 moves at best, difficulty 4.9 of 10) and that the solution replays the same way every time.
+- **Colour-blind friendly level 20:** its top plank is now yellow instead of purple. Purple and blue look almost the same to many colour-blind players, and in level 20 the purple plank lay exactly on a blue one. The colour is look only: the solution and move counts are unchanged.
 - **Screw feel:** a tapped screw spins up, lifts, tilts and turns gold and glowing; a white ring circles the picked screw so it is easy to see on any plank colour; usable holes glow green in the tutorial levels 1–3 (from level 4 no hint); the screw flies over and twists in with a click, a light vibration, sparks and a little sawdust.
 - **Planks:** they slide in at the start, swing on their last screw, and fall with real weight and spin (physics), with dust when they land.
 - **Top bar:** orange pause button, big "LEVEL N" title, coin counter with **+**, and a **Moves** panel with 3 stars that drop away as moves go up.
-- **Booster tray** with Undo, Hint, Extra Hole, Hammer, Unscrew and their counts. **Undo works now** (take back the last move; every player gets 3 Undo, 2 Hint and 1 Extra Hole as a welcome gift). Boosters you have none of show their coin price (Hammer 80, Unscrew 60). The other boosters say "works from Phase 3".
+- **Booster tray** with Undo, Hint, Extra Hole, Hammer, Unscrew and their counts. **Undo works now** (take back the last move; every player gets 3 Undo, 2 Hint and 1 Extra Hole as a welcome gift). Boosters you have none of show their coin price: Undo 40, Hint 60, Unscrew (Remove Screw) 80, Extra Hole 100, Hammer 150, as decided on 1 Jan 2027 (`Docs/Phase1/Phase1_Decisions.md`). The other boosters say "works from Phase 3".
 - **No Moves Left** window now offers **Undo** as well as Try Again.
 
 ## 5. Interface style (all screens)
@@ -46,3 +47,6 @@ Pictures: `Docs/Phase1/Previews/`. They are drawn from the real game art, level 
 - **Save file:** version 2. Old saves are upgraded automatically and get the welcome boosters.
 - **New tools (Windows, no Unity needed):** `Preview3D` (renders the 3D home and any level), `UIMock` (draws the Home and gameplay previews), and LogoGen `final` (writes the logo, its splash parts and the app icon). All of them build with `Tools/build_tools.ps1`.
 - **Physics module** added to the packages (it is part of Unity, so nothing to buy).
+- **Unity version:** the project is made and tested with **Unity 6000.3.29f1** (Unity 6.3 LTS); the docs that said 6000.3.31f1 were corrected. Lowest supported systems: **Android 7.1** and **iOS 15** (the lowest Unity 6.3 accepts; Set Up Project now asks for exactly these).
+- **Headless iOS export:** `UNITY=<path to Unity> Tools/export_ios.sh` writes the Xcode project to `Builds/iOS/ScrewClub_Xcode` (needs Unity's iOS Build Support module; works on Linux, Windows and macOS). Open `Unity-iPhone.xcodeproj` on a Mac, choose the signing team, and Archive. Sign in with Apple is added automatically.
+- **Android emulator builds:** `Tools/build_android.sh --emulator` adds x86_64 for the emulator and afterwards switches the project back to ARM64 only.

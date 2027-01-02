@@ -48,6 +48,18 @@ namespace ScrewClub.Services.Online
         }
 
         /// <summary>After sign-in: take the cloud copy, keep the device copy, or ask.</summary>
+        /// <summary>
+        /// Calling point for deleting the player's online account (Settings > Account > Delete Account). The BlueFeral Game
+        /// Platform has no published address for this yet (tried /api/v1/account and /account/me: both 404), so nothing is
+        /// sent: the backend developer adds the request here (see Docs/BackendHandover.md). 'done' runs either way; the game
+        /// then signs out and deletes everything on the phone.
+        /// </summary>
+        public void DeleteOnlineAccount(Action done)
+        {
+            if (Debug.isDebugBuild) Debug.Log("Screw Club test: online account deletion not wired (no Game Platform address yet)");
+            if (done != null) done();
+        }
+
         public void CheckCloud()
         {
             OnlineServices.CloudSave.Download(delegate (string json, long at)
@@ -95,12 +107,12 @@ namespace ScrewClub.Services.Online
         /// <summary>Score sent to the server: stars first, then fewer moves (higher is better).</summary>
         public static int Score(int stars, int moves) { return stars * 1000 + Mathf.Max(0, 999 - moves); }
 
-        public void LevelWon(int levelId, int stars, int moves, bool challenge)
+        public void LevelWon(int levelId, int stars, int moves, bool hard)
         {
             long ms = DurationMs();
             int score = Score(stars, moves);
             BackendClient.I.TrackLevel("complete", levelId, score, ms,
-                new Dictionary<string, object> { { "stars", stars }, { "moves", moves }, { "challenge", challenge } });
+                new Dictionary<string, object> { { "stars", stars }, { "moves", moves }, { "hard", hard } });
             if (Account == null || !Account.SignedIn) return;
 
             BackendClient.I.Send("POST", "/progress/complete-level", new Dictionary<string, object>

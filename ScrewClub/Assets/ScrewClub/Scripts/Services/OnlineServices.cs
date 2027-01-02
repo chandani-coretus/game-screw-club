@@ -132,8 +132,8 @@ namespace ScrewClub.Services.Online
         private readonly Dictionary<string, string> _values = new Dictionary<string, string>
         {
             { "ads_enabled", "false" },
-            { "daily_reward_coins", "25" },
-            { "booster_price_coins", "100" }
+            { "daily_reward_coins", "25" }
+            // booster prices come from the item catalog (each booster has its own price), not from one setting
         };
         public void Fetch(Action<bool> done) { if (done != null) done(false); }
         public int GetInt(string key, int fallback)

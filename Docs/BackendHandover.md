@@ -40,7 +40,8 @@ Save file JSON (about 3 KB), field by field:
 version (int), nextLevel (int), stars (int[300], 0-3 per level), bestMoves (int[300]),
 coins (int), wood (int), levelsCompleted (int),
 sound, music, vibration (bool),
-undo, extraHole, hammer, hint, extraTime (int, booster counts),
+undo, hint, extraHole, hammer, removeScrew (int, booster counts; removeScrew replaced extraTime, which is only read from old saves),
+winStreak (int, new levels won in a row for the win-streak bonus; Phase 2),
 noUndoWins (int), bestCombo (int), lastPlayDate (yyyy-MM-dd), playDayStreak (int), firstPlayDate (yyyy-MM-dd)
 ```
 Stages 2–3 will add fields (owned skins, badges, club members); old saves stay readable.
@@ -56,7 +57,7 @@ Stages 2–3 will add fields (owned skins, badges, club members); old saves stay
 ## 4. Daily reward time check – `IServerTime`
 | | |
 |---|---|
-| When | When the Daily Reward window opens (Stage 3), so changing the phone clock cannot cheat |
+| When | At start-up (Phase 3: `DayClock.Sync` in `Services/Wallet.cs`); the offset is used for the 7-day calendar, the free spin and the daily missions, so changing the phone clock cannot cheat. The game also never goes back to an earlier day than the latest one it has seen (`lastSeenDay` in the save) |
 | Call | `GetUtcNow(done(DateTime utcNow, bool fromServer))` |
 | Expects back | Current UTC date and time |
 | Local now | The phone's clock, with `fromServer = false` |
@@ -64,16 +65,24 @@ Stages 2–3 will add fields (owned skins, badges, club members); old saves stay
 ## 5. Purchase verification – `IPurchaseVerifier`
 | | |
 |---|---|
-| When | After the app store confirms a purchase (Stage 3 shop), before the item is given |
-| Sends | `{ProductId, Store ("GooglePlay" or "AppStore"), TransactionId, Payload (store receipt text)}` |
+| When | Phase 3: after the store reports a purchase and the game has given and saved it (`StoreService.SendReceipt`), only when the player is signed in |
+| Sends | `{ProductId, Store ("GooglePlay" or "AppStore"), TransactionId, Payload}`. Payload: on Google Play the purchase token, on iOS the StoreKit 2 JWS (`jwsRepresentation`) |
 | Expects back | `true` if the receipt is genuine and not used before |
-| Local now | Always `true`. **Placeholder purchases only, never use this for real payments** |
+| Now | With the Game Platform: `POST /iap/purchase/verify`. The answer is logged only: **it does not yet hold back or take back the contents** (the store's own confirmation is trusted, each transaction is given once). If you want the server's answer to decide, say so and we wire "give only after `true`" |
+| Product ids | `starter_pack`, `coins_600`, `coins_1800`, `coins_4000`, `coins_9000`, `coins_20000`, `remove_ads`, `handy_kit`, `pro_toolbox` (decision 7). They must exist with the same ids in Play Console, App Store Connect and the server's catalog |
 
 ## 6. Remote settings – `IRemoteSettings`
 | | |
 |---|---|
 | When | At start-up (`Fetch`), then read when needed |
-| Expects back | Key/value pairs. Keys planned so far: `ads_enabled` (bool), `daily_reward_coins` (int), `booster_price_coins` (int) |
+| Expects back | Key/value pairs. Keys planned so far: `ads_enabled` (bool), `daily_reward_coins` (int). Booster prices are not a setting: each booster in the item catalog has its own price (Undo 40, Hint 60, Remove Screw 80, Extra Hole 100, Hammer 150 coins; `Tools/Backend/seed_screw_club.py`) |
 | Local now | Built-in default values |
+
+## 7. Delete account – `OnlineSync.DeleteOnlineAccount` (Phase 3, not wired)
+| | |
+|---|---|
+| When | Settings > Account > Delete Account, after the player confirms |
+| Now | The game signs out and deletes everything on the phone (save, purchase records, skins). **No request is sent**: we found no Game Platform address for deleting an account (`DELETE /api/v1/account` and `/account/me` answer 404, and the API description has none) |
+| Needed | An address that deletes the player and their cloud save (Google Play and Apple both require in-app account deletion for games with accounts). Add the request in `OnlineSync.DeleteOnlineAccount` and call `done` when it answers |
 
 Questions or changes to these formats are welcome. Nothing here is fixed until the Backend Developer agrees.

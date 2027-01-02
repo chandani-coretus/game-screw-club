@@ -6,7 +6,7 @@
 # otherwise Unity's debug key is used (fine for testing only).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-UNITY="${UNITY:-$HOME/Unity/Hub/Editor/6000.3.31f1/Editor/Unity}"
+UNITY="${UNITY:-$HOME/Unity/Hub/Editor/6000.3.29f1/Editor/Unity}"
 PROJECT="$PWD/ScrewClub"
 LOGS="$PWD/Builds/logs"; mkdir -p "$LOGS"
 EMU=""; OUT="$PWD/Builds/Android/ScrewClub.apk"

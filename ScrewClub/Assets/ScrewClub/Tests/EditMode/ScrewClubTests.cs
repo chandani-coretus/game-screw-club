@@ -57,13 +57,54 @@ namespace ScrewClub.Tests
         }
 
         [Test]
-        public void ChallengeEveryTenthLevel()
+        public void HardEveryTenthLevel()
         {
             foreach (string f in LevelFiles())
             {
                 LevelDef L = LevelDef.FromJson(File.ReadAllText(Path.Combine(LevelDir, f)));
-                Assert.AreEqual(L.Id % 10 == 0, L.Challenge, f + ": every 10th level (and only those) is a Challenge level");
-                if (L.Challenge) Assert.Greater(L.TimeLimitSeconds, 0, f + ": Challenge level needs a time limit");
+                Assert.AreEqual(L.Id % 10 == 0, L.Hard, f + ": every 10th level (and only those) is a hard level");
+            }
+        }
+
+        [Test]
+        public void ThirtyLevelsInChapterOne()
+        {
+            int n = 0;
+            foreach (string f in LevelFiles())
+            {
+                LevelDef L = LevelDef.FromJson(File.ReadAllText(Path.Combine(LevelDir, f)));
+                n++;
+                Assert.AreEqual(n, L.Id, f + ": levels are numbered 1, 2, 3, ... without gaps");
+                Assert.AreEqual(1, L.Chapter, f + ": levels 1-30 are chapter 1");
+                Assert.IsFalse(string.IsNullOrEmpty(L.Name), f + ": every level has a name");
+            }
+            Assert.AreEqual(30, n, "Phase 2 ships levels 1-30");
+        }
+
+        [Test]
+        public void ColourBlindSafePlankColours()
+        {
+            // a level never uses both colours of a colour-blind look-alike pair (blue/purple, natural/green), because planks
+            // swing into planks they started away from; planks lying on each other never share a colour
+            foreach (string f in LevelFiles())
+            {
+                LevelDef L = LevelDef.FromJson(File.ReadAllText(Path.Combine(LevelDir, f)));
+                List<string> problems = PlankColours.Problems(L);
+                Assert.AreEqual(0, problems.Count, f + ": " + string.Join("; ", problems.ToArray()));
+            }
+        }
+
+        [Test]
+        public void HardLevelIsHarderThanTheLevelsAroundIt()
+        {
+            // the new brief: every 10th level is a hard level, and the level after it is easier
+            var levels = new Dictionary<int, LevelDef>();
+            foreach (string f in LevelFiles()) { LevelDef L = LevelDef.FromJson(File.ReadAllText(Path.Combine(LevelDir, f))); levels[L.Id] = L; }
+            foreach (int id in new[] { 10, 20, 30 })
+            {
+                if (!levels.ContainsKey(id)) continue;
+                Assert.Greater(levels[id].Difficulty, levels[id - 1].Difficulty, "level " + id + " is harder than " + (id - 1));
+                if (levels.ContainsKey(id + 1)) Assert.Less(levels[id + 1].Difficulty, levels[id].Difficulty, "level " + (id + 1) + " is easier than " + id);
             }
         }
     }

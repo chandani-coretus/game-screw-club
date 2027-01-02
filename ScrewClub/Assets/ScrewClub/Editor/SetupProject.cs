@@ -38,6 +38,7 @@ namespace ScrewClub.EditorTools
         public const string TitleFontAsset = Root + "/Resources/Fonts/LilitaOne-Regular SDF.asset";
         public const string LilitaTitleMat = Root + "/Resources/Fonts/Lilita Title.mat";
         public const string AppId = "com.blueferal.screwclub";
+        public const string IconsFolder = Root + "/Icons/"; // Android adaptive icon layers (not in Resources: build-time only)
         public const string ExpectedUnity = "6000.3";
 
         private static readonly List<string> Log = new List<string>();
@@ -48,7 +49,7 @@ namespace ScrewClub.EditorTools
         {
             Log.Clear();
             if (!Application.unityVersion.StartsWith(ExpectedUnity))
-                Note("WARNING: this project is made for Unity " + ExpectedUnity + " (6000.3.31f1). You are using " + Application.unityVersion + ".");
+                Note("WARNING: this project is made for Unity " + ExpectedUnity + " (built and tested with 6000.3.29f1). You are using " + Application.unityVersion + ".");
 
             if (TmpEssentialsPresent())
             {
@@ -429,25 +430,55 @@ namespace ScrewClub.EditorTools
             PlayerSettings.statusBarHidden = true;
             PlayerSettings.runInBackground = false;
 
-            // Android: 64-bit (required by Google Play), IL2CPP, Android 7.0+.
+            // Android: 64-bit (required by Google Play), IL2CPP, Android 7.1+ (API 25, the lowest Unity 6.3 accepts).
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
-            PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)24;
+            PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)25;
             PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;
             if (PlayerSettings.Android.bundleVersionCode < 1) PlayerSettings.Android.bundleVersionCode = 1;
 
             // iOS
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.iOS, ScriptingImplementation.IL2CPP);
-            PlayerSettings.iOS.targetOSVersionString = "13.0";
+            PlayerSettings.iOS.targetOSVersionString = "15.0"; // the lowest Unity 6.3 accepts (it raises 13.0 to 15.0 itself)
             if (string.IsNullOrEmpty(PlayerSettings.iOS.buildNumber)) PlayerSettings.iOS.buildNumber = "1";
 
             PlayerSettings.SplashScreen.backgroundColor = new Color32(70, 44, 28, 255);
 
             var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(ScrewClubImport.ArtFolder + "app_icon.png");
             if (icon != null) PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+#if UNITY_ANDROID
+            SetAndroidAdaptiveIcon();
+#endif
 
-            Note("Player settings: BlueFeral / Screw Club / " + AppId + ", portrait, IL2CPP, ARM64, Android 7.0+, iOS 13+.");
+            Note("Player settings: BlueFeral / Screw Club / " + AppId + ", portrait, IL2CPP, ARM64, Android 7.1+, iOS 15+.");
         }
+
+#if UNITY_ANDROID
+        /// <summary>
+        /// Android 8+ adaptive icon: background (sky) and foreground (plank and screw) layers, so the launcher can
+        /// crop the icon to its own shape. The foreground is shrunk to the always-visible safe zone by
+        /// Tools/LogoGen/adaptive_icon.py. Older Android versions keep the single app_icon.png.
+        /// Compiled only while the build target is Android (UnityEditor.Android is needed).
+        /// </summary>
+        private static void SetAndroidAdaptiveIcon()
+        {
+            var bg = AssetDatabase.LoadAssetAtPath<Texture2D>(IconsFolder + "app_icon_adaptive_background.png");
+            var fg = AssetDatabase.LoadAssetAtPath<Texture2D>(IconsFolder + "app_icon_adaptive_foreground.png");
+            if (bg == null || fg == null) { Note("Adaptive icon layers missing in " + IconsFolder + ": kept the single icon."); return; }
+
+            PlatformIcon[] icons = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, UnityEditor.Android.AndroidPlatformIconKind.Adaptive);
+            foreach (PlatformIcon slot in icons)
+            {
+                // two layers per slot: background first, then foreground
+                var layers = new Texture2D[slot.maxLayerCount];
+                layers[0] = bg;
+                if (layers.Length > 1) layers[1] = fg;
+                slot.SetTextures(layers);
+            }
+            PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, UnityEditor.Android.AndroidPlatformIconKind.Adaptive, icons);
+            Note("Android adaptive icon set (" + icons.Length + " sizes).");
+        }
+#endif
 
         // ------------------------------------------------------------------ scene, prefab, build list
 

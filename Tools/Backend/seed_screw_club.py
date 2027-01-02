@@ -78,30 +78,89 @@ def main():
         "google": {"enabled": True}, "apple": {"enabled": True, "require_nonce": True}, "auto_link_verified_email": True}})
     call("PUT", cfg + "iap", {"scope": "server", "description": "Purchase policy (sandbox allowed while testing; set false for release)",
                               "value": {"allow_sandbox": True, "refund_policy": "clawback", "require_account_binding": True}})
-    # Highest reward of one level: 35 coins, 44 wood (Scoring.CoinsFor / WoodFor).
+    # Highest reward of one level (Phase 2): a hard level with 3 stars pays 50 coins and 40 logs, plus up to 10 coins
+    # of win-streak bonus = 60 coins (Scoring.CoinsFor / WoodFor / StreakBonus).
     call("PUT", cfg + "economy", {"scope": "server", "description": "Earn rules", "value": {"earn_rules": {
-        "level_win": {"currency": "coins", "daily_cap": 3000, "max_amount": 50},
+        "level_win": {"currency": "coins", "daily_cap": 3000, "max_amount": 70},
         "level_wood": {"currency": "wood", "daily_cap": 4000, "max_amount": 60},
-        "daily_reward": {"currency": "coins", "daily_cap": 100, "max_amount": 100}}}})
+        # Phase 3 (the game pays these itself and keeps them in the save; the rules are the server's limits):
+        # day 7 of the calendar = 200 coins, or 500 once the Emerald skin is owned; day 4 = 40 logs
+        "daily_reward": {"currency": "coins", "daily_cap": 500, "max_amount": 500},
+        "daily_reward_wood": {"currency": "wood", "daily_cap": 40, "max_amount": 40},
+        # 3 daily missions of 20-40 coins; one free Lucky Spin (at most 150 coins or 30 logs); star chest 60 coins
+        "mission": {"currency": "coins", "daily_cap": 120, "max_amount": 40},
+        "lucky_spin": {"currency": "coins", "daily_cap": 150, "max_amount": 150},
+        "lucky_spin_wood": {"currency": "wood", "daily_cap": 30, "max_amount": 30},
+        "star_chest": {"currency": "coins", "daily_cap": 600, "max_amount": 60}}}})
     call("PUT", cfg + "ads_rewards", {"scope": "server", "description": "Rewarded ads (placeholders only for now)",
                                       "value": {"placements": {}, "ssv_required": False}})
     # client configs (sent to the game by GET /game/config and /game/remote-config)
     call("PUT", cfg + "gameplay", {"scope": "client", "description": "Remote settings read by the game", "value": {
-        "ads_enabled": False, "daily_reward_coins": 25, "booster_price_coins": 100, "starting_coins": 50,
-        "free_boosters": 3, "extra_time_seconds": 30, "cloud_save_enabled": True, "leaderboards_enabled": True}})
+        "ads_enabled": False, "starting_coins": 50,
+        "free_boosters": 3, "cloud_save_enabled": True, "leaderboards_enabled": True}})
 
     # 4. economy content
     put_content("currencies", "coins", {"code": "coins", "name": "Coins", "status": "active", "is_premium": False,
                                         "sort_order": 1, "max_balance": 10000000, "initial_balance": 50})
     put_content("currencies", "wood", {"code": "wood", "name": "Wood", "status": "active", "is_premium": False,
                                        "sort_order": 2, "max_balance": 10000000, "initial_balance": 0})
-    boosters = [("undo", "Undo"), ("extra_hole", "Extra Hole"), ("hammer", "Hammer"), ("hint", "Hint"), ("extra_time", "Extra Time")]
-    for i, (key, name) in enumerate(boosters):
+    # prices decided 1 Jan 2027 (Docs/Phase1/Phase1_Decisions.md); Remove Screw replaces Extra Time (no timers)
+    boosters = [("undo", "Undo", 40), ("hint", "Hint", 60), ("remove_screw", "Remove Screw", 80),
+                ("extra_hole", "Extra Hole", 100), ("hammer", "Hammer", 150)]
+    for i, (key, name, price) in enumerate(boosters):
         put_content("items", "booster." + key, {"item_key": "booster." + key, "name": name, "item_type": "consumable",
-                                                "price": {"amount": 100, "currency": "coins"}, "status": "active",
+                                                "price": {"amount": price, "currency": "coins"}, "status": "active",
                                                 "effects": [], "metadata": {"kind": "booster"}, "max_stack": 99, "sort_order": i + 1})
+    # Extra Time (seeded before 1 Jan 2027) no longer exists in the game: keep the row, but switch it off
+    put_content("items", "booster.extra_time", {"name": "Extra Time (retired)", "item_type": "consumable", "status": "disabled",
+                                                "price": {"amount": 100, "currency": "coins"}, "effects": [],
+                                                "metadata": {"kind": "booster", "retired": True}, "max_stack": 99, "sort_order": 99})
 
-    # 5. levels 1-20 (one row per level file) and their published configuration
+    # skins (Phase 3): looks only, bought once with coins; Golden comes with the Starter Pack, Emerald from the day 7 chest
+    skins = [("screw_steel", "Steel Screws", 0), ("screw_brass", "Brass Screws", 400), ("screw_copper", "Copper Screws", 600),
+             ("screw_black", "Black Iron Screws", 800), ("screw_ruby", "Ruby Screws", 1200), ("screw_golden", "Golden Screws", 0),
+             ("screw_emerald", "Emerald Screws", 0), ("wood_maple", "Maple Frame", 0), ("wood_oak", "Oak Frame", 800),
+             ("wood_cherry", "Cherry Frame", 800), ("wood_pine", "Pine Frame", 800), ("board_walnut", "Walnut Board", 0),
+             ("board_birch", "Birch Board", 1500), ("board_ebony", "Ebony Board", 1500), ("outfit_yellow", "Yellow Hard Hat", 0),
+             ("outfit_red", "Red Hard Hat", 2000), ("outfit_blue", "Blue Hard Hat", 2000), ("outfit_green", "Green Hard Hat", 2000)]
+    for i, (key, name, price) in enumerate(skins):
+        fields = {"name": name, "item_type": "durable", "status": "active", "effects": [], "max_stack": 1,
+                  "metadata": {"kind": "skin", "group": key.split("_")[0]}, "sort_order": 100 + i}
+        if price > 0:
+            fields["price"] = {"amount": price, "currency": "coins"}
+        put_content("items", "skin." + key, fields)
+
+    # store products (decision 7, 1 Jan 2027): the same ids in Google Play, the App Store and here, or the receipt check
+    # (/iap/purchase/verify) cannot match them. Guide prices in USD; the stores set the local prices.
+    def boosters_of(undo=0, hint=0, extra_hole=0, hammer=0, remove_screw=0):
+        out = []
+        for code, n in (("undo", undo), ("hint", hint), ("extra_hole", extra_hole), ("hammer", hammer), ("remove_screw", remove_screw)):
+            if n:
+                out.append({"type": "item", "code": "booster." + code, "amount": n})
+        return out
+    coins = lambda n: [{"type": "currency", "code": "coins", "amount": n}]
+    products = [
+        ("starter_pack", "Starter Pack", "non_consumable", "bundles", 1.99,
+         coins(1500) + boosters_of(3, 3, 3, 3, 3) + [{"type": "item", "code": "skin.screw_golden", "amount": 1}], "starter_pack"),
+        ("coins_600", "Pile of Coins", "consumable", "coins", 0.99, coins(600), None),
+        ("coins_1800", "Bag of Coins", "consumable", "coins", 2.99, coins(1800), None),
+        ("coins_4000", "Sack of Coins", "consumable", "coins", 5.99, coins(4000), None),
+        ("coins_9000", "Chest of Coins", "consumable", "coins", 11.99, coins(9000), None),
+        ("coins_20000", "Vault of Coins", "consumable", "coins", 24.99, coins(20000), None),
+        ("remove_ads", "Remove Ads", "non_consumable", "bundles", 3.99,
+         coins(500) + [{"type": "entitlement", "code": "remove_ads"}], "remove_ads"),
+        ("handy_kit", "Handy Kit", "consumable", "bundles", 2.99, boosters_of(5, 5, 2, 2, 0), None),
+        ("pro_toolbox", "Pro Toolbox", "consumable", "bundles", 6.99, boosters_of(15, 10, 5, 5, 5), None),
+    ]
+    for i, (key, name, ptype, cat, usd, grants, entitlement) in enumerate(products):
+        fields = {"name": name, "product_type": ptype, "category": cat, "google_product_id": key, "apple_product_id": key,
+                  "reference_price_micros": int(round(usd * 1000000)), "reference_currency": "USD", "grants": grants,
+                  "platforms": ["android", "ios"], "status": "active", "sort_order": i + 1}
+        if entitlement:
+            fields["entitlement_key"] = entitlement
+        put_content("products", key, fields)
+
+    # 5. levels 1-30 (one row per level file) and their published configuration; every 10th is a hard level (no timer)
     files = sorted(f for f in os.listdir(LEVELS_DIR) if f.startswith("level_") and f.endswith(".json"))
     for f in files:
         with open(os.path.join(LEVELS_DIR, f)) as fh:
@@ -110,10 +169,10 @@ def main():
         put_content("levels", key, {"level_key": key, "name": "Level %d" % L["id"], "number": L["id"], "status": "active",
                                     "chapter": "c%02d" % L.get("chapter", 1), "unlock_rule": {}})
         call("POST", "/games/%s/content/levels/%s/configs" % (GAME, key), {
-            "config": {"challenge": bool(L.get("challenge")), "time_limit": L.get("timeLimit", 0),
-                       "par_moves": L.get("solution", {}).get("moves", 0), "name": L.get("name", "")},
-            "limits": {"time_limit_seconds": L.get("timeLimit", 0)} if L.get("challenge") else {},
-            "rewards": {}})
+            "config": {"hard": bool(L.get("hard")), "par_moves": L.get("solution", {}).get("moves", 0),
+                       "name": L.get("name", ""), "difficulty": L.get("difficulty", 0)},
+            "limits": {},
+            "rewards": {"multiplier": 2.5} if L.get("hard") else {}})
 
     # 6. leaderboards, achievements, rewards
     put_content("leaderboards", "total_stars", {"leaderboard_key": "total_stars", "name": "Total stars", "status": "active",
@@ -129,10 +188,12 @@ def main():
                                           "grants": [{"type": "currency", "code": "coins", "amount": 25}]})
     put_content("rewards", "daily_login", {"reward_key": "daily_login", "name": "Daily reward", "reward_type": "daily", "status": "active",
                                            "grants": [], "cooldown_seconds": 0, "starts_at": None, "ends_at": None,
-                                           "schedule": {"reset_streak_after_missed_days": 1, "cycle": [
-                                               [{"type": "currency", "code": "coins", "amount": a}] for a in (25, 25, 30, 30, 40, 40)]
-                                               + [[{"type": "currency", "code": "coins", "amount": 60},
-                                                   {"type": "item", "code": "booster.hint", "amount": 1}]]}})
+                                           # the game's 7-day calendar (Phase 3): missing days never resets it (3650 = never)
+                                           "schedule": {"reset_streak_after_missed_days": 3650, "cycle": [
+                                               coins(50), boosters_of(undo=2), coins(80),
+                                               [{"type": "currency", "code": "wood", "amount": 40}] + boosters_of(hint=1),
+                                               coins(120), boosters_of(extra_hole=1, remove_screw=1),
+                                               coins(200) + boosters_of(hammer=1) + [{"type": "item", "code": "skin.screw_emerald", "amount": 1}]]}})
 
     # 7. feature flags and client version gate
     for key, on in [("leaderboards", True), ("achievements", True), ("daily_rewards", True), ("notifications", False),
@@ -141,7 +202,7 @@ def main():
                                                            "min_client_version": "", "config": {}})
     for platform in ("android", "ios"):
         call("PUT", "/games/%s/versions" % GAME, {"platform": platform, "version": "0.1.0", "min_supported_version": "0.1.0",
-                                                  "force_update": False, "status": "active", "release_notes": "Stage 1 test build"})
+                                                  "force_update": False, "status": "active", "release_notes": "Phase 3 test build"})
 
     if "--activate" in sys.argv:
         call("POST", "/games/%s/status" % GAME, {"status": "active"})

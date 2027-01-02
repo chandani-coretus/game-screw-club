@@ -2,46 +2,66 @@
   "format": 1,
   "id": 10,
   "chapter": 1,
-  "name": "Beat the Clock",
-  "challenge": true,
-  "timeLimit": 65,
-  "holes": [[1, 3], [1, 5], [3, 2], [3, 4], [0, 4], [2, 6], [2, 0], [4, 3]],
+  "name": "Tough Old Oak",
+  "hard": true,
+  "holes": [[2, 5], [4, 3], [5, 3], [5, 6], [2, 3], [0, 3], [0, 1], [3, 0], [3, 2], [2, 1], [1, 1], [2, 0]],
   "planks": [
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 5,
+      "path": [[2, 5], [4, 3]],
+      "holes": [[2, 5], [4, 3]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 1,
+      "path": [[5, 3], [5, 6]],
+      "holes": [[5, 3], [5, 6]]
+    },
+    {
+      "kind": "L",
+      "layer": 2,
+      "tone": 4,
+      "path": [[2, 3], [0, 3], [0, 1]],
+      "holes": [[2, 3], [0, 3], [0, 1]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 0,
+      "path": [[3, 0], [3, 2]],
+      "holes": [[3, 0], [3, 2]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 0,
+      "path": [[0, 3], [2, 1]],
+      "holes": [[0, 3], [2, 1]]
+    },
     {
       "kind": "bar",
       "layer": 2,
       "tone": 0,
-      "path": [[1, 3], [1, 5]],
-      "holes": [[1, 3], [1, 5]]
-    },
-    {
-      "kind": "bar",
-      "layer": 0,
-      "tone": 3,
-      "path": [[3, 2], [3, 4]],
-      "holes": [[3, 2], [3, 4]]
-    },
-    {
-      "kind": "bar",
-      "layer": 0,
-      "tone": 4,
-      "path": [[0, 4], [2, 6]],
-      "holes": [[0, 4], [1, 5], [2, 6]]
+      "path": [[2, 5], [4, 3]],
+      "holes": [[2, 5], [4, 3]]
     }
   ],
-  "screws": [0, 1, 2, 3, 4],
+  "screws": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
   "solution": {
-    "moves": 5,
-    "path": [[0, 6], [1, 7], [2, 0], [3, 1], [4, 2]],
-    "states": 861,
+    "moves": 10,
+    "path": [[0, 10], [1, 0], [2, 1], [3, 11], [4, 2], [6, 3], [5, 4], [9, 6], [7, 5], [8, 9]],
+    "states": 13313,
     "exhaustive": true,
-    "deadEndShare": 0
+    "deadEndShare": 0.053
   },
-  "difficulty": 2.8,
+  "difficulty": 5.3,
   "stars": {
-    "three": 7,
-    "two": 12
+    "three": 13,
+    "two": 22
   },
-  "frame": [-0.5, -0.5, 4.5, 6.5],
-  "source": "generated (seed 2027), reviewed"
+  "frame": [-1.914, -2.328, 5.5, 6.5],
+  "source": "generated (seed 2102), reviewed"
 }

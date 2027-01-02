@@ -266,10 +266,104 @@ namespace ScrewClub.Core
             return l;
         }
 
-        /// <summary>Can this screw be lifted? (Always true for normal screws; special screws come later.)</summary>
+        /// <summary>Can this screw be lifted? (Normal screws still on the board; special screws come in Phase 4.)</summary>
         public bool CanLift(int screw)
         {
-            return screw >= 0 && screw < ScrewHole.Length;
+            return screw >= 0 && screw < ScrewHole.Length && ScrewHole[screw] >= 0;
+        }
+
+        /// <summary>True if the Remove Screw booster took this screw off the board.</summary>
+        public bool IsScrewRemoved(int screw) { return screw >= 0 && screw < ScrewHole.Length && ScrewHole[screw] < 0; }
+
+        // ------------------------------------------------------------------ boosters (Phase 3)
+        // Boosters change the position but are not moves: the move count (and so the stars) stays as it is.
+
+        /// <summary>Remove Screw booster: takes a screw off the board for good; the planks it held react. Null if not allowed.</summary>
+        public MoveResult RemoveScrew(int screw)
+        {
+            if (!CanLift(screw)) return null;
+            var r = new MoveResult();
+            r.Screw = screw;
+            r.FromHole = ScrewHole[screw];
+            r.ToHole = -1;
+            HoleScrew[r.FromHole] = -1;
+            ScrewHole[screw] = -1;
+            Settle(r);
+            r.Won = IsWon;
+            return r;
+        }
+
+        /// <summary>Hammer booster: smashes a plank off the board; planks that leaned on nothing else react. Null if not allowed.</summary>
+        public MoveResult RemovePlank(int plank)
+        {
+            if (plank < 0 || plank >= Planks.Length || Planks[plank].Fallen) return null;
+            var r = new MoveResult();
+            r.Screw = -1;
+            r.FromHole = -1;
+            r.ToHole = -1;
+            PlankState st = Planks[plank];
+            st.Fallen = true;
+            var f = new PlankFall();
+            f.Plank = plank; f.Angle = st.Angle; f.Tx = st.Tx; f.Ty = st.Ty;
+            r.Falls.Add(f);
+            Settle(r);
+            r.Won = IsWon;
+            return r;
+        }
+
+        /// <summary>Extra Hole booster: adds an empty board hole at p. Returns its index.</summary>
+        public int AddHole(Pt p)
+        {
+            var holes = new Pt[Holes.Length + 1];
+            Array.Copy(Holes, holes, Holes.Length);
+            holes[Holes.Length] = p;
+            Holes = holes;                                  // a new array: clones made earlier keep the old one
+            var hs = new int[HoleScrew.Length + 1];
+            Array.Copy(HoleScrew, hs, HoleScrew.Length);
+            hs[HoleScrew.Length] = -1;
+            HoleScrew = hs;
+            RefreshAlignment();
+            return Holes.Length - 1;
+        }
+
+        /// <summary>
+        /// Where the Extra Hole booster puts its hole: a free spot inside the level's area (a whole or half grid point),
+        /// at least one grid unit from every hole and clear of every plank, as close as possible to the middle of the planks
+        /// still on the board. Returns false if there is no free spot.
+        /// </summary>
+        public bool FindExtraHoleSpot(long minX, long minY, long maxX, long maxY, out Pt spot)
+        {
+            spot = new Pt(0, 0);
+            long cx = 0, cy = 0; int n = 0;
+            foreach (PlankState ps in Planks)
+            {
+                if (ps.Fallen) continue;
+                foreach (Seg sg in ps.WorldSegs) { cx += (sg.A.X + sg.B.X) / 2; cy += (sg.A.Y + sg.B.Y) / 2; n++; }
+            }
+            if (n == 0) return false;
+            cx /= n; cy /= n;
+            long best = long.MaxValue;
+            bool found = false;
+            const long step = 500, minGap = 1000;
+            for (long x = (minX / step) * step; x <= maxX; x += step)
+            {
+                for (long y = (minY / step) * step; y <= maxY; y += step)
+                {
+                    if (x < minX + 300 || x > maxX - 300 || y < minY + 300 || y > maxY - 300) continue;
+                    var p = new Pt(x, y);
+                    bool clear = true;
+                    foreach (Pt h in Holes) if (h.Near(p, minGap - 1)) { clear = false; break; }
+                    if (!clear) continue;
+                    for (int i = 0; i < Planks.Length && clear; i++)
+                        if (!Planks[i].Fallen && PlankNear(i, p, Rules.BlockRadius)) clear = false;
+                    for (int sc = 0; sc < ScrewHole.Length && clear; sc++)
+                        if (ScrewHole[sc] >= 0 && Holes[ScrewHole[sc]].Near(p, minGap - 1)) clear = false;
+                    if (!clear) continue;
+                    long d = (x - cx) * (x - cx) / 1000 + (y - cy) * (y - cy) / 1000;
+                    if (d < best) { best = d; spot = p; found = true; }
+                }
+            }
+            return found;
         }
 
         public bool IsLegalMove(int screw, int toHole)
@@ -468,7 +562,7 @@ namespace ScrewClub.Core
 
             for (int sc = 0; sc < ScrewHole.Length; sc++)
             {
-                if (sc == pivotScrew) continue;
+                if (sc == pivotScrew || ScrewHole[sc] < 0) continue; // removed screws are off the board
                 Pt p = Holes[ScrewHole[sc]];
                 if (p.X <= minX - Rules.BlockRadius || p.X >= maxX + Rules.BlockRadius ||
                     p.Y <= minY - Rules.BlockRadius || p.Y >= maxY + Rules.BlockRadius) continue;

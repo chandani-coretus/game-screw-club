@@ -3,7 +3,7 @@
   "id": 12,
   "chapter": 1,
   "name": "Workshop Showcase",
-  "challenge": false,
+  "hard": false,
   "holes": [
     [0, 5.3],
     [2, 5.3],
@@ -46,14 +46,14 @@
     {
       "kind": "L",
       "layer": 2,
-      "tone": 3,
+      "tone": 5,
       "path": [[0, 2.5], [0, 0.3], [0.9, 0.3]],
       "holes": [[0, 2.5], [0, 0.3], [0.9, 0.3]]
     },
     {
       "kind": "bar",
       "layer": 1,
-      "tone": 4,
+      "tone": 0,
       "path": [[4.3, 0.6], [4.3, -1.2]],
       "holes": [[4.3, 0.6], [4.3, -1.2]]
     }

@@ -3,7 +3,7 @@
   "id": 3,
   "chapter": 1,
   "name": "Stacked Screws",
-  "challenge": false,
+  "hard": false,
   "tutorial": true,
   "holes": [[0, 6], [4, 6], [4, 2], [0, 2], [2, 8], [2, 0]],
   "planks": [

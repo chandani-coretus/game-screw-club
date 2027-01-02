@@ -9,8 +9,8 @@ namespace ScrewClub.Geo
 {
     public static class ClubUpgrades
     {
-        public static readonly string[] Names = { "Garden Fence", "Window Repair", "Lanterns", "Garden Bench", "Mailbox" };
-        public static readonly int[] Costs = { 100, 150, 200, 250, 300 };
+        public static readonly string[] Names = { "Garden Fence", "Window Repair", "Lanterns", "Garden Bench", "Mailbox", "Flagpole", "Water Barrel", "Birdhouse" };
+        public static readonly int[] Costs = { 100, 150, 200, 250, 300, 350, 450, 600 };
         public static int Count { get { return Names.Length; } }
     }
 
@@ -474,6 +474,37 @@ namespace ScrewClub.Geo
             S.Add("MailBox", mail, "mail_box", delegate { return MeshGen.RoundBox(0.34f, 0.32f, 0.56f, 0.12f, 0.03f); }, red, new V3(0, 0.94f, 0), V3.Zero, V3.One);
             Part fl = S.Add("MailFlag", mail, "mail_flag", delegate { return MeshGen.RoundBox(0.04f, 0.28f, 0.12f, 0.015f, 0.01f); }, flag, new V3(0.2f, 1.08f, 0.12f), V3.Zero, V3.One);
             fl.Tag = "mailflag";
+
+            // 6: flagpole with the club's flag (Phase 3)
+            MatDesc pole = M("flag_pole", 210, 214, 222, 0.75f);
+            MatDesc cloth = M("club_flag", 52, 150, 96, 0.35f);
+            MatDesc ball = M("flag_ball", 255, 198, 44, 0.8f);
+            Part fp = S.Pivot("Flagpole", root, new V3(3.45f, 0, -1.1f), new V3(0, -25, 0));
+            fp.Tag = "upgrade:6"; fp.Tappable = true;
+            S.Add("FlagBase", fp, "flag_base", delegate { return MeshGen.Cylinder(0.16f, 0, 0.12f, 14, 0.03f); }, dark, V3.Zero, V3.Zero, V3.One);
+            S.Add("FlagPole", fp, "flag_pole", delegate { return MeshGen.Cylinder(0.04f, 0, 2.2f, 10, 0.01f); }, pole, V3.Zero, V3.Zero, V3.One);
+            AddBall("FlagTop", fp, ball, new V3(0, 2.24f, 0), new V3(0.07f, 0.07f, 0.07f));
+            S.Add("FlagCloth", fp, "flag_cloth", delegate { return MeshGen.RoundBox(0.62f, 0.4f, 0.03f, 0.012f, 0.008f); }, cloth, new V3(0.34f, 1.92f, 0), V3.Zero, V3.One);
+
+            // 7: water barrel beside the cabin
+            MatDesc barrel = MatDesc.Get("barrel", Col.Rgb(168, 104, 58), 0.4f, 0, "wood_grain");
+            MatDesc water = M("barrel_water", 96, 170, 220, 0.9f);
+            Part wb = S.Pivot("WaterBarrel", root, new V3(-1.95f, 0, -0.8f), V3.Zero);
+            wb.Tag = "upgrade:7"; wb.Tappable = true;
+            S.Add("Barrel", wb, "barrel_body", delegate { return MeshGen.Cylinder(0.32f, 0, 0.72f, 18, 0.04f); }, barrel, V3.Zero, V3.Zero, V3.One);
+            foreach (float h in new float[] { 0.14f, 0.58f })
+                S.Add("BarrelHoop" + h, wb, "barrel_hoop", delegate { return MeshGen.Cylinder(0.335f, -0.03f, 0.03f, 18, 0.01f); }, dark, new V3(0, h, 0), V3.Zero, V3.One);
+            S.Add("BarrelWater", wb, "barrel_water", delegate { return MeshGen.Cylinder(0.27f, 0, 0.02f, 18, 0); }, water, new V3(0, 0.69f, 0), V3.Zero, V3.One);
+
+            // 8: birdhouse on a post
+            MatDesc bird = M("birdhouse", 236, 214, 170, 0.4f);
+            MatDesc birdRoof = M("birdhouse_roof", 196, 70, 52, 0.5f);
+            Part bh = S.Pivot("Birdhouse", root, new V3(-3.75f, 0, -1.25f), new V3(0, 30, 0));
+            bh.Tag = "upgrade:8"; bh.Tappable = true;
+            S.Add("BirdPost", bh, "bird_post", delegate { return MeshGen.RoundBox(0.1f, 1.3f, 0.1f, 0.03f, 0.02f); }, benchWood, new V3(0, 0.65f, 0), V3.Zero, V3.One);
+            S.Add("BirdBox", bh, "bird_box", delegate { return MeshGen.RoundBox(0.34f, 0.36f, 0.32f, 0.04f, 0.02f); }, bird, new V3(0, 1.48f, 0), V3.Zero, V3.One);
+            S.Add("BirdRoof", bh, "bird_roof", delegate { return MeshGen.Cone(0.3f, 0, 0.22f, 4); }, birdRoof, new V3(0, 1.66f, 0), new V3(0, 45, 0), V3.One);
+            AddBall("BirdHole", bh, dark, new V3(0, 1.5f, -0.165f), new V3(0.06f, 0.06f, 0.02f));
         }
 
         // ------------------------------------------------------------------ clouds (they drift slowly)

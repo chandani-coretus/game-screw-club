@@ -246,11 +246,14 @@ namespace ScrewClub.Core
         private static void JsonRoundTrip()
         {
             var L = Make("0,5 4,5 2,0 2,3 9,9", new[] { "0:0,5>4,5:0,5;4,5", "1:2,0>2,3:2,0;2,3" }, new[] { 0, 1, 2, 3 });
-            L.Id = 7; L.Challenge = true; L.TimeLimitSeconds = 60;
+            L.Id = 7; L.Hard = true;
             string j = L.ToJson();
             var L2 = LevelDef.FromJson(j);
             Assert(L2.ToJson() == j, "second write differs");
-            Assert(L2.Planks[1].Layer == 1 && L2.Holes.Length == 5 && L2.TimeLimitSeconds == 60, "fields lost");
+            Assert(L2.Planks[1].Layer == 1 && L2.Holes.Length == 5 && L2.Hard, "fields lost");
+            // old files: a Challenge level (with a timer) is read as a hard level, the timer is dropped
+            var old = LevelDef.FromJson(j.Replace("\"hard\": true", "\"challenge\": true, \"timeLimit\": 60"));
+            Assert(old.Hard && !old.ToJson().Contains("timeLimit"), "old Challenge level not read as hard");
         }
 
         private static void ValidatorOverlap()
@@ -294,7 +297,22 @@ namespace ScrewClub.Core
             Assert(Scoring.StarsForMoves(L, 6) == 3, "close = 3 stars");
             Assert(Scoring.StarsForMoves(L, 9) == 2, "ok = 2 stars");
             Assert(Scoring.StarsForMoves(L, 30) == 1, "always at least 1 star");
-            Assert(Scoring.StarsForTime(50, 100) == 3 && Scoring.StarsForTime(5, 100) == 1, "time stars");
+            L.Hard = true;
+            Assert(Scoring.CoinsFor(L, 3, true) == 50 && Scoring.WoodFor(L, 3, true) == 40, "hard level pays 2.5 times");
+            L.Hard = false;
+            Assert(Scoring.StreakBonus(1) == 0 && Scoring.StreakBonus(2) == 5 && Scoring.StreakBonus(3) == 10 && Scoring.StreakBonus(9) == 10, "streak bonus");
+            Assert(PlankColours.LookAlike(2, 4) && PlankColours.LookAlike(3, 0) && PlankColours.LookAlike(1, 1) && !PlankColours.LookAlike(5, 2), "look-alike colours");
+            Assert(PlankColours.Twin(2) == 4 && PlankColours.Twin(0) == 3 && PlankColours.Twin(1) == -1 && PlankColours.Twin(5) == -1, "look-alike twins");
+            {
+                // two crossing bars: same tone fails, a look-alike pair fails even far apart, Fix changes one plank
+                LevelDef c = LevelDef.FromJson("{\"id\":4,\"holes\":[[0,0],[2,0],[1,-1],[1,1],[6,0],[8,0]]," +
+                    "\"planks\":[{\"kind\":\"bar\",\"layer\":0,\"tone\":2,\"path\":[[0,0],[2,0]],\"holes\":[[0,0],[2,0]]}," +
+                    "{\"kind\":\"bar\",\"layer\":1,\"tone\":2,\"path\":[[1,-1],[1,1]],\"holes\":[[1,-1],[1,1]]}," +
+                    "{\"kind\":\"bar\",\"layer\":0,\"tone\":4,\"path\":[[6,0],[8,0]],\"holes\":[[6,0],[8,0]]}],\"screws\":[0,1,2,3,4]}");
+                Assert(PlankColours.Problems(c).Count == 3, "colour problems found: " + PlankColours.Problems(c).Count);
+                int fixedCount = PlankColours.Fix(c);
+                Assert(PlankColours.Problems(c).Count == 0 && fixedCount == 2, "colour fix (" + fixedCount + " changed)");
+            }
             Assert(Scoring.CoinsFor(L, 3, true) > Scoring.CoinsFor(L, 3, false), "replay gives fewer coins");
         }
     }

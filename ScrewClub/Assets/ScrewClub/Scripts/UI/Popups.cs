@@ -1,5 +1,5 @@
-// Screw Club - pop-up windows in the Phase 1 look: Pause/Settings, Level Complete, and message
-// windows (No Moves Left, Time's Up, Quit, "coming soon").
+// Screw Club - pop-up windows in the Phase 1 look: Pause/Settings, Level Complete (tap to skip, win streak), and
+// message windows (No Moves Left, Quit, "coming soon").
 
 using System;
 using ScrewClub.Game;
@@ -19,6 +19,13 @@ namespace ScrewClub.UI
         private WoodButton _sound, _music, _vibration, _quality;
         private RectTransform _gameButtons, _homeInfo;
         private static readonly Color Brown = new Color32(130, 66, 26, 255);
+        // Phase 3: at Home the window has three tabs (Game, Account, Help); while paused only the game settings show
+        private RectTransform _gameTab, _accountTab, _helpTab;
+        private WoodButton[] _tabs;
+        private TextMeshProUGUI _accountText;
+        private bool _inGame;
+        public const string PrivacyUrl = "https://www.blueferal.com/privacy";
+        public const string TermsUrl = "https://www.blueferal.com/terms";
 
         public void Build(GameRoot root)
         {
@@ -26,8 +33,9 @@ namespace ScrewClub.UI
             BuildFrame(880, 1240, "Settings");
             _title = Panel.Find("Ribbon/Title").GetComponent<TextMeshProUGUI>();
             AddCloseButton(delegate { Close(); });
+            _gameTab = UIKit.Stretch(UIKit.Rect(Panel, "GameTab"));
 
-            TextMeshProUGUI group = UIKit.Text(Panel, "SoundGroup", "Sound", 40, TextStyle.Plain, new Color32(196, 120, 50, 255));
+            TextMeshProUGUI group = UIKit.Text(_gameTab, "SoundGroup", "Sound", 40, TextStyle.Plain, new Color32(196, 120, 50, 255));
             UIKit.Place(group.rectTransform, 0.5f, 1, -230, -190, 300, 50);
             group.alignment = TextAlignmentOptions.Left;
             _sound = Row("Sound effects", "ic_sound", -260, delegate { R.Save.Data.sound = !R.Save.Data.sound; Changed(); });
@@ -38,7 +46,7 @@ namespace ScrewClub.UI
                 Changed();
                 if (R.Save.Data.vibration) R.Haptics.Play(ScrewClub.Services.Haptic.Medium);
             });
-            TextMeshProUGUI g2 = UIKit.Text(Panel, "GraphicsGroup", "Graphics", 40, TextStyle.Plain, new Color32(196, 120, 50, 255));
+            TextMeshProUGUI g2 = UIKit.Text(_gameTab, "GraphicsGroup", "Graphics", 40, TextStyle.Plain, new Color32(196, 120, 50, 255));
             UIKit.Place(g2.rectTransform, 0.5f, 1, -230, -560, 300, 50);
             g2.alignment = TextAlignmentOptions.Left;
             _quality = Row("Quality", "ic_quality", -630, delegate
@@ -67,25 +75,80 @@ namespace ScrewClub.UI
             });
             UIKit.Place((RectTransform)home.transform, 0.5f, 1, 175, -230, 330, 140);
 
-            _homeInfo = UIKit.Rect(Panel, "HomeInfo");
-            UIKit.Place(_homeInfo, 0.5f, 0, 0, 200, 700, 300);
+            _homeInfo = UIKit.Rect(_gameTab, "HomeInfo");
+            UIKit.Place(_homeInfo, 0.5f, 0, 0, 120, 700, 200);
             TextMeshProUGUI g3 = UIKit.Text(_homeInfo, "Info", "Screw Club " + Application.version + "\nMade by BlueFeral", 36, TextStyle.Plain, Brown);
             UIKit.Place(g3.rectTransform, 0.5f, 0, 0, 40, 640, 110);
-            // account and cloud save (from the backend developer's online update)
-            WoodButton account = UIKit.Button(_homeInfo, "Account", "ui_btn_blue", "Account", null, 480, 130, delegate { R.UI.OpenAccount(); });
-            UIKit.Place((RectTransform)account.transform, 0.5f, 0, 0, 200, 480, 130);
+
+            // tabs (Home only)
+            string[] names = { "Game", "Account", "Help" };
+            _tabs = new WoodButton[3];
+            for (int i = 0; i < 3; i++)
+            {
+                int k = i;
+                _tabs[i] = UIKit.Button(Panel, "Tab" + names[i], "ui_btn_cream", names[i], null, 240, 104, delegate { ShowTab(k); });
+                UIKit.Place((RectTransform)_tabs[i].transform, 0.5f, 1, (i - 1) * 250, -165, 240, 104);
+            }
+
+            // Account tab: cloud save sign-in, Restore Purchases, Delete Account
+            _accountTab = UIKit.Stretch(UIKit.Rect(Panel, "AccountTab"));
+            _accountText = UIKit.Text(_accountTab, "Status", "", 38, TextStyle.Plain, Brown);
+            UIKit.Place(_accountText.rectTransform, 0.5f, 1, 0, -330, 740, 120);
+            WoodButton account = UIKit.Button(_accountTab, "Account", "ui_btn_blue", "Sign In & Cloud Save", null, 620, 140, delegate { R.UI.OpenAccount(); });
+            UIKit.Place((RectTransform)account.transform, 0.5f, 1, 0, -490, 620, 140);
+            WoodButton restore = UIKit.Button(_accountTab, "Restore", "ui_btn_green", "Restore Purchases", null, 620, 140, delegate
+            {
+                R.Store.Restore(delegate (bool ok, string msg) { R.UI.Toast(msg); });
+            });
+            UIKit.Place((RectTransform)restore.transform, 0.5f, 1, 0, -650, 620, 140);
+            WoodButton delete = UIKit.Button(_accountTab, "Delete", "ui_btn_red", "Delete Account", null, 620, 140, delegate { R.UI.DeleteConfirm.Open(); });
+            UIKit.Place((RectTransform)delete.transform, 0.5f, 1, 0, -810, 620, 140);
+            TextMeshProUGUI delNote = UIKit.Text(_accountTab, "DeleteNote", "Deletes your progress on this phone and signs you out.", 30, TextStyle.Plain, new Color32(176, 116, 64, 255));
+            UIKit.Place(delNote.rectTransform, 0.5f, 1, 0, -910, 740, 50);
+
+            // Help tab: how to play, privacy policy, terms
+            _helpTab = UIKit.Stretch(UIKit.Rect(Panel, "HelpTab"));
+            WoodButton how = UIKit.Button(_helpTab, "HowTo", "ui_btn_green", "How to Play", "ic_hint", 620, 140, delegate { R.UI.Help.Open(); });
+            UIKit.Place((RectTransform)how.transform, 0.5f, 1, 0, -330, 620, 140);
+            WoodButton privacy = UIKit.Button(_helpTab, "Privacy", "ui_btn_blue", "Privacy Policy", null, 620, 140, delegate { Application.OpenURL(PrivacyUrl); });
+            UIKit.Place((RectTransform)privacy.transform, 0.5f, 1, 0, -490, 620, 140);
+            WoodButton terms = UIKit.Button(_helpTab, "Terms", "ui_btn_blue", "Terms of Service", null, 620, 140, delegate { Application.OpenURL(TermsUrl); });
+            UIKit.Place((RectTransform)terms.transform, 0.5f, 1, 0, -650, 620, 140);
+            TextMeshProUGUI ver = UIKit.Text(_helpTab, "Version", "Screw Club " + Application.version + "\nMade by BlueFeral", 34, TextStyle.Plain, Brown);
+            UIKit.Place(ver.rectTransform, 0.5f, 1, 0, -820, 640, 110);
+        }
+
+        private void ShowTab(int tab)
+        {
+            for (int i = 0; i < _tabs.Length; i++)
+            {
+                _tabs[i].gameObject.SetActive(!_inGame);
+                _tabs[i].SetColor(i == tab ? "ui_btn_orange" : "ui_btn_cream");
+                _tabs[i].Label.color = i == tab ? Color.white : Brown;
+            }
+            _gameTab.gameObject.SetActive(_inGame || tab == 0);
+            // at Home the game settings sit below the tabs
+            _gameTab.anchoredPosition = new Vector2(0, _inGame ? 0 : -110);
+            _accountTab.gameObject.SetActive(!_inGame && tab == 1);
+            _helpTab.gameObject.SetActive(!_inGame && tab == 2);
+            if (tab == 1 && !_inGame)
+            {
+                var a = R.Online != null ? R.Online.Account : null;
+                bool signedIn = a != null && a.SignedIn;
+                _accountText.text = signedIn ? "Signed in as " + a.DisplayName + ".\nYour progress is saved online." : "Not signed in.\nSign in to keep your progress on all your devices.";
+            }
         }
 
         /// <summary>A settings row: icon and name on the left, an ON/OFF switch on the right.</summary>
         private WoodButton Row(string label, string icon, float y, Action onClick)
         {
-            Image ic = UIKit.Image(Panel, label + "Icon", icon);
+            Image ic = UIKit.Image(_gameTab, label + "Icon", icon);
             ic.color = new Color32(196, 120, 50, 255);
             UIKit.Place(ic.rectTransform, 0.5f, 1, -300, y, 84, 84);
-            TextMeshProUGUI t = UIKit.Text(Panel, label + "Label", label, 44, TextStyle.Plain, Brown);
+            TextMeshProUGUI t = UIKit.Text(_gameTab, label + "Label", label, 44, TextStyle.Plain, Brown);
             UIKit.Place(t.rectTransform, 0.5f, 1, -60, y, 360, 60);
             t.alignment = TextAlignmentOptions.Left;
-            WoodButton b = UIKit.Button(Panel, label, "ui_btn_green", "ON", null, 200, 100, onClick);
+            WoodButton b = UIKit.Button(_gameTab, label, "ui_btn_green", "ON", null, 200, 100, onClick);
             UIKit.Place((RectTransform)b.transform, 0.5f, 1, 250, y, 200, 100);
             return b;
         }
@@ -117,7 +180,10 @@ namespace ScrewClub.UI
         {
             _title.text = inGame ? "Paused" : "Settings";
             _gameButtons.gameObject.SetActive(inGame);
-            _homeInfo.gameObject.SetActive(!inGame);
+            // the version now sits on the Help tab; on the Game tab the tabs' shift pushed it below the window
+            _homeInfo.gameObject.SetActive(false);
+            _inGame = inGame;
+            ShowTab(0);
             RefreshToggles();
             if (inGame) Closed = delegate { R.Game.SetPaused(false); };
             else Closed = null;
@@ -131,11 +197,13 @@ namespace ScrewClub.UI
     {
         private GameRoot R;
         private RectTransform _fx;
-        private TextMeshProUGUI _title, _detail, _coinText, _woodText, _best;
+        private TextMeshProUGUI _title, _detail, _coinText, _woodText, _best, _streak;
         private Image[] _starFull = new Image[3];
         private RectTransform _coinRow, _woodRow;
         private WoodButton _next;
         private LevelResult _res;
+        private bool _sequence;                                   // stars and rewards still animating (a tap skips)
+        private readonly System.Collections.Generic.List<TweenHandle> _steps = new System.Collections.Generic.List<TweenHandle>();
         private static readonly Color Brown = new Color32(130, 66, 26, 255);
 
         public void Build(GameRoot root, RectTransform fx)
@@ -144,6 +212,9 @@ namespace ScrewClub.UI
             _fx = fx;
             BuildFrame(900, 1180, "Level Complete!");
             _title = Panel.Find("Ribbon/Title").GetComponent<TextMeshProUGUI>();
+            // tap anywhere on the window (or around it) to skip the star and reward animation; the buttons still work
+            TapCatcher.Add(DimImage.gameObject, SkipSequence);
+            TapCatcher.Add(Panel.Find("Frame").gameObject, SkipSequence);
 
             float[] sx = { -220, 0, 220 };
             float[] sy = { -300, -262, -300 };
@@ -165,6 +236,10 @@ namespace ScrewClub.UI
 
             _coinRow = RewardRow("ic_coin", -170, out _coinText);
             _woodRow = RewardRow("ic_logs", 170, out _woodText);
+            _streak = UIKit.Text(Panel, "Streak", "", 40, TextStyle.Title, new Color32(255, 160, 50, 255));
+            UIKit.Place(_streak.rectTransform, 0.5f, 1, 0, -748, 760, 56);
+            UIKit.Wrap(_streak, false);
+            _streak.enableAutoSizing = true; _streak.fontSizeMin = 26; _streak.fontSizeMax = 40;
 
             _next = UIKit.Button(Panel, "Next", "ui_btn_green", "Next", "ic_next", 520, 170, delegate { R.PlayNext(); });
             UIKit.Place((RectTransform)_next.transform, 0.5f, 0, 0, 300, 520, 170);
@@ -190,12 +265,19 @@ namespace ScrewClub.UI
         public void Show(LevelResult res)
         {
             _res = res;
-            _title.text = res.Level.Challenge ? "Challenge Complete!" : "Level Complete!";
-            if (res.Level.Challenge)
-                _detail.text = "Time left: " + Mathf.FloorToInt(res.TimeLeft / 60) + ":" + Mathf.FloorToInt(res.TimeLeft % 60).ToString("00");
-            else
-                _detail.text = "Solved in " + res.Moves + (res.Moves == 1 ? " move" : " moves");
-            _best.text = !res.Level.Challenge && res.Stars < 3 ? "3 stars: " + res.Level.ThreeStarMoves + " moves or fewer" : (res.FirstClear ? "" : "Replay reward");
+            _title.text = res.Level.Hard ? "Hard Level Complete!" : "Level Complete!";
+            _detail.text = "Solved in " + res.Moves + (res.Moves == 1 ? " move" : " moves");
+            if (res.Stars < 3) _best.text = "3 stars: " + res.Level.ThreeStarMoves + " moves or fewer";
+            else if (!res.FirstClear) _best.text = "Replay reward";
+            else _best.text = res.Level.Hard ? "Hard level: 2.5 x coins and logs" : "";
+            if (res.StreakBonus > 0) _streak.text = "Win streak " + res.Streak + ": +" + res.StreakBonus + " coins";
+            else if (res.Streak == 1) _streak.text = "Win the next level in a row for a streak bonus!";
+            else _streak.text = "";
+            _streak.color = res.StreakBonus > 0 ? new Color32(255, 160, 50, 255) : new Color32(176, 116, 64, 255);
+            _streak.gameObject.SetActive(false);
+            foreach (TweenHandle h in _steps) h.Kill();
+            _steps.Clear();
+            _sequence = true;
             for (int i = 0; i < 3; i++) _starFull[i].gameObject.SetActive(false);
             _coinText.text = "+0";
             _woodText.text = "+0";
@@ -209,11 +291,46 @@ namespace ScrewClub.UI
             for (int i = 0; i < res.Stars; i++)
             {
                 int k = i;
-                Tween.Delay(0.45f + 0.32f * i, delegate { PopStar(k); }, this);
+                _steps.Add(Tween.Delay(0.45f + 0.32f * i, delegate { PopStar(k); }, this));
             }
             float rewardsAt = 0.55f + 0.32f * res.Stars;
-            Tween.Delay(rewardsAt, delegate { CountReward(_coinText, res.Coins); CountReward(_woodText, res.Wood); }, this);
-            Tween.Delay(rewardsAt + 0.55f, delegate { FlyRewards(); }, this);
+            _steps.Add(Tween.Delay(rewardsAt, delegate { CountReward(_coinText, res.Coins); CountReward(_woodText, res.Wood); }, this));
+            _steps.Add(Tween.Delay(rewardsAt + 0.35f, delegate { ShowStreak(); }, this));
+            _steps.Add(Tween.Delay(rewardsAt + 0.55f, delegate { _sequence = false; FlyRewards(); }, this));
+        }
+
+        private void ShowStreak()
+        {
+            if (string.IsNullOrEmpty(_streak.text)) return;
+            _streak.gameObject.SetActive(true);
+            RectTransform rt = _streak.rectTransform;
+            rt.localScale = Vector3.zero;
+            Tween.Run(0.35f, delegate (float t) { rt.localScale = Vector3.one * t; }, Ease.OutBack, null, this);
+            if (_res != null && _res.StreakBonus > 0) R.Audio.Play("sfx_combo", 0.8f, 1.1f);
+        }
+
+        /// <summary>Tap during the win animation: every star, the rewards and the streak show at once.</summary>
+        private void SkipSequence()
+        {
+            if (!_sequence || !IsOpen || _res == null) return;
+            _sequence = false;
+            foreach (TweenHandle h in _steps) h.Kill();
+            _steps.Clear();
+            for (int i = 0; i < 3; i++)
+            {
+                bool on = i < _res.Stars;
+                Image s = _starFull[i];
+                if (on && !s.gameObject.activeSelf) R.Audio.Play("sfx_star", 0.7f, 1f + 0.12f * i);
+                s.gameObject.SetActive(on);
+                s.rectTransform.localScale = Vector3.one;
+                s.color = Color.white;
+            }
+            _coinText.text = "+" + _res.Coins;
+            _woodText.text = "+" + _res.Wood;
+            _streak.gameObject.SetActive(!string.IsNullOrEmpty(_streak.text));
+            _streak.rectTransform.localScale = Vector3.one;
+            R.Audio.Play("sfx_coin", 0.7f);
+            if (Debug.isDebugBuild) Debug.Log("Screw Club test: win screen skipped");
         }
 
         private void PopStar(int i)
@@ -232,7 +349,7 @@ namespace ScrewClub.UI
 
         private void CountReward(TextMeshProUGUI t, int value)
         {
-            Tween.Run(0.5f, delegate (float k) { t.text = "+" + Mathf.RoundToInt(value * k); }, Ease.OutQuad, null, this);
+            _steps.Add(Tween.Run(0.5f, delegate (float k) { t.text = "+" + Mathf.RoundToInt(value * k); }, Ease.OutQuad, null, this));
         }
 
         /// <summary>Coins and logs fly up to the totals at the top of the screen.</summary>
@@ -384,11 +501,11 @@ namespace ScrewClub.UI
             _icon = UIKit.Image(Panel, "Icon", icon);
             UIKit.Place(_icon.rectTransform, 0.5f, 1, 0, -290, 190, 190);
             _message = UIKit.Text(Panel, "Message", message, 46, TextStyle.Plain, new Color32(130, 66, 26, 255));
-            UIKit.Place(_message.rectTransform, 0.5f, 1, 0, -470, 660, 170);
+            UIKit.Place(_message.rectTransform, 0.5f, 1, 0, -462, 660, 154);   // ends above the main button (Delete Account text overlapped it)
             _message.enableAutoSizing = true; _message.fontSizeMin = 30; _message.fontSizeMax = 46;
             string color = primaryColor.StartsWith("ui_") ? primaryColor : "ui_btn_" + primaryColor;
             Primary = UIKit.Button(Panel, "Primary", color, primaryLabel, null, 540, 160, delegate { if (_primary != null) _primary(); });
-            UIKit.Place((RectTransform)Primary.transform, 0.5f, 0, 0, 300, 540, 160);
+            UIKit.Place((RectTransform)Primary.transform, 0.5f, 0, 0, 272, 540, 160);
             if (!string.IsNullOrEmpty(secondaryLabel))
             {
                 WoodButton b = UIKit.Button(Panel, "Secondary", "ui_btn_orange", secondaryLabel, null, 400, 130, delegate { if (_secondary != null) _secondary(); });
@@ -435,15 +552,40 @@ namespace ScrewClub.UI
         private GameRoot R;
         private int _level = 1;
         private TextMeshProUGUI _levelText, _info;
+        private WoodButton _store;
 
         public void Build(GameRoot root)
         {
             R = root;
-            BuildFrame(900, 1180, "Test Panel");
+            BuildFrame(900, 1500, "Test Panel");
             AddCloseButton(delegate { Close(); });
             Row(0, "+500 Logs", "ui_btn_orange", delegate { R.Save.Data.wood += 500; Saved(); });
             Row(1, "+1000 Coins", "ui_btn_orange", delegate { R.Save.Data.coins += 1000; Saved(); });
-            Row(2, "Time of day", "ui_btn_blue", delegate
+            // Phase 3: daily rewards, spin and missions as if a day had passed (the save's dates move back one day)
+            Row(2, "Pretend next day", "ui_btn_orange", delegate
+            {
+                var d = R.Save.Data;
+                string y = ScrewClub.Core.Days.Key(R.Wallet.Clock.Now.AddDays(-1));
+                if (!string.IsNullOrEmpty(d.dailyLast)) d.dailyLast = y;
+                if (!string.IsNullOrEmpty(d.spinDate)) d.spinDate = y;
+                d.missionDate = "";
+                d.lastSeenDay = y;
+                // the Shop and Skins dots show once a day: forget today's visits too, as a real new day would
+                PlayerPrefs.DeleteKey("sc_shop_seen");
+                PlayerPrefs.DeleteKey("sc_skins_seen");
+                Saved();
+                R.UI.Toast("Daily reward, spin and missions reset");
+            });
+            Row(3, "Store: test", "ui_btn_blue", delegate
+            {
+                bool real = PlayerPrefs.GetInt(ScrewClub.Services.StoreService.RealStorePref, 0) == 0;
+                PlayerPrefs.SetInt(ScrewClub.Services.StoreService.RealStorePref, real ? 1 : 0);
+                PlayerPrefs.Save();
+                Refresh();
+                R.UI.Toast("Restart the app to switch the store");
+            });
+            _store = Panel.Find("Store: test").GetComponent<WoodButton>();
+            Row(4, "Time of day", "ui_btn_blue", delegate
             {
                 // cycles real time -> morning -> noon -> evening -> night
                 float[] hours = { -1, 8, 13, 18.5f, 22 };
@@ -452,7 +594,7 @@ namespace ScrewClub.UI
                 R.Lighting.SetHomeLook(R.Home3D.Hour);
                 Refresh();
             });
-            Row(3, "Quality", "ui_btn_blue", delegate { R.SetQuality(Quality3D.High ? 0 : 1); Refresh(); });
+            Row(5, "Quality", "ui_btn_blue", delegate { R.SetQuality(Quality3D.High ? 0 : 1); Refresh(); });
 
             WoodButton minus = UIKit.Button(Panel, "LevelMinus", "ui_btn_red", "-", null, 130, 120, delegate { _level = Mathf.Max(1, _level - 1); Refresh(); });
             UIKit.Place((RectTransform)minus.transform, 0.5f, 0, -300, 300, 130, 120);
@@ -482,6 +624,8 @@ namespace ScrewClub.UI
         private void Refresh()
         {
             _levelText.text = "Play " + _level;
+            bool realPref = PlayerPrefs.GetInt(ScrewClub.Services.StoreService.RealStorePref, 0) == 1;
+            _store.Label.text = "Store: " + (realPref ? "real" : "test") + " (now " + (R.Store.IsTest ? "test" : "real") + ")";
             float h = R.Home3D.HourOverride;
             _info.text = "Logs " + R.Save.Data.wood + "   Coins " + R.Save.Data.coins + "\nTime " + (h < 0 ? "real clock" : h.ToString("0.#") + "h") +
                          "   Quality " + (Quality3D.High ? "High" : "Low") + "   Clubhouse " + R.Save.Data.clubLevel + "/" + ScrewClub.Geo.ClubUpgrades.Count;

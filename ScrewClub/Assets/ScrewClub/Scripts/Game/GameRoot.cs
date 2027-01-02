@@ -32,6 +32,8 @@ namespace ScrewClub.Game
         public HomeWorld Home3D { get; private set; }
         public UIRoot UI { get; private set; }
         public OnlineSync Online { get; private set; }
+        public Wallet Wallet { get; private set; }
+        public StoreService Store { get; private set; }
 
         private bool _inLevel;
         private bool _justWon;
@@ -56,7 +58,10 @@ namespace ScrewClub.Game
             Save = new SaveService();
             Save.Load();
             Levels = new LevelRepository();
+            Save.CatchUpNextLevel(Levels.Count); // new levels since the last win: Play opens the first new one
             Online = new OnlineSync(Save, transform); // BlueFeral Game Platform (offline-safe)
+            Wallet = new Wallet(Save);                // coins, boosters, daily extras, skins (Phase 3)
+            Store = new StoreService(Wallet);         // real-money shop (Phase 3)
             Haptics = new HapticsService(Save);
             Audio = new GameObject("Audio").AddComponent<AudioService>();
             Audio.transform.SetParent(transform, false);
@@ -80,6 +85,7 @@ namespace ScrewClub.Game
             Lighting.Init();
             Quality3D.Apply(Save.Data.quality, Lighting.Sun, cam);
             Fx.Init(world.transform);
+            SkinLooks.Apply(Wallet);                  // chosen skins, before any piece is built
             Home3D = new GameObject("Home").AddComponent<HomeWorld>();
             Home3D.transform.SetParent(world.transform, false);
             Home3D.Build(this);
@@ -121,6 +127,8 @@ namespace ScrewClub.Game
             }
 #endif
             Online.Start();
+            Wallet.Clock.Sync(delegate { if (UI != null && UI.Home.Visible) UI.Home.Refresh(false); });
+            Store.Init();
             Camera.SetSkyVisible(true);
             StartCoroutine(SplashWhenSmooth());
         }
@@ -163,8 +171,21 @@ namespace ScrewClub.Game
 
         public void GoHome()
         {
+            if (_inLevel) Game.EndStreakIfUnfinished(); // leaving a level not yet won ends the win streak
             Game.SetPaused(false);
             UI.Transition(ShowHomeNow);
+        }
+
+        /// <summary>Home's Map button: the Level Map with chapters (Phase 2).</summary>
+        public void OpenMap()
+        {
+            UI.Transition(delegate
+            {
+                if (_inLevel) { Game.End(); _inLevel = false; }
+                Home3D.Hide();
+                Camera.SetSkyVisible(true);
+                UI.ShowMap();
+            });
         }
 
         /// <summary>Home's Play button: the level it shows (the next unfinished one).
@@ -185,6 +206,15 @@ namespace ScrewClub.Game
                     return;
                 }
             }
+            if (_inLevel && Game.Level != null && Game.Phase == PlayPhase.Won && AdHooks.InterstitialDue(Save.Data, Game.Level.Id))
+            {
+                // calling point for the ad developer: a short ad between levels (the win is already saved)
+                Save.Data.winsSinceAd = 0;
+                Save.Flush();
+                int next = id;
+                AdHooks.ShowInterstitial(AdHooks.PlaceBetweenLevels, delegate { PlayLevel(next); });
+                return;
+            }
             PlayLevel(id);
         }
 
@@ -197,6 +227,7 @@ namespace ScrewClub.Game
         {
             LevelDef L = Levels.Load(id);
             if (L == null) return;
+            if (_inLevel && (Game.Level == null || Game.Level.Id != id)) Game.EndStreakIfUnfinished(); // jumped to another level
             UI.Transition(delegate
             {
                 _inLevel = true;
@@ -213,9 +244,28 @@ namespace ScrewClub.Game
 
         public void OnLevelWon(LevelResult res)
         {
+            // win streak: only the first win of a level counts (replays cannot be farmed for the bonus)
+            if (res.FirstClear)
+            {
+                Save.Data.winStreak++;
+                res.Streak = Save.Data.winStreak;
+                res.StreakBonus = ScrewClub.Core.Scoring.StreakBonus(res.Streak);
+                res.Coins += res.StreakBonus;
+            }
             Save.RecordWin(res.Level.Id, res.Stars, res.Moves, res.Coins, res.Wood, Levels.Count);
+            // daily missions (replays count too) and the between-levels ad counter
+            Wallet.Track(ScrewClub.Core.MissionKind.WinLevels, 1);
+            Wallet.Track(ScrewClub.Core.MissionKind.EarnStars, res.Stars);
+            if (res.Stars >= 3) Wallet.Track(ScrewClub.Core.MissionKind.ThreeStarWins, 1);
+            if (!Game.UsedUndo) Wallet.Track(ScrewClub.Core.MissionKind.WinWithoutUndo, 1);
+            Save.Data.winsSinceAd++;
+            Save.MarkDirty();
+            Save.Flush();
+            if (Debug.isDebugBuild)
+                Debug.Log("Screw Club test: won level " + res.Level.Id + (res.Level.Hard ? " (hard)" : "") + " moves " + res.Moves + " stars " + res.Stars +
+                          " coins " + res.Coins + " logs " + res.Wood + " first " + res.FirstClear + " streak " + Save.Data.winStreak + " bonus " + res.StreakBonus);
             _justWon = true;
-            Online.LevelWon(res.Level.Id, res.Stars, res.Moves, res.Level.Challenge);
+            Online.LevelWon(res.Level.Id, res.Stars, res.Moves, res.Level.Hard);
             UI.ShowLevelComplete(res);
         }
 
@@ -244,6 +294,31 @@ namespace ScrewClub.Game
             Audio.Play("sfx_win", 0.7f);
             Haptics.Play(Haptic.Medium);
             return true;
+        }
+
+        /// <summary>
+        /// Delete Account (Settings > Account): signs out of the BlueFeral Game Platform, deletes the save and the purchase
+        /// records on this phone and starts again from the splash. Deleting the online account itself needs a Game Platform
+        /// address that does not exist yet (Docs/BackendHandover.md): OnlineSync.DeleteOnlineAccount is the calling point.
+        /// </summary>
+        public void DeleteAccount()
+        {
+            Action wipe = delegate
+            {
+                Save.ResetAll();
+                PlayerPrefs.DeleteKey("sc_shop_seen");
+                PlayerPrefs.DeleteKey("sc_skins_seen");
+                PlayerPrefs.Save();
+                SkinLooks.Apply(Wallet);
+                if (Debug.isDebugBuild) Debug.Log("Screw Club test: account deleted on this phone");
+                UI.Toast("Your data was deleted");
+                GoHome();
+            };
+            if (Online != null && Online.Account != null && Online.Account.SignedIn)
+            {
+                Online.DeleteOnlineAccount(delegate { Online.Account.SignOut(wipe); });
+            }
+            else wipe();
         }
 
         public void QuitApp()
@@ -294,6 +369,7 @@ namespace ScrewClub.Game
             {
                 if (UI.HandleBack()) return;
                 if (_inLevel && Game.Phase == PlayPhase.Playing) UI.OpenPause();
+                else if (UI.Map.Visible) GoHome();
                 else if (UI.Home.Visible) UI.ShowQuit();
             }
         }

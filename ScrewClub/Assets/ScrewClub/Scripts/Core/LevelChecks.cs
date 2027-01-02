@@ -129,37 +129,132 @@ namespace ScrewClub.Core
             return 1;
         }
 
-        /// <summary>Challenge levels: stars from the time left.</summary>
-        public static int StarsForTime(double secondsLeft, double limit)
-        {
-            if (limit <= 0) return 3;
-            double f = secondsLeft / limit;
-            if (f >= 0.45) return 3;
-            if (f >= 0.2) return 2;
-            return 1;
-        }
+        /// <summary>Hard levels (every 10th) pay 2.5 times the coins and logs (draft economy, Phase 1 review page).</summary>
+        public static int HardBonus(int amount) { return (amount * 5 + 1) / 2; }
 
+        /// <summary>10 / 15 / 20 coins for 1 / 2 / 3 stars; hard levels 25 / 38 / 50. A replay pays a quarter, at least 2.</summary>
         public static int CoinsFor(LevelDef L, int stars, bool firstClear)
         {
             int c = 5 + 5 * stars;
-            if (L.Challenge) c += 15;
+            if (L.Hard) c = HardBonus(c);
             if (!firstClear) c = Math.Max(2, c / 4);
             return c;
         }
 
+        /// <summary>Logs: 8 + 2 per chapter + 2 per star (chapter 1, 3 stars: 16); hard levels 2.5 times. A replay pays a quarter, at least 2.</summary>
         public static int WoodFor(LevelDef L, int stars, bool firstClear)
         {
             int w = 8 + 2 * L.Chapter + 2 * stars;
-            if (L.Challenge) w += 10;
+            if (L.Hard) w = HardBonus(w);
             if (!firstClear) w = Math.Max(2, w / 4);
             return w;
         }
 
-        /// <summary>Time limit for a Challenge level: generous thinking time per move.</summary>
-        public static int DefaultTimeLimit(int optimalMoves, int planks)
+        /// <summary>
+        /// Win streak bonus in coins: +5 for the 2nd new level won in a row, +10 from the 3rd on.
+        /// Only first wins of a level count (a replay neither adds to the streak nor pays it, so it cannot be farmed);
+        /// restarting a level not yet won (also from the No Moves Left window) or leaving it ends the streak.
+        /// </summary>
+        public static int StreakBonus(int streak)
         {
-            int t = 25 + optimalMoves * 6 + planks * 3;
-            return ((t + 4) / 5) * 5;
+            if (streak >= 3) return 10;
+            if (streak == 2) return 5;
+            return 0;
+        }
+    }
+
+    /// <summary>
+    /// Colour-blind check of plank colours (Phase 2, from test round 4's R4-3). Tones: 0 natural, 1 red, 2 blue, 3 green, 4 purple, 5 yellow.
+    /// Blue/purple and natural/green look alike to many colour-blind players. Because planks swing and end up touching
+    /// planks they started away from, a level never uses both tones of such a pair, and planks that lie on each other
+    /// never share a tone.
+    /// </summary>
+    public static class PlankColours
+    {
+        public static bool LookAlike(int a, int b)
+        {
+            if (a == b) return true;
+            int lo = Math.Min(a, b), hi = Math.Max(a, b);
+            return (lo == 2 && hi == 4) || (lo == 0 && hi == 3);
+        }
+
+        /// <summary>The other tone of a look-alike pair, or -1 (red and yellow have none).</summary>
+        public static int Twin(int tone)
+        {
+            switch (tone) { case 0: return 3; case 3: return 0; case 2: return 4; case 4: return 2; default: return -1; }
+        }
+
+        /// <summary>Do the two planks overlap (their bodies cover each other) where the level starts?</summary>
+        public static bool Overlap(PlankDef p, PlankDef q)
+        {
+            foreach (Seg a in p.Segments) foreach (Seg b in q.Segments) if (Geometry.SegmentsNear(a, b, Rules.PlankContact)) return true;
+            return false;
+        }
+
+        /// <summary>Problems in the level's colours. Empty list = every plank is easy to tell from the planks it can touch.</summary>
+        public static List<string> Problems(LevelDef L)
+        {
+            var errors = new List<string>();
+            for (int i = 0; i < L.Planks.Length; i++)
+                for (int j = i + 1; j < L.Planks.Length; j++)
+                {
+                    PlankDef p = L.Planks[i], q = L.Planks[j];
+                    if (Twin(p.Tone) == q.Tone)
+                    {
+                        errors.Add("planks " + i + " and " + j + " use look-alike colours (tones " + p.Tone + " and " + q.Tone + ")");
+                        continue;
+                    }
+                    if (p.Layer == q.Layer || p.Tone != q.Tone || !Overlap(p, q)) continue;
+                    errors.Add("planks " + i + " and " + j + " lie on each other with the same colour (tone " + p.Tone + ")");
+                }
+            return errors;
+        }
+
+        /// <summary>
+        /// Changes as few plank colours as possible so that Problems(L) is empty (colours are look only: the puzzle stays
+        /// the same); among those, the one with the most different colours. Returns the number of planks changed, or -1
+        /// if no colouring was found.
+        /// </summary>
+        public static int Fix(LevelDef L)
+        {
+            if (Problems(L).Count == 0) return 0;
+            int n = L.Planks.Length;
+            int[] old = new int[n];
+            for (int i = 0; i < n; i++) old[i] = L.Planks[i].Tone;
+            int bestScore = int.MaxValue;
+            int[] bestTones = null, cur = new int[n];
+            Search(L, 0, cur, old, 0, ref bestScore, ref bestTones); // levels have at most 8 planks: a full search is quick
+            if (bestTones == null) return -1;
+            int changed = 0;
+            for (int i = 0; i < n; i++) { if (bestTones[i] != old[i]) changed++; L.Planks[i].Tone = bestTones[i]; }
+            return changed;
+        }
+
+        // score = 100 per changed plank + 1 per repeated colour
+        private static void Search(LevelDef L, int i, int[] cur, int[] old, int changes, ref int bestScore, ref int[] bestTones)
+        {
+            if (changes * 100 >= bestScore) return;
+            int n = L.Planks.Length;
+            if (i == n)
+            {
+                var used = new HashSet<int>(cur);
+                int score = changes * 100 + (n - used.Count);
+                if (score < bestScore) { bestScore = score; bestTones = (int[])cur.Clone(); }
+                return;
+            }
+            for (int k = 0; k < 6; k++)
+            {
+                int tone = k == 0 ? old[i] : (k <= old[i] ? k - 1 : k); // the plank's own tone first
+                bool ok = true;
+                for (int j = 0; j < i && ok; j++)
+                {
+                    if (Twin(tone) == cur[j]) ok = false;
+                    else if (tone == cur[j] && L.Planks[i].Layer != L.Planks[j].Layer && Overlap(L.Planks[i], L.Planks[j])) ok = false;
+                }
+                if (!ok) continue;
+                cur[i] = tone;
+                Search(L, i + 1, cur, old, changes + (tone == old[i] ? 0 : 1), ref bestScore, ref bestTones);
+            }
         }
     }
 
@@ -172,6 +267,20 @@ namespace ScrewClub.Core
         {
             if (levelCount <= 0 || wonId >= levelCount) return 0;
             return Math.Max(1, wonId + 1);
+        }
+
+        /// <summary>
+        /// The level the Play button and the Level Map should treat as current: <paramref name="nextLevel"/>, moved on past
+        /// levels that are already won. Needed when new levels arrive: on the last level the Play button stays on it, so a
+        /// Phase 1 player who won level 20 (of 20) still has next level 20, and with levels 21-30 it must become 21.
+        /// Never moves back and never past the last level.
+        /// </summary>
+        public static int CatchUp(int nextLevel, int[] stars, int levelCount)
+        {
+            int n = Math.Max(1, nextLevel);
+            if (stars == null) return n;
+            while (n < levelCount && n - 1 < stars.Length && stars[n - 1] > 0) n++;
+            return n;
         }
     }
 }

@@ -8,6 +8,8 @@
 /[Uu]ser[Ss]ettings/
 /[Mm]emoryCaptures/
 /[Rr]ecordings/
+# Unity 6 native-build scratch folder (Android CMake/ninja output), rebuilt on every build
+/.utmp/
 
 # IDE files
 .vs/

@@ -41,8 +41,8 @@ Folder for sounds: `ScrewClub/Assets/ScrewClub/Resources/Audio/` (WAV, or OGG wi
 | `sfx_star.wav` | 0.7 s | Bright star "ding" (pitch raised for each star) |
 | `sfx_coin.wav` | 0.45 s | Coin clink |
 | `sfx_win.wav` | 2.2 s | Short happy win jingle |
-| `sfx_tick.wav` | 0.06 s | Clock tick (last 10 seconds of a Challenge) |
-| `sfx_time_up.wav` | 1.2 s | Gentle "time's up" horn, not scary |
+| `sfx_tick.wav` | 0.06 s | *Not used since Phase 2 (no timers). Not needed from the sound designer* |
+| `sfx_time_up.wav` | 1.2 s | *Not used since Phase 2 (no timers). Not needed from the sound designer* |
 | `music_home.wav` | 40 s loop | Warm, cosy acoustic loop for Home (seamless loop) |
 | `music_game.wav` | 46 s loop | Soft, calm puzzle-thinking loop (seamless loop). Longer loops (1–2 min, OGG) are welcome |
 

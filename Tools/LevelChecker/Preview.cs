@@ -54,7 +54,7 @@ namespace ScrewClub.Tools
                 g.Clear(Color.FromArgb(40, 34, 30));
                 using (var titleFont = new Font("Segoe UI", 11, FontStyle.Bold))
                 {
-                    string t = "Level " + L.Id + (L.Challenge ? " (Challenge)" : "") + " - " + path.Count + " moves";
+                    string t = "Level " + L.Id + (L.Hard ? " (Hard)" : "") + " - " + path.Count + " moves";
                     g.DrawString(t, titleFont, Brushes.White, 8, 4);
                 }
                 for (int i = 0; i < frames.Count; i++)

@@ -3,37 +3,44 @@
   "id": 4,
   "chapter": 1,
   "name": "Easy Does It",
-  "challenge": false,
-  "holes": [[0, 1], [2, 3], [2, 0], [2, 1], [4, 2]],
+  "hard": false,
+  "holes": [[0, 2], [2, 0], [2, 2], [0, 3], [0, 5], [0, 0], [1, 1]],
   "planks": [
-    {
-      "kind": "bar",
-      "layer": 0,
-      "tone": 5,
-      "path": [[0, 1], [2, 3]],
-      "holes": [[0, 1], [2, 3]]
-    },
     {
       "kind": "bar",
       "layer": 1,
       "tone": 2,
-      "path": [[2, 0], [2, 3]],
-      "holes": [[2, 0], [2, 1], [2, 3]]
+      "path": [[0, 2], [2, 0]],
+      "holes": [[0, 2], [2, 0]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 5,
+      "path": [[0, 2], [2, 2]],
+      "holes": [[0, 2], [2, 2]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 3,
+      "path": [[0, 3], [0, 5]],
+      "holes": [[0, 3], [0, 5]]
     }
   ],
-  "screws": [0, 1, 2],
+  "screws": [0, 1, 2, 3, 4],
   "solution": {
-    "moves": 3,
-    "path": [[0, 4], [1, 0], [2, 1]],
-    "states": 70,
+    "moves": 5,
+    "path": [[0, 5], [1, 0], [2, 6], [3, 1], [4, 2]],
+    "states": 342,
     "exhaustive": true,
-    "deadEndShare": 0.014
+    "deadEndShare": 0.029
   },
-  "difficulty": 1.8,
+  "difficulty": 2.7,
   "stars": {
-    "three": 4,
-    "two": 8
+    "three": 7,
+    "two": 12
   },
-  "frame": [-0.658, -3.5, 4.5, 3.5],
-  "source": "generated (seed 2027), reviewed"
+  "frame": [-2.118, -3.328, 2.5, 5.5],
+  "source": "generated (seed 2102), reviewed"
 }

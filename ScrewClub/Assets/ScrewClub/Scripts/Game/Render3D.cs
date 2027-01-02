@@ -95,11 +95,73 @@ namespace ScrewClub.Game
                 {
                     m.EnableKeyword("_EMISSION");
                     m.SetColor(EmissionColor, MeshBridge.U(d.Emission));
+                    if (tex != null) m.SetTexture("_EmissionMap", tex);  // the glow keeps the texture's dark details
                     m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
                 }
             }
             Cache[d.Key] = m;
             return m;
+        }
+
+        /// <summary>
+        /// Changes the colour of a shared material (skins, Phase 3): every piece using it changes at once, and pieces made
+        /// later use the new colour too.
+        /// </summary>
+        public static void Tint(string key, Col color)
+        {
+            MatDesc d;
+            if (MatDesc.All.TryGetValue(key, out d)) d.Color = color;
+            Material m;
+            if (Cache.TryGetValue(key, out m) && m != null)
+            {
+                Color c = MeshBridge.U(color);
+                m.SetColor(BaseColor, c);
+                m.color = c;
+            }
+        }
+
+        /// <summary>Changes how shiny a shared material is (coloured screw skins, Phase 3).</summary>
+        public static void Surface(string key, float smooth, float metal)
+        {
+            MatDesc d;
+            if (MatDesc.All.TryGetValue(key, out d)) { d.Smooth = smooth; d.Metal = metal; }
+            Material m;
+            if (Cache.TryGetValue(key, out m) && m != null)
+            {
+                m.SetFloat("_Smoothness", smooth);
+                m.SetFloat("_Metallic", metal);
+            }
+        }
+
+        /// <summary>Gives a shared lit material a faint glow of its own (coloured screw skins, Phase 3), or removes it
+        /// (black). The emissive Lit variant is already in the build: Lit3DEmissive and "screw_lifted" use it.</summary>
+        public static void SetGlow(string key, Color emission)
+        {
+            MatDesc d;
+            if (MatDesc.All.TryGetValue(key, out d)) d.Emission = new Col(emission.r, emission.g, emission.b, 1);
+            Material m;
+            if (!Cache.TryGetValue(key, out m) || m == null) return;
+            bool on = emission.r + emission.g + emission.b > 0.001f;
+            if (on)
+            {
+                // through the texture, so the screw's dark cross slot stays dark (r30: a flat glow washed it out)
+                Texture2D tex = d != null ? Texture(d.Texture) : null;
+                if (tex != null) m.SetTexture("_EmissionMap", tex);
+                m.EnableKeyword("_EMISSION");
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            }
+            else m.DisableKeyword("_EMISSION");
+            m.SetColor(EmissionColor, emission);
+        }
+
+        /// <summary>Test builds: the colour a shared material has now (checks skins).</summary>
+        public static string Describe(string key)
+        {
+            Material m;
+            MatDesc d;
+            string desc = MatDesc.All.TryGetValue(key, out d) ? MeshBridge.U(d.Color).ToString() : "no desc";
+            string mat = Cache.TryGetValue(key, out m) && m != null ? m.GetColor(BaseColor).ToString() + " shader " + m.shader.name : "not made yet";
+            return key + " desc " + desc + " material " + mat;
         }
 
         /// <summary>A coloured glow (unlit), e.g. the green ring round usable holes.</summary>

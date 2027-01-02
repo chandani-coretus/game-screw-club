@@ -1,6 +1,6 @@
 # Screw Club – Phase 1 test checklist
 
-**Setup (developer):** open `ScrewClub` in Unity **6000.3.31f1**, run **Screw Club > Set Up Project**, and read the report window. Any line starting with WARNING or ERROR needs a look. Then open `Scenes/Main` and press Play. For the phone test, make an Android **development build** (it enables the hidden test panel).
+**Setup (developer):** open `ScrewClub` in Unity **6000.3.29f1**, run **Screw Club > Set Up Project**, and read the report window. Any line starting with WARNING or ERROR needs a look. Then open `Scenes/Main` and press Play. For the phone test, make an Android **development build** (it enables the hidden test panel).
 
 Mark each line ✅ / ❌ and add a note or screenshot.
 
@@ -11,7 +11,7 @@ Mark each line ✅ / ❌ and add a note or screenshot.
 | | |
 |---|---|
 | Phone | realme **RMX3782**, Android 15 (API 35), 1080×2400, 3.6 GB RAM, MediaTek MT6835 (8 cores), notch 84×110 px at top centre |
-| Build | `ScrewClub/Builds/Android/ScrewClub_dev.apk`, **Development**, IL2CPP ARM64, version 0.1.0, built 30 Dec 17:49 (installed 17:51; no scripts changed since). Built with Unity **6000.3.29f1**, not 6000.3.31f1 as the setup line says. |
+| Build | `ScrewClub/Builds/Android/ScrewClub_dev.apk`, **Development**, IL2CPP ARM64, version 0.1.0, built 30 Dec 17:49 (installed 17:51; no scripts changed since). Built with Unity **6000.3.29f1**. |
 | Set Up Project report | `Builds/logs/setup.log`: no WARNING or ERROR lines. |
 | Log | No exceptions or errors from the game during the whole run (`adb logcat`). |
 | Screenshots | `Docs/Phase1/TestShots_2026-12-31/` (numbers in the notes below, e.g. **[05]**) |
@@ -73,7 +73,7 @@ Legend: ✅ pass · ❌ fail · ⚠️ partly / with a note · ⬜ not tested
   - *3 stars at 13 moves, 2 at 14, 2 at 22, 1 at 23 (level limits 13 / 22). **[28] [29]***
 - [ ] ✅ **Undo:** after a move, tap Undo. The move is taken back and the count goes from x3 to x2. With nothing to undo, a short message appears.
   - *Moves 1 → 0, screw back in place, x3 → x2. "Nothing to undo yet" message. With 0 Undos left the card shows the 40-coin price. **[24]***
-- [ ] ✅ Hint, Extra Hole, Hammer and Unscrew show "works from Phase 3". Hammer shows 80 coins and Unscrew 60. **[25]**
+- [ ] ✅ Hint, Extra Hole, Hammer and Unscrew show "works from Phase 3". Hammer shows 80 coins and Unscrew 60. **[25]** *(From build r15 the prices are Hammer 150 and Unscrew 80, as decided on 1 Jan 2027: `Docs/Phase1/Phase1_Decisions.md`.)*
 - [ ] ✅ Solve the level in 10 moves (step-by-step solution picture: `Docs/LevelPreviews/level_012.png`) to get 3 stars. Maple cheers and Level Complete shows the stars, coins and logs flying to the totals.
   - *Solved with the 10-move solution: "Great!", Maple jumps and cheers, confetti, 3 stars, "Solved in 10 moves", +20 coins / +16 logs on first clear. The coins and logs fly to temporary total pills at the top (e.g. 130 → 135, 64 → 68 on a replay, "Replay reward" +5/+4). The save file agrees. **[26] [27]***
 - [ ] ⚠️ Get stuck on purpose. "No Moves Left" offers Try Again and Undo, and Maple looks worried.

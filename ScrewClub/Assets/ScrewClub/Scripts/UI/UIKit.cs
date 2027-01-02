@@ -401,3 +401,21 @@ namespace ScrewClub.UI
         }
     }
 }
+
+namespace ScrewClub.UI
+{
+    /// <summary>Calls an action when its picture is tapped, without any press animation (e.g. tap to skip).</summary>
+    public sealed class TapCatcher : MonoBehaviour, IPointerClickHandler
+    {
+        public Action OnTap;
+
+        public static TapCatcher Add(GameObject go, Action onTap)
+        {
+            var c = go.AddComponent<TapCatcher>();
+            c.OnTap = onTap;
+            return c;
+        }
+
+        public void OnPointerClick(PointerEventData e) { if (OnTap != null) OnTap(); }
+    }
+}

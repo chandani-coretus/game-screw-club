@@ -25,16 +25,25 @@ namespace ScrewClub.UI
         public SplashScreen Splash { get; private set; }
         public HomeScreen Home { get; private set; }
         public HudScreen Hud { get; private set; }
+        public MapScreen Map { get; private set; }
         public SettingsPopup Settings { get; private set; }
         public LevelCompletePopup Complete { get; private set; }
         public MessagePopup Stuck { get; private set; }
-        public MessagePopup TimeUp { get; private set; }
         public MessagePopup Quit { get; private set; }
         public MessagePopup Soon { get; private set; }
         public DevPopup Dev { get; private set; }
         public MessagePopup CloudChoice { get; private set; }
         public MessagePopup UpdateNeeded { get; private set; }
         public AccountPopup Account { get; private set; }
+        // Phase 3
+        public ShopPopup Shop { get; private set; }
+        public SkinsPopup Skins { get; private set; }
+        public DailyPopup Daily { get; private set; }
+        public MissionsPopup Missions { get; private set; }
+        public RewardPopup Reward { get; private set; }
+        public BuyBoosterPopup BuyBooster { get; private set; }
+        public HelpPopup Help { get; private set; }
+        public MessagePopup DeleteConfirm { get; private set; }
 
         private CanvasScaler _scaler;
         private RectTransform _screens, _popups, _fx, _popupFx, _fadeLayer;
@@ -100,6 +109,7 @@ namespace ScrewClub.UI
 
             Hud = New<HudScreen>(_screens, "Hud"); Hud.Build(R);
             Home = New<HomeScreen>(_screens, "Home"); Home.Build(R);
+            Map = New<MapScreen>(_screens, "Map"); Map.Build(R);
             Splash = New<SplashScreen>(_screens, "Splash"); Splash.Build(R);
 
             Hand = New<TutorialHand>(_fx, "TutorialHand"); Hand.Build(R, this);
@@ -111,12 +121,6 @@ namespace ScrewClub.UI
                 delegate { Stuck.Close(); R.Game.Restart(); }, "Undo", delegate { StuckUndo(); });
             Stuck.SetOffset(-220); // Maple's worried face above the board stays in view
             Stuck.SetIconColor(new Color32(196, 120, 50, 255));
-            TimeUp = AddPopup(New<MessagePopup>(_popups, "TimeUp"));
-            TimeUp.Build("Time's Up!", "So close! Your retry is free.", "ic_restart", "Retry", "green",
-                delegate { TimeUp.Close(); R.Game.Restart(); }, "Home", delegate { TimeUp.Close(); R.GoHome(); });
-            TimeUp.BackCloses = false;
-            TimeUp.SetOffset(-220);
-            TimeUp.SetIconColor(new Color32(196, 120, 50, 255));
             Quit = AddPopup(New<MessagePopup>(_popups, "Quit"));
             Quit.Build("Leaving?", "Your progress is saved.\nSee you soon at the club!", "ic_home", "Stay", "green",
                 delegate { Quit.Close(); }, "Quit", delegate { R.QuitApp(); });
@@ -125,7 +129,21 @@ namespace ScrewClub.UI
             Soon.Build("Coming Soon", "", "ic_lock", "OK", "green", delegate { Soon.Close(); }, null, null);
             Soon.SetIconColor(new Color32(196, 120, 50, 255));
             Dev = AddPopup(New<DevPopup>(_popups, "Dev")); Dev.Build(R);
+
+            Shop = AddPopup(New<ShopPopup>(_popups, "Shop")); Shop.Build(R);
+            Skins = AddPopup(New<SkinsPopup>(_popups, "Skins")); Skins.Build(R);
+            Daily = AddPopup(New<DailyPopup>(_popups, "Daily")); Daily.Build(R);
+            Missions = AddPopup(New<MissionsPopup>(_popups, "Missions")); Missions.Build(R);
+            BuyBooster = AddPopup(New<BuyBoosterPopup>(_popups, "BuyBooster")); BuyBooster.Build(R);
+            Help = AddPopup(New<HelpPopup>(_popups, "Help")); Help.Build(R);
+            DeleteConfirm = AddPopup(New<MessagePopup>(_popups, "DeleteConfirm"));
+            DeleteConfirm.Build("Delete Account?", "This deletes your progress, coins, boosters and skins on this phone and signs you out. It cannot be undone.",
+                "ic_close", "Keep", "green", delegate { DeleteConfirm.Close(); }, "Delete", delegate { DeleteConfirm.Close(); R.DeleteAccount(); });
+            DeleteConfirm.SetIconColor(new Color32(200, 60, 40, 255));
+            Reward = AddPopup(New<RewardPopup>(_popups, "Reward")); Reward.Build(R);   // last: it opens over the others
         }
+
+        public void OpenShop(int tab) { Shop.OpenTab(tab); }
 
         private string _cloudJson, _storeUrl;
 
@@ -202,6 +220,13 @@ namespace ScrewClub.UI
             Home.Show();
         }
 
+        /// <summary>The Level Map (no board taps: the map scrolls and its buttons open levels).</summary>
+        public void ShowMap()
+        {
+            HideAllScreens();
+            Map.Show();
+        }
+
         public void ShowHud()
         {
             HideAllScreens();
@@ -211,7 +236,8 @@ namespace ScrewClub.UI
 
         private void HideAllScreens()
         {
-            Splash.Hide(); Home.Hide(); Hud.Hide();
+            Splash.Hide(); Home.Hide(); Hud.Hide(); Map.Hide();
+            _touch.gameObject.SetActive(false);
             SetHint(null);
             Hand.Hide();
             foreach (Popup p in _allPopups) if (p.IsOpen) p.Close();
@@ -254,7 +280,6 @@ namespace ScrewClub.UI
         public void OpenAccount() { if (Account != null) Account.Open(); }
 
         public void ShowStuck() { Stuck.Open(); if (R.Game.Level != null) R.Online.LevelFailed(R.Game.Level.Id, "no_moves"); }
-        public void ShowTimeUp() { TimeUp.Open(); if (R.Game.Level != null) R.Online.LevelFailed(R.Game.Level.Id, "time_up"); }
         public void ShowLevelComplete(LevelResult res)
         {
             // the top bar steps aside so the coin, wood and star totals can fly to the top of the screen
@@ -274,13 +299,15 @@ namespace ScrewClub.UI
 
         private void StuckUndo()
         {
-            if (R.Save.Data.undo <= 0) { Toast("No Undos left. Try again!"); return; }
+            if (R.Save.Data.undo <= 0)
+            {
+                if (R.Wallet.Coins >= ScrewClub.Core.Boosters.Prices[0] && R.Wallet.BuyBooster(ScrewClub.Core.Booster.Undo)) Toast("Bought 1 Undo");
+                else { Toast("No Undos left. Try again!"); return; }
+            }
             Stuck.Close();
             if (R.Game.Undo())
             {
-                R.Save.Data.undo--;
-                R.Save.MarkDirty();
-                R.Save.Flush();
+                R.Wallet.UseOne(ScrewClub.Core.Booster.Undo);
                 Hud.RefreshBoosters();
             }
         }
@@ -291,18 +318,23 @@ namespace ScrewClub.UI
             Image bg = UIKit.Image(_popupFx, "Toast", "ui_toast", true);
             RectTransform rt = bg.rectTransform;
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(760, 130);
+            // long messages get two lines and stay longer: squeezed into one line they shrank to tiny text and were
+            // gone before they could be read (Phase 3 test: "Nothing to restore: ..." on the tablet)
+            bool longText = text != null && text.Length > 34;
+            rt.sizeDelta = new Vector2(longText ? 860 : 760, longText ? 190 : 130);
             rt.anchoredPosition = new Vector2(0, -200);
             bg.raycastTarget = false;
             TextMeshProUGUI t = UIKit.Text(rt, "Text", text, 46, TextStyle.Title, Color.white);
             UIKit.Stretch(t.rectTransform);
-            t.rectTransform.offsetMin = new Vector2(30, 6);
-            t.rectTransform.offsetMax = new Vector2(-30, 0);
-            t.enableAutoSizing = true; t.fontSizeMin = 26; t.fontSizeMax = 46;
+            t.rectTransform.offsetMin = new Vector2(36, 10);
+            t.rectTransform.offsetMax = new Vector2(-36, -6);
+            UIKit.Wrap(t, longText);
+            t.enableAutoSizing = true; t.fontSizeMin = 30; t.fontSizeMax = longText ? 42 : 46;
+            float duration = longText ? Mathf.Min(3.6f, 1.9f + 0.03f * (text.Length - 34)) : 1.9f;
             t.raycastTarget = false;
             CanvasGroup g = bg.gameObject.AddComponent<CanvasGroup>();
             g.blocksRaycasts = false;
-            Tween.Run(1.9f, delegate (float k)
+            Tween.Run(duration, delegate (float k)
             {
                 float s = k < 0.12f ? Tween.Evaluate(Ease.OutBack, k / 0.12f) : 1f;
                 rt.localScale = new Vector3(s, s, 1);
@@ -367,6 +399,59 @@ namespace ScrewClub.UI
                 rt.anchoredPosition = start + new Vector2(0, 160 * k);
                 t.alpha = k < 0.7f ? 1 : 1 - (k - 0.7f) / 0.3f;
             }, Ease.Linear, delegate { Destroy(rt.gameObject); }, rt);
+        }
+
+        /// <summary>
+        /// Tutorial swing guide: dotted arc along the path of the swinging plank's far end (world points, in order), an
+        /// arrow at its end and a ring on the screw it swings on. The dots appear while the plank swings, then fade.
+        /// </summary>
+        public void ShowSwingGuide(List<Vector3> path, Vector3 pivot, float swingTime)
+        {
+            if (path == null || path.Count < 2) return;
+            var made = new List<Graphic>();
+            Image ring = UIKit.Image(_fx, "SwingPivot", "hole_glow");
+            ring.rectTransform.anchorMin = ring.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            ring.rectTransform.sizeDelta = new Vector2(170, 170);
+            ring.rectTransform.anchoredPosition = WorldToCanvas(pivot, _fx);
+            ring.color = new Color(1f, 0.95f, 0.6f, 0);
+            made.Add(ring);
+            var dots = new List<Image>();
+            for (int i = 1; i < path.Count; i++)
+            {
+                Image dot = UIKit.Image(_fx, "SwingDot", "fx_glow");
+                RectTransform rt = dot.rectTransform;
+                rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+                bool last = i == path.Count - 1;
+                if (last)
+                {
+                    // arrow head pointing along the swing
+                    dot.sprite = GameAssets.Sprite("icon_next");
+                    Vector2 a = WorldToCanvas(path[i - 1], _fx), b = WorldToCanvas(path[i], _fx);
+                    rt.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(b.y - a.y, b.x - a.x) * Mathf.Rad2Deg);
+                    rt.sizeDelta = new Vector2(96, 96);
+                }
+                else rt.sizeDelta = new Vector2(58, 58);
+                rt.anchoredPosition = WorldToCanvas(path[i], _fx);
+                dot.color = new Color(1f, 0.93f, 0.45f, 0);
+                dots.Add(dot);
+                made.Add(dot);
+            }
+            float total = swingTime + 1.6f;
+            Tween.Run(total, delegate (float k)
+            {
+                float time = k * total;
+                float fade = time < swingTime + 0.9f ? 1 : 1 - (time - swingTime - 0.9f) / 0.7f;
+                ring.color = new Color(1f, 0.95f, 0.6f, 0.9f * fade * Mathf.Clamp01(time * 6));
+                ring.rectTransform.localScale = Vector3.one * (0.8f + 0.15f * Mathf.Sin(time * 9));
+                for (int i = 0; i < dots.Count; i++)
+                {
+                    // follows the plank's end: the swing speeds up like a falling weight (PlankView.AnimateSwing)
+                    float f = (i + 1) / (float)dots.Count;
+                    float appear = swingTime * Mathf.Acos(1 - f) * 2 / Mathf.PI;
+                    float a = Mathf.Clamp01((time - appear) * 8) * fade;
+                    dots[i].color = new Color(1f, 0.93f, 0.45f, a);
+                }
+            }, Ease.Linear, delegate { foreach (Graphic g in made) if (g != null) Destroy(g.gameObject); }, _fx);
         }
 
         public RectTransform FxLayer { get { return _fx; } }

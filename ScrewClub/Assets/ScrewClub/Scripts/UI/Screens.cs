@@ -5,6 +5,7 @@
 using System;
 using ScrewClub.Game;
 using ScrewClub.Geo;
+using ScrewClub.Services;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -64,7 +65,7 @@ namespace ScrewClub.UI
         {
             CountText c = Counter(parent, "ic_coin", ax, x, y, 290);
             c.Text.rectTransform.offsetMax = new Vector2(-62, 0);
-            Pressable plus = Pressable.Create(parent, "CoinPlus", "ui_plus", 84, 84, delegate { R.UI.ShowSoon("Shop", "Coin packs, the starter pack and booster bundles arrive in Phase 3."); });
+            Pressable plus = Pressable.Create(parent, "CoinPlus", "ui_plus", 84, 84, delegate { if (R.Game.Phase == PlayPhase.Playing) R.Game.SetPaused(true); R.UI.Shop.Closed = delegate { if (R.Game.Phase == PlayPhase.Playing) R.Game.SetPaused(false); }; R.UI.OpenShop(0); });
             RectTransform prt = (RectTransform)plus.transform;
             UIKit.Place(prt, ax, 1, x + 145 - 26, y, 84, 84);
             return c;
@@ -153,6 +154,9 @@ namespace ScrewClub.UI
         private float _shownAt;
         private int _logoTaps;
         private float _lastLogoTap;
+        private readonly Image[] _badges = new Image[5];
+        private readonly TextMeshProUGUI[] _badgeText = new TextMeshProUGUI[5];
+        private float _nextBadges;
 
         public void Build(GameRoot root)
         {
@@ -208,34 +212,62 @@ namespace ScrewClub.UI
             // bottom menu
             string[] names = { "Shop", "Skins", "Map", "Missions", "Daily" };
             string[] icons = { "ic_shop", "ic_skins", "ic_map", "ic_missions", "ic_daily" };
-            string[] badges = { "!", "!", "!", "3", "1" }; // sample dots on every menu button until the features arrive
-            string[] soon =
+            Action[] open =
             {
-                "Boosters, coin packs, the one-time starter pack and cosmetics arrive in Phase 3.",
-                "Your screw skins collection arrives in Phase 3. The rare skin comes from the Day 7 chest.",
-                "The level map with chapters arrives in Phase 2.",
-                "Three daily missions, the free lucky spin and the star chest arrive in Phase 3.",
-                "The 7-day reward calendar arrives in Phase 3. Missing a day will never reset it."
+                delegate { R.UI.OpenShop(0); },
+                delegate { R.UI.Skins.OpenTab(0); },
+                delegate { R.OpenMap(); },
+                delegate { R.UI.Missions.OpenTab(R.Wallet.MissionsReady > 0 || (!R.Wallet.SpinReady && R.Wallet.ChestsReady == 0) ? 0 : (R.Wallet.SpinReady ? 1 : 2)); },
+                delegate { R.UI.Daily.Open(); },
             };
             for (int i = 0; i < 5; i++)
             {
                 int k = i;
-                WoodButton tile = UIKit.Button(Root, names[i], "ui_nav", null, icons[i], 190, 200, delegate { R.UI.ShowSoon(names[k], soon[k]); });
+                WoodButton tile = UIKit.Button(Root, names[i], "ui_nav", null, icons[i], 190, 200, delegate { open[k](); });
                 UIKit.Place((RectTransform)tile.transform, 0.5f, 0, (i - 2) * 204, 150, 190, 200);
                 UIKit.Place(tile.Icon.rectTransform, 0.5f, 0.5f, 0, 18, 136, 136);
                 TextMeshProUGUI label = UIKit.Text(tile.Content, "Label", names[i], 40, TextStyle.Title, Color.white);
                 UIKit.Place(label.rectTransform, 0.5f, 0, 0, 34, 186, 56);
                 UIKit.Wrap(label, false);
                 label.enableAutoSizing = true; label.fontSizeMin = 22; label.fontSizeMax = 40;
-                if (badges[i] != null)
-                {
-                    Image b = UIKit.Image(tile.transform, "Badge", "ui_badge");
-                    UIKit.Place(b.rectTransform, 1, 1, -8, -6, 70, 70);
-                    TextMeshProUGUI bt = UIKit.Text(b.rectTransform, "Text", badges[i], 40, TextStyle.Title, Color.white);
-                    UIKit.Stretch(bt.rectTransform);
-                    bt.rectTransform.offsetMin = new Vector2(0, 4);
-                }
+                // red dot: something is waiting behind this button (real state, RefreshBadges)
+                Image b = UIKit.Image(tile.transform, "Badge", "ui_badge");
+                UIKit.Place(b.rectTransform, 1, 1, -8, -6, 70, 70);
+                TextMeshProUGUI bt = UIKit.Text(b.rectTransform, "Text", "", 40, TextStyle.Title, Color.white);
+                UIKit.Stretch(bt.rectTransform);
+                bt.rectTransform.offsetMin = new Vector2(0, 4);
+                _badges[i] = b; _badgeText[i] = bt;
+                b.gameObject.SetActive(false);
             }
+            root.Wallet.Changed += delegate { if (Visible) Refresh(true); };
+        }
+
+        /// <summary>
+        /// Red dots from the real state: Shop = the Starter Pack not bought yet (shown until the first visit each day);
+        /// Skins = a skin you own but never looked at, or one you can now afford; Missions = finished missions, the free
+        /// spin and full chests; Daily = today's reward not claimed.
+        /// </summary>
+        public void RefreshBadges()
+        {
+            Wallet w = R.Wallet;
+            var d = R.Save.Data;
+            string today = w.Clock.Today;
+            bool shop = !w.OwnsProduct("starter_pack") && PlayerPrefs.GetString("sc_shop_seen", "") != today;
+            bool skins = false;
+            foreach (ScrewClub.Core.SkinDef s in ScrewClub.Core.Skins.All)
+                if (ScrewClub.Core.Skins.ForSale(s) && !w.OwnsSkin(s.Id) && w.Coins >= s.Price && PlayerPrefs.GetString("sc_skins_seen", "") != today) { skins = true; break; }
+            int missions = w.MissionsBadge;
+            SetBadge(0, shop ? "!" : null);
+            SetBadge(1, skins ? "!" : null);
+            SetBadge(2, null);
+            SetBadge(3, missions > 0 ? missions.ToString() : null);
+            SetBadge(4, w.DailyReady ? "1" : null);
+        }
+
+        private void SetBadge(int i, string text)
+        {
+            _badges[i].gameObject.SetActive(text != null);
+            if (text != null) _badgeText[i].text = text;
         }
 
         public override void Show()
@@ -251,6 +283,7 @@ namespace ScrewClub.UI
         public void Refresh(bool animate)
         {
             var d = R.Save.Data;
+            RefreshBadges();
             _coins.Set(d.coins, animate);
             _wood.Set(d.wood, animate);
             _stars.Set(d.TotalStars, animate);
@@ -263,7 +296,7 @@ namespace ScrewClub.UI
             {
                 _upTitle.text = "Clubhouse complete!";
                 _upFill.sizeDelta = new Vector2(520, 0);
-                _upCount.text = "More in Phase 4";
+                _upCount.text = "More coming soon";
                 _build.gameObject.SetActive(false);
                 return;
             }
@@ -305,6 +338,7 @@ namespace ScrewClub.UI
                 float b = 1 + Mathf.Sin(t * 6f) * 0.05f;
                 _build.Content.localScale = new Vector3(b, b, 1);
             }
+            if (t >= _nextBadges) { _nextBadges = t + 5; RefreshBadges(); }   // a new day can start while Home is open
         }
     }
 
@@ -312,19 +346,21 @@ namespace ScrewClub.UI
 
     public sealed class HudScreen : ScreenBase
     {
-        private TextMeshProUGUI _level, _moves, _movesLabel, _hint, _challenge;
+        private TextMeshProUGUI _level, _moves, _movesLabel, _hint, _hardLabel;
         private CountText _coins;
         private Image _hintBox;
         private Image[] _stars = new Image[3];
-        private int _shownMoves = -1, _shownStars = -1, _shownSeconds = -1;
+        private int _shownMoves = -1, _shownStars = -1;
         private RectTransform _hintRt;
         private TextMeshProUGUI[] _boosterCounts = new TextMeshProUGUI[5];
         private Image[] _boosterCoins = new Image[5];
+        private WoodButton[] _boosterCards = new WoodButton[5];
 
         private static readonly string[] BoosterNames = { "Undo", "Hint", "Extra Hole", "Hammer", "Unscrew" };
         private static readonly string[] BoosterIcons = { "ic_undo", "ic_hint", "ic_extrahole", "ic_hammer", "ic_unscrew" };
-        /// <summary>Coin prices for boosters you have none of (proposed, see the price table).</summary>
-        public static readonly int[] BoosterPrices = { 40, 60, 90, 80, 60 };
+        /// <summary>Coin prices for boosters you have none of (decided 1 Jan 2027, Docs/Phase1/Phase1_Decisions.md):
+        /// the price follows the power, Hammer (a whole plank) the most. "Unscrew" is the Remove Screw booster.</summary>
+        public static readonly int[] BoosterPrices = { 40, 60, 100, 150, 80 };
 
         public void Build(GameRoot root)
         {
@@ -336,11 +372,11 @@ namespace ScrewClub.UI
             UIKit.Place(_level.rectTransform, 0.5f, 1, -70, -92, 520, 120);
             UIKit.Wrap(_level, false);
             _level.enableAutoSizing = true; _level.fontSizeMin = 50; _level.fontSizeMax = 92;
-            // "Challenge!" under the level name on timed levels
-            _challenge = UIKit.Text(Root, "Challenge", "Challenge!", 52, TextStyle.Title, Palette.Gold);
-            UIKit.Place(_challenge.rectTransform, 0.5f, 1, -70, -172, 420, 64);
-            UIKit.Wrap(_challenge, false);
-            _challenge.gameObject.SetActive(false);
+            // "Hard Level!" under the level name on every 10th level (harder puzzle, 2.5 x rewards, no timer)
+            _hardLabel = UIKit.Text(Root, "HardLevel", "Hard Level!", 52, TextStyle.Title, Palette.Gold);
+            UIKit.Place(_hardLabel.rectTransform, 0.5f, 1, -70, -172, 420, 64);
+            UIKit.Wrap(_hardLabel, false);
+            _hardLabel.gameObject.SetActive(false);
 
             _coins = CoinCounter(Root, 1, -215, -92);
 
@@ -350,7 +386,6 @@ namespace ScrewClub.UI
             UIKit.Place(_movesLabel.rectTransform, 0.5f, 0.5f, -50, 36, 200, 56);
             _movesLabel.alignment = TextAlignmentOptions.Left;
             _moves = UIKit.Text(moves.rectTransform, "Value", "0", 62, TextStyle.Title, Color.white);
-            // wide enough for a timer like "1:20" (it used to wrap onto two lines), same right edge
             UIKit.Place(_moves.rectTransform, 0.5f, 0.5f, 44, 36, 170, 70);
             _moves.alignment = TextAlignmentOptions.Right;
             UIKit.Wrap(_moves, false);
@@ -368,6 +403,7 @@ namespace ScrewClub.UI
             {
                 int k = i;
                 WoodButton card = UIKit.Button(tray.rectTransform, BoosterNames[i], "ui_card", null, BoosterIcons[i], 176, 190, delegate { UseBooster(k); });
+                _boosterCards[i] = card;
                 UIKit.Place((RectTransform)card.transform, 0.5f, 0.5f, (i - 2) * 194, 36, 176, 190);
                 UIKit.Place(card.Icon.rectTransform, 0.5f, 0.5f, 0, 22, 120, 120);
                 Image pill = UIKit.Image(card.Content, "Count", "ui_pill_green");
@@ -395,6 +431,8 @@ namespace ScrewClub.UI
             _hint.rectTransform.offsetMax = new Vector2(-40, -14);
             _hint.enableAutoSizing = true; _hint.fontSizeMin = 26; _hint.fontSizeMax = 42;
             _hintBox.gameObject.SetActive(false);
+            root.Game.AimChanged += delegate { if (Visible) ShowAim(); };
+            root.Wallet.Changed += delegate { if (Visible) { RefreshBoosters(); _coins.Set(R.Wallet.Coins, true); } };
         }
 
         public override void Show()
@@ -403,35 +441,26 @@ namespace ScrewClub.UI
             var L = R.Game.Level;
             if (L == null) return;
             _level.text = "LEVEL " + L.Id;
-            _movesLabel.text = L.Challenge ? "Time" : "Moves";
-            _challenge.gameObject.SetActive(L.Challenge);
-            if (L.Challenge)
+            _movesLabel.text = "Moves";
+            _hardLabel.gameObject.SetActive(L.Hard);
+            if (L.Hard)
             {
-                RectTransform cr = _challenge.rectTransform;
+                RectTransform cr = _hardLabel.rectTransform;
                 cr.localScale = Vector3.zero;
                 Tween.Run(0.45f, delegate (float t) { cr.localScale = Vector3.one * t; }, Ease.OutBack, null, this, false, 0.2f);
+                Tween.Delay(0.7f, delegate { if (Visible && R.Game.Level == L && R.Game.Moves == 0) R.UI.Toast("Hard level: 2.5 x coins and logs!"); }, this);
             }
-            _shownMoves = _shownStars = _shownSeconds = -1;
+            _shownMoves = _shownStars = -1;
             RectTransform lr = _level.rectTransform;
             lr.localScale = Vector3.zero;
             Tween.Run(0.4f, delegate (float t) { lr.localScale = Vector3.one * t; }, Ease.OutBack, null, this);
             _coins.Set(R.Save.Data.coins, false);
             RefreshBoosters();
+            ShowAim();
             Refresh();
         }
 
-        private int Owned(int i)
-        {
-            var d = R.Save.Data;
-            switch (i)
-            {
-                case 0: return d.undo;
-                case 1: return d.hint;
-                case 2: return d.extraHole;
-                case 3: return d.hammer;
-                default: return d.removeScrew;
-            }
-        }
+        private int Owned(int i) { return R.Wallet.Count((ScrewClub.Core.Booster)i); }
 
         public void RefreshBoosters()
         {
@@ -446,21 +475,71 @@ namespace ScrewClub.UI
 
         private void UseBooster(int i)
         {
-            if (i == 0)
+            GameController g = R.Game;
+            var b = (ScrewClub.Core.Booster)i;
+            if (g.Phase != PlayPhase.Playing || g.Paused) return;
+            // tapping the waiting booster again puts it away
+            if ((b == ScrewClub.Core.Booster.Hammer && g.Aim == BoosterAim.Hammer) || (b == ScrewClub.Core.Booster.RemoveScrew && g.Aim == BoosterAim.RemoveScrew))
             {
-                if (R.Save.Data.undo <= 0) { R.UI.ShowSoon("Undo", "You are out of Undos. Buying more with coins arrives in Phase 3."); return; }
-                // right after a move the pieces may still be moving: the Undo then happens as soon as they stop
-                if (!R.Game.RequestUndo(delegate
-                {
-                    R.Save.Data.undo--;
-                    R.Save.MarkDirty();
-                    R.Save.Flush();
-                    RefreshBoosters();
-                }))
-                    R.UI.Toast("Nothing to undo yet");
+                g.CancelAim();
                 return;
             }
-            R.UI.ShowSoon(BoosterNames[i], BoosterNames[i] + " works from Phase 3. You keep the boosters you already have.");
+            if (b != ScrewClub.Core.Booster.Undo && g.TutorialActive) { R.UI.Toast("Boosters unlock after the tutorial"); return; }
+            if (Owned(i) <= 0)
+            {
+                // none left: buy one for coins (the game pauses while the window is open)
+                g.SetPaused(true);
+                R.UI.BuyBooster.Closed = delegate { g.SetPaused(false); };
+                R.UI.BuyBooster.Bought = delegate { RefreshBoosters(); _coins.Set(R.Wallet.Coins, true); };
+                R.UI.BuyBooster.Show(b);
+                return;
+            }
+            if (g.Aim != BoosterAim.None) g.CancelAim();
+            switch (b)
+            {
+                case ScrewClub.Core.Booster.Undo:
+                    // right after a move the pieces may still be moving: the Undo then happens as soon as they stop
+                    if (!g.RequestUndo(delegate { R.Wallet.UseOne(ScrewClub.Core.Booster.Undo); RefreshBoosters(); }))
+                        R.UI.Toast("Nothing to undo yet");
+                    break;
+                case ScrewClub.Core.Booster.Hint:
+                    if (!g.CanUseBooster) { R.UI.Toast("Wait for the pieces to stop"); return; }
+                    R.UI.Toast("Thinking...");
+                    g.RequestHint(delegate (bool ok)
+                    {
+                        if (ok) { R.Wallet.UseOne(ScrewClub.Core.Booster.Hint); RefreshBoosters(); R.UI.Toast("Follow the hand!"); }
+                        else if (g.HintRanOut) R.UI.Toast("Too many ways to go from here for a hint. Try a move or two first.");
+                        else R.UI.Toast("No way to win from here. Try Undo or Restart.");
+                    });
+                    break;
+                case ScrewClub.Core.Booster.ExtraHole:
+                    if (!g.CanUseBooster) { R.UI.Toast("Wait for the pieces to stop"); return; }
+                    if (g.AddExtraHole()) { R.Wallet.UseOne(ScrewClub.Core.Booster.ExtraHole); RefreshBoosters(); R.UI.Toast("New hole added!"); }
+                    else R.UI.Toast("No room for another hole");
+                    break;
+                case ScrewClub.Core.Booster.Hammer:
+                    if (!g.CanUseBooster) { R.UI.Toast("Wait for the pieces to stop"); return; }
+                    g.StartAim(BoosterAim.Hammer, delegate { R.Wallet.UseOne(ScrewClub.Core.Booster.Hammer); RefreshBoosters(); });
+                    break;
+                default:
+                    if (!g.CanUseBooster) { R.UI.Toast("Wait for the pieces to stop"); return; }
+                    g.StartAim(BoosterAim.RemoveScrew, delegate { R.Wallet.UseOne(ScrewClub.Core.Booster.RemoveScrew); RefreshBoosters(); });
+                    break;
+            }
+        }
+
+        /// <summary>While the Hammer or Remove Screw waits for a tap, its card glows and a tip says what to tap.</summary>
+        private void ShowAim()
+        {
+            BoosterAim a = R.Game.Aim;
+            for (int i = 0; i < 5; i++)
+            {
+                bool on = (i == 3 && a == BoosterAim.Hammer) || (i == 4 && a == BoosterAim.RemoveScrew);
+                _boosterCards[i].SetColor(on ? "ui_card_gold" : "ui_card");
+            }
+            if (a == BoosterAim.Hammer) SetHint("Tap a plank to smash it. Tap Hammer again to cancel.");
+            else if (a == BoosterAim.RemoveScrew) SetHint("Tap a screw to take it off. Tap Unscrew again to cancel.");
+            else if (!R.Game.TutorialActive) SetHint(null);
         }
 
         public void SetHint(string text)
@@ -484,26 +563,12 @@ namespace ScrewClub.UI
         {
             GameController g = R.Game;
             if (g.Level == null) return;
-            if (g.Level.Challenge)
+            if (g.Moves != _shownMoves)
             {
-                int secs = Mathf.CeilToInt(g.TimeLeft);
-                if (secs != _shownSeconds)
-                {
-                    _shownSeconds = secs;
-                    _moves.text = (secs / 60) + ":" + (secs % 60).ToString("00");
-                    _moves.color = secs <= 10 ? Palette.Red : Color.white;
-                }
-                ShowStars(ScrewClub.Core.Scoring.StarsForTime(g.TimeLeft, g.Level.TimeLimitSeconds));
+                _shownMoves = g.Moves;
+                _moves.text = g.Moves.ToString();
             }
-            else
-            {
-                if (g.Moves != _shownMoves)
-                {
-                    _shownMoves = g.Moves;
-                    _moves.text = g.Moves.ToString();
-                }
-                ShowStars(ScrewClub.Core.Scoring.StarsForMoves(g.Level, g.Moves));
-            }
+            ShowStars(ScrewClub.Core.Scoring.StarsForMoves(g.Level, g.Moves));
         }
 
         private void ShowStars(int n)

@@ -110,6 +110,13 @@ namespace ScrewClub.Game
             for (int i = 0; i < s.ScrewHole.Length; i++)
             {
                 int h = s.ScrewHole[i];
+                if (h < 0)
+                {
+                    // taken off the board by the Remove Screw booster (after an Undo rebuild): kept hidden
+                    Screws[i] = ScrewView.Create(_root, i, Vector2.zero, 0, _screwMesh);
+                    Screws[i].gameObject.SetActive(false);
+                    continue;
+                }
                 Screws[i] = ScrewView.Create(_root, i, ViewUtil.V(s.Holes[h]), SurfaceZ(h), _screwMesh);
             }
             RefreshHoleSurfaces();
@@ -182,6 +189,7 @@ namespace ScrewClub.Game
             float bestD = reach;
             for (int i = 0; i < Screws.Length; i++)
             {
+                if (!Screws[i].gameObject.activeSelf) continue;
                 float d = Vector2.Distance(world, Screws[i].Position);
                 if (d < bestD) { bestD = d; best = i; }
             }
@@ -202,6 +210,22 @@ namespace ScrewClub.Game
             return best;
         }
 
+        /// <summary>The top plank under a board point (Hammer booster), or -1.</summary>
+        public int PlankAt(Vector2 world)
+        {
+            if (_state == null) return -1;
+            var p = new Pt((long)Mathf.Round(world.x * 1000), (long)Mathf.Round(world.y * 1000));
+            int best = -1, bestLayer = int.MinValue;
+            for (int i = 0; i < _state.Planks.Length; i++)
+            {
+                if (_state.Planks[i].Fallen) continue;
+                if (!_state.PlankNear(i, p, Rules.PlankHalfWidth + 120)) continue;
+                int layer = _state.Level.Planks[i].Layer;
+                if (layer > bestLayer) { bestLayer = layer; best = i; }
+            }
+            return best;
+        }
+
         public void ShowUsable(ICollection<int> usable)
         {
             for (int i = 0; i < Holes.Length; i++) Holes[i].SetUsable(usable != null && usable.Contains(i));
@@ -216,6 +240,12 @@ namespace ScrewClub.Game
         public Vector3 HoleWorld(int hole)
         {
             return transform.TransformPoint(Holes[hole].transform.localPosition);
+        }
+
+        /// <summary>A point on the board (grid units, as in the level files) at height z, in world space.</summary>
+        public Vector3 BoardToWorld(Vector2 p, float z)
+        {
+            return transform.TransformPoint(new Vector3(p.x, p.y, z));
         }
     }
 }

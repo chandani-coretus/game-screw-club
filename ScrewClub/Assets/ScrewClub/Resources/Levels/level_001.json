@@ -3,7 +3,7 @@
   "id": 1,
   "chapter": 1,
   "name": "First Twist",
-  "challenge": false,
+  "hard": false,
   "tutorial": true,
   "holes": [[1, 6], [5, 6], [3, 1]],
   "planks": [
