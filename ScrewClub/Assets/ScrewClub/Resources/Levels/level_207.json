@@ -1,0 +1,98 @@
+{
+  "format": 1,
+  "id": 207,
+  "chapter": 7,
+  "name": "Little Maple",
+  "hard": false,
+  "holes": [[2, 5], [5, 2], [4, 0], [4, 2], [2, 3], [2, 1], [1, 1], [0, 5], [2, 0], [5, 0], [1, 5]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 2,
+      "path": [[2, 5], [5, 2]],
+      "holes": [[2, 5], [5, 2]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 5,
+      "path": [[4, 0], [4, 2]],
+      "holes": [[4, 0], [4, 2]]
+    },
+    {
+      "kind": "L",
+      "layer": 1,
+      "tone": 3,
+      "path": [[2, 3], [2, 1], [1, 1]],
+      "holes": [[2, 3], [2, 1], [1, 1]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 1,
+      "path": [[0, 5], [2, 5]],
+      "holes": [[0, 5], [2, 5]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 3,
+      "path": [[2, 0], [5, 0]],
+      "holes": [[2, 0], [4, 0], [5, 0]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "locked",
+      "key": 2
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "rusty"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "rusty"
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 7,
+      "kind": "normal"
+    },
+    {
+      "hole": 9,
+      "kind": "normal"
+    }
+  ],
+  "solution": {
+    "moves": 12,
+    "path": [[2, 2], [3, 8], [4, 4], [7, 3], [2, 7], [8, 10], [4, 2], [6, 8], [5, 6], [0, 5], [1, 4], [9, 0]],
+    "states": 10254,
+    "exhaustive": true,
+    "deadEndShare": 0.058
+  },
+  "difficulty": 6.2,
+  "stars": {
+    "three": 16,
+    "two": 26
+  },
+  "frame": [-0.5, -3.5, 5.5, 5.5],
+  "source": "generated (seed 4004), Phase 4"
+}

@@ -1,5 +1,6 @@
 // Screw Club - runs one level: taps, moves, animations, tutorial hand and swing guide, stuck check, win.
 // Every 10th level is a hard level: a harder puzzle with bigger rewards, no timer (Phase 2, new brief).
+// Phase 4: locked screws (their key lies on a plank), rusty screws (tap once to loosen, one move) and chained planks.
 // The rules themselves live in ScrewClub.Core (plain C#); this class only connects them to the screen.
 
 using System.Collections.Generic;
@@ -54,7 +55,9 @@ namespace ScrewClub.Game
         public bool UsedUndo { get; private set; }            // for the "win without Undo" mission
         public event System.Action AimChanged;
         private System.Action _aimDone;
-        private int[] _hintMove;                              // [fromHole, toHole] while a hint is shown
+        private int[] _hintMove;                              // [fromHole, toHole] while a hint is shown ([h, h]: loosen)
+        private float _tipUntil;                              // Phase 4: the level's tip shows until then
+        private bool _lockToastShown;
         private bool _hintSearching;
         private int _hintToken;
         private int[] _hintAnswer;
@@ -100,6 +103,8 @@ namespace ScrewClub.Game
             _history.Clear();
             UsedUndo = false;
             ClearBoosterState();
+            _lockToastShown = false;
+            _tipUntil = string.IsNullOrEmpty(level.Tip) ? 0 : Time.unscaledTime + 6f;
             lock (_stuckLock) { _stuckToken++; _stuckAnswerToken = -1; }
             _board.Build(State);
             R.Camera.Fit(_board.Frame, R.UI.TopReservedPx, R.UI.BottomReservedPx);
@@ -121,6 +126,11 @@ namespace ScrewClub.Game
                 sb.Append(' ').Append(i).Append(':').Append(Mathf.RoundToInt(p.x)).Append(',').Append(Mathf.RoundToInt(Screen.height - p.y));
             }
             Debug.Log(sb.ToString());
+            var sp = new System.Text.StringBuilder();
+            for (int i = 0; i < Level.Screws.Length; i++)
+                if (Level.Screws[i].Kind != "normal") sp.Append(' ').Append(Level.Screws[i].Kind).Append('@').Append(Level.Screws[i].Hole);
+            foreach (int[] c in Level.Chains) sp.Append(" chain ").Append(c[0]).Append('-').Append(c[1]);
+            if (sp.Length > 0) Debug.Log("Screw Club test: level " + Level.Id + " specials" + sp);
             if (_board.Screws != null && _board.Screws.Length > 0 && _board.Screws[0] != null)
                 Debug.Log("Screw Club test: screw look " + _board.Screws[0].DescribeLook());
         }
@@ -207,6 +217,8 @@ namespace ScrewClub.Game
             if (TutorialActive && !TutorialAllowsScrew(screw)) { R.UI.Hand.Nudge(); return; }
             if (_selected == screw) { Deselect(true); return; }
             if (_selected >= 0) Deselect(false);
+            if (State.OnBoard(screw) && State.IsLocked(screw)) { LockedTap(screw); return; }
+            if (State.CanLoosen(screw)) { DoLoosen(screw); return; }
             if (!State.CanLift(screw)) return;
             _selected = screw;
             ScrewView v = _board.Screws[screw];
@@ -257,6 +269,86 @@ namespace ScrewClub.Game
             UpdateTutorial();
         }
 
+        // ------------------------------------------------------------------ Phase 4: locks and rust
+
+        private void LockedTap(int screw)
+        {
+            _board.Screws[screw].RattleLock();
+            R.Audio.Play("sfx_tap_blocked", 0.8f, 1.15f);
+            R.Haptics.Play(Haptic.Light);
+            if (!_lockToastShown) { _lockToastShown = true; R.UI.Toast("Locked! Drop the plank with the key to open it"); }
+            Transform key = _board.KeyOn(Level.Screws[screw].KeyPlank);
+            if (key != null) Fx.Sparks(key.position, 6);   // a glint on the key shows where it is
+        }
+
+        /// <summary>First tap on a rusty screw: it is loosened where it is. That counts as a move (and can be undone).</summary>
+        private void DoLoosen(int screw)
+        {
+            PuzzleState before = State.Clone();
+            MoveResult r = State.Loosen(screw);
+            if (r == null) return;
+            _history.Add(before);
+            if (_history.Count > 50) _history.RemoveAt(0);
+            _hintMove = null;
+            _inputLockUntil = Time.unscaledTime + 0.35f;
+            ScrewView v = _board.Screws[screw];
+            R.Audio.Play("sfx_creak", 0.9f, 1.25f);
+            R.Haptics.Play(Haptic.Medium);
+            Vector3 at = v.transform.position;
+            Fx.Dust(at, 10, 0.25f);   // rust flakes
+            v.Loosen(delegate
+            {
+                if (State == null) return;
+                R.Audio.Play("sfx_screw_out", 0.6f, 1.2f);
+                Fx.Sparks(v.transform.position, 6);
+            });
+            if (Debug.isDebugBuild) Debug.Log("Screw Club test: loosen screw " + screw + " in hole " + r.FromHole + " level " + Level.Id + " moves " + State.Moves);
+            UpdateTutorial();
+            QueueStuckCheck();
+        }
+
+        /// <summary>The key's plank fell: the key flies from it to its padlock, which then drops open.</summary>
+        private void FlyKeys(MoveResult r)
+        {
+            foreach (int sc in r.Unlocked)
+            {
+                int screw = sc;
+                ScrewView sv = _board.Screws[screw];
+                Transform key = _board.KeyOn(Level.Screws[screw].KeyPlank);
+                Vector3 from = key != null ? key.position : sv.PadlockWorld + new Vector3(0, 1f, -0.5f);
+                Quaternion rot = key != null ? key.rotation : Quaternion.identity;
+                if (key != null) _board.Planks[Level.Screws[screw].KeyPlank].HideKey();
+                Transform fly = null;
+                if (key != null)
+                {
+                    fly = Object.Instantiate(key.gameObject, _board.transform).transform;
+                    fly.gameObject.SetActive(true);
+                    fly.position = from;
+                    fly.rotation = rot;
+                }
+                R.Audio.Play("sfx_combo", 0.55f, 1.4f);
+                Transform f = fly;
+                Tween.Run(0.5f, delegate (float t)
+                {
+                    if (f == null || sv == null) return;
+                    Vector3 to = sv.PadlockWorld;
+                    Vector3 p = Vector3.Lerp(from, to, t) + new Vector3(0, 0, -0.9f * Mathf.Sin(t * Mathf.PI)); // arcs towards the camera
+                    f.position = p;
+                    f.rotation = rot * Quaternion.Euler(0, 0, 540f * t);
+                    f.localScale = Vector3.one * (1 + 0.5f * Mathf.Sin(t * Mathf.PI));
+                }, Ease.InOutQuad, delegate
+                {
+                    if (f != null) Destroy(f.gameObject);
+                    if (sv == null) return;
+                    sv.Unlock();
+                    Fx.Sparks(sv.transform.position, 14);
+                    R.Audio.Play("sfx_screw_out", 0.9f, 1.35f);
+                    R.Haptics.Play(Haptic.Light);
+                    if (Debug.isDebugBuild) Debug.Log("Screw Club test: unlocked screw " + screw + " level " + Level.Id);
+                }, this, false);
+            }
+        }
+
         // ------------------------------------------------------------------ a move
 
         private void DoMove(int screw, int hole)
@@ -293,6 +385,7 @@ namespace ScrewClub.Game
         /// <summary>Planks swing and fall as the rules decided (after a move or a booster); then the win or stuck check.</summary>
         private void React(MoveResult r, Vector3 at)
         {
+            if (r.Unlocked.Count > 0) FlyKeys(r);
             if (r.Swings.Count > 0) R.Audio.Play("sfx_creak", 0.7f, Random.Range(0.9f, 1.1f));
             foreach (PlankSwing sw in r.Swings)
             {
@@ -450,21 +543,54 @@ namespace ScrewClub.Game
             _hintSearching = true;
             _hintAnswered = false;
             _hintDone = done;
-            PuzzleState copy = State.Clone();
             int token = ++_hintToken;
+            // Still on the level's saved best solution (at the start, or after following it)? Then its next move is a
+            // shortest way on: no search needed. This makes a Hint instant on big levels (Phase 3 test: ~7 s on level 30).
+            int[] saved = SavedSolutionNext(State);
+            if (saved != null)
+            {
+                lock (_stuckLock) { _hintAnswer = saved; _hintRanOut = false; _hintAnswered = true; }
+                return;
+            }
+            PuzzleState copy = State.Clone();
             ThreadPool.QueueUserWorkItem(delegate
             {
                 int[] m = null;
                 bool ranOut = false;
                 try
                 {
-                    SolveResult r = Solver.Solve(copy, 250000, false);
+                    // the shortest line if it is found quickly; on big levels any winning line (depth first, cheap)
+                    SolveResult r = Solver.Solve(copy, 40000, false);
                     if (r.Solvable && r.Path.Count > 0) m = r.Path[0];
-                    else ranOut = r.HitLimit;
+                    else if (r.HitLimit)
+                    {
+                        m = Solver.FirstMoveOfAnyWin(copy, 250000);
+                        ranOut = m == null; // unsure: the stuck check says separately when no win is left
+                    }
                 }
                 catch (System.Exception) { m = null; ranOut = true; }
                 lock (_stuckLock) { if (token == _hintToken) { _hintAnswer = m; _hintRanOut = ranOut; _hintAnswered = true; } }
             });
+        }
+
+        /// <summary>
+        /// If this position is one the level's saved shortest solution passes through, the solution's next move; else null.
+        /// Only positions with the original holes (no Extra Hole) and no removed screws can match.
+        /// </summary>
+        private int[] SavedSolutionNext(PuzzleState now)
+        {
+            if (Level.Solution == null || Level.Solution.Path == null || Level.Solution.Path.Count == 0) return null;
+            if (now.Holes.Length != Level.Holes.Length) return null;
+            string key = now.Key();
+            PuzzleState s = PuzzleState.FromLevel(Level);
+            List<int[]> path = Level.Solution.Path;
+            for (int k = 0; k < path.Count; k++)
+            {
+                if (s.Key() == key) return path[k];
+                int sc = s.ScrewAt(path[k][0]);
+                if (sc < 0 || s.ApplyAction(sc, path[k][1]) == null) return null;
+            }
+            return null;
         }
 
         private void FinishHint()
@@ -637,12 +763,18 @@ namespace ScrewClub.Game
             if (!TutorialActive && _hintMove != null && Phase == PlayPhase.Playing && Aim == BoosterAim.None)
             {
                 // Hint booster: the hand points at the screw, then (once it is lifted) at the hole
-                bool liftedHinted = _selected >= 0 && State.ScrewHole[_selected] == _hintMove[0];
+                // a loosening hint ([h, h]) points at the rusty screw: one tap there loosens it
+                bool liftedHinted = _selected >= 0 && State.ScrewHole[_selected] == _hintMove[0] && _hintMove[0] != _hintMove[1];
                 R.UI.Hand.PointAt(_board.HoleWorld(liftedHinted ? _hintMove[1] : _hintMove[0]), 0.1f);
                 return;
             }
             int[] m = TutorialMove();
-            if (m == null || Phase != PlayPhase.Playing) { R.UI.Hand.Hide(); R.UI.SetHint(null); return; }
+            if (m == null || Phase != PlayPhase.Playing)
+            {
+                R.UI.Hand.Hide();
+                R.UI.SetHint(Phase == PlayPhase.Playing && Time.unscaledTime < _tipUntil ? Level.Tip : null);
+                return;
+            }
             bool lifted = _selected >= 0;
             int targetHole = lifted ? m[1] : m[0];
             R.UI.Hand.PointAt(_board.HoleWorld(targetHole), lifted ? 0.15f : 0.4f);
@@ -705,6 +837,7 @@ namespace ScrewClub.Game
             if (Phase != PlayPhase.Playing || State == null) return;
 
             if (_hintSearching) FinishHint();
+            if (_tipUntil > 0 && Time.unscaledTime >= _tipUntil) { _tipUntil = 0; UpdateTutorial(); }
 
             if (_undoWhenSettled != null && !Paused && !AnythingMoving())
             {

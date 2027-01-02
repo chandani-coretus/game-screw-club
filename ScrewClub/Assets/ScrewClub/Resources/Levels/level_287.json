@@ -1,0 +1,137 @@
+{
+  "format": 1,
+  "id": 287,
+  "chapter": 10,
+  "name": "Lathe and Chisel",
+  "hard": false,
+  "holes": [
+    [5, 6],
+    [5, 4],
+    [4, 4],
+    [2, 5],
+    [4, 5],
+    [3, 7],
+    [0, 0],
+    [0, 1],
+    [0, 4],
+    [4, 0],
+    [4, 2],
+    [1, 3],
+    [2, 2]
+  ],
+  "planks": [
+    {
+      "kind": "L",
+      "layer": 0,
+      "tone": 2,
+      "path": [[5, 6], [5, 4], [4, 4]],
+      "holes": [[5, 6], [5, 4], [4, 4]]
+    },
+    {
+      "kind": "triangle",
+      "layer": 1,
+      "tone": 1,
+      "closed": true,
+      "path": [[2, 5], [4, 5], [3, 7]],
+      "holes": [[2, 5], [4, 5], [3, 7]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 5,
+      "path": [[0, 0], [0, 4]],
+      "holes": [[0, 0], [0, 1], [0, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 3,
+      "tone": 0,
+      "path": [[4, 0], [4, 2]],
+      "holes": [[4, 0], [4, 2]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 1,
+      "path": [[0, 4], [2, 2]],
+      "holes": [[0, 4], [1, 3], [2, 2]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "locked",
+      "key": 2
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 7,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "rusty"
+    },
+    {
+      "hole": 9,
+      "kind": "normal"
+    },
+    {
+      "hole": 10,
+      "kind": "normal"
+    },
+    {
+      "hole": 12,
+      "kind": "rusty"
+    }
+  ],
+  "chains": [[3, 4]],
+  "solution": {
+    "moves": 14,
+    "path": [
+      [3, 11],
+      [4, 5],
+      [11, 3],
+      [8, 8],
+      [8, 4],
+      [6, 11],
+      [7, 8],
+      [0, 6],
+      [1, 7],
+      [2, 0],
+      [10, 1],
+      [9, 2],
+      [12, 12],
+      [12, 10]
+    ],
+    "states": 10747,
+    "exhaustive": true,
+    "deadEndShare": 0.06
+  },
+  "difficulty": 7.5,
+  "stars": {
+    "three": 18,
+    "two": 30
+  },
+  "frame": [-1.293, -4.5, 5.744, 7.5],
+  "source": "generated (seed 4004), Phase 4"
+}

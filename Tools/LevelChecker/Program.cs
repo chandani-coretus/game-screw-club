@@ -72,6 +72,7 @@ namespace ScrewClub.Tools
             public double Difficulty, Dead;
             public bool Hard, Pass;
             public string Shapes = "";
+            public string Specials = "";
             public string Notes = "";
             public string File = "";
         }
@@ -102,7 +103,7 @@ namespace ScrewClub.Tools
                 catch (Exception e) { row.Notes = "Cannot read file: " + e.Message; failures++; Console.WriteLine(row.File + ": FAIL " + row.Notes); continue; }
 
                 row.Id = L.Id; row.Chapter = L.Chapter; row.Planks = L.Planks.Length; row.Screws = L.Screws.Length;
-                row.Holes = L.Holes.Length; row.Layers = L.MaxLayer + 1; row.Hard = L.Hard; row.Shapes = ShapeList(L);
+                row.Holes = L.Holes.Length; row.Layers = L.MaxLayer + 1; row.Hard = L.Hard; row.Shapes = ShapeList(L); row.Specials = SpecialList(L);
 
                 string expectedName = "level_" + L.Id.ToString("000") + ".json";
                 if (row.File != expectedName) notes.Add("file name should be " + expectedName);
@@ -202,13 +203,22 @@ namespace ScrewClub.Tools
                     if (m != null)
                     {
                         int screw = st.ScrewAt(m[0]);
-                        if (screw < 0 || st.ApplyMove(screw, m[1]) == null) break;
+                        if (screw < 0 || st.ApplyAction(screw, m[1]) == null) break;
                     }
                     if (n > 0) sb.Append(',');
                     sb.Append("{\"move\":").Append(m == null ? "null" : "[" + m[0] + "," + m[1] + "]").Append(",\"holes\":[");
                     for (int h = 0; h < st.Holes.Length; h++) sb.Append(h > 0 ? "," : "").Append('[').Append(N(st.Holes[h].X)).Append(',').Append(N(st.Holes[h].Y)).Append(']');
                     sb.Append("],\"screws\":[");
                     for (int k = 0; k < st.ScrewHole.Length; k++) sb.Append(k > 0 ? "," : "").Append(st.ScrewHole[k]);
+                    // Phase 4: each screw's state now (n normal, L locked, R tight rusty), planks carrying a key, chains
+                    sb.Append("],\"kinds\":\"");
+                    for (int k = 0; k < st.ScrewHole.Length; k++) sb.Append(!st.OnBoard(k) ? 'x' : st.IsLocked(k) ? 'L' : st.IsTightRusty(k) ? 'R' : 'n');
+                    sb.Append("\",\"keys\":[");
+                    bool firstKey = true;
+                    foreach (ScrewDef sd in L.Screws)
+                        if (sd.IsLocked && sd.KeyPlank >= 0 && !st.Planks[sd.KeyPlank].Fallen) { sb.Append(firstKey ? "" : ",").Append(sd.KeyPlank); firstKey = false; }
+                    sb.Append("],\"chains\":[");
+                    for (int k = 0; k < L.Chains.Count; k++) sb.Append(k > 0 ? "," : "").Append('[').Append(L.Chains[k][0]).Append(',').Append(L.Chains[k][1]).Append(']');
                     sb.Append("],\"planks\":[");
                     bool first = true;
                     for (int i = 0; i < st.Planks.Length; i++)
@@ -258,6 +268,18 @@ namespace ScrewClub.Tools
             return failed == 0 ? 0 : 1;
         }
 
+        /// <summary>Phase 4 pieces in the level, e.g. "1 lock, 2 rusty, 1 chain" (empty when there are none).</summary>
+        public static string SpecialList(LevelDef L)
+        {
+            int locks = 0, rusty = 0;
+            foreach (ScrewDef s in L.Screws) { if (s.IsLocked) locks++; if (s.IsRusty) rusty++; }
+            var parts = new List<string>();
+            if (locks > 0) parts.Add(locks + (locks == 1 ? " lock" : " locks"));
+            if (rusty > 0) parts.Add(rusty + " rusty");
+            if (L.Chains.Count > 0) parts.Add(L.Chains.Count + (L.Chains.Count == 1 ? " chain" : " chains"));
+            return string.Join(", ", parts.ToArray());
+        }
+
         /// <summary>Plank shapes in the level, e.g. "4 bar, 1 L, 1 triangle".</summary>
         public static string ShapeList(LevelDef L)
         {
@@ -281,7 +303,7 @@ namespace ScrewClub.Tools
             {
                 int screw = s.ScrewAt(m[0]);
                 if (screw < 0) return null;
-                if (s.ApplyMove(screw, m[1]) == null) return null;
+                if (s.ApplyAction(screw, m[1]) == null) return null;
                 sb.Append(s.Key()).Append('/');
             }
             return s.IsWon ? sb.ToString() : null;
@@ -298,9 +320,15 @@ namespace ScrewClub.Tools
                 return x + ":" + (p.Y - minY);
             };
             var holes = new List<string>();
-            var screwHoles = new HashSet<int>();
-            foreach (ScrewDef s in L.Screws) screwHoles.Add(s.Hole);
-            for (int i = 0; i < L.Holes.Length; i++) holes.Add(P(L.Holes[i]) + (screwHoles.Contains(i) ? "s" : ""));
+            var screwAt = new Dictionary<int, ScrewDef>();
+            foreach (ScrewDef s in L.Screws) screwAt[s.Hole] = s;
+            for (int i = 0; i < L.Holes.Length; i++)
+            {
+                ScrewDef sd;
+                string tag = "";
+                if (screwAt.TryGetValue(i, out sd)) tag = sd.IsLocked ? "k" : sd.IsRusty ? "r" : "s";
+                holes.Add(P(L.Holes[i]) + tag);
+            }
             holes.Sort(StringComparer.Ordinal);
             var planks = new List<string>();
             foreach (PlankDef p in L.Planks)
@@ -314,14 +342,31 @@ namespace ScrewClub.Tools
                 planks.Add(p.Kind + "/" + p.Layer + "/" + string.Join(",", pts.ToArray()) + "/" + string.Join(",", hs.ToArray()));
             }
             planks.Sort(StringComparer.Ordinal);
-            return string.Join(";", holes.ToArray()) + "#" + string.Join(";", planks.ToArray());
+            // Phase 4: which planks carry keys and which are chained (as plank shapes, so the order in the file does not matter)
+            var extra = new List<string>();
+            foreach (ScrewDef s in L.Screws) if (s.IsLocked && s.KeyPlank >= 0 && s.KeyPlank < L.Planks.Length) extra.Add("key@" + PlankSig(L.Planks[s.KeyPlank], P));
+            foreach (int[] c in L.Chains)
+            {
+                string a = PlankSig(L.Planks[c[0]], P), b = PlankSig(L.Planks[c[1]], P);
+                extra.Add("chain@" + (string.CompareOrdinal(a, b) < 0 ? a + "+" + b : b + "+" + a));
+            }
+            extra.Sort(StringComparer.Ordinal);
+            return string.Join(";", holes.ToArray()) + "#" + string.Join(";", planks.ToArray()) + (extra.Count > 0 ? "#" + string.Join(";", extra.ToArray()) : "");
+        }
+
+        private static string PlankSig(PlankDef p, Func<Pt, string> P)
+        {
+            var pts = new List<string>();
+            foreach (Pt q in p.Path) pts.Add(P(q));
+            pts.Sort(StringComparer.Ordinal);
+            return p.Layer + "/" + string.Join(",", pts.ToArray());
         }
 
         private static void WriteReport(List<Row> rows, string docsDir)
         {
             Directory.CreateDirectory(docsDir);
             var csv = new StringBuilder();
-            csv.Append("level,chapter,type,shapes,planks,screws,holes,layers,moves,difficulty,dead_end_share,states,result,notes\n");
+            csv.Append("level,chapter,type,shapes,special,planks,screws,holes,layers,moves,difficulty,dead_end_share,states,result,notes\n");
             var md = new StringBuilder();
             md.Append("# Screw Club - Level Report\n\n");
             md.Append("Made by the automatic level checker (`Tools/LevelChecker`), which uses the same rule code as the game.\n");
@@ -332,16 +377,17 @@ namespace ScrewClub.Tools
             md.Append("**Result: " + pass + " of " + rows.Count + " levels pass.**\n\n");
             md.Append("Difficulty is 1 (very easy) to 10 (very hard). \"Dead ends\" is the share of reachable positions from which the level can no longer be won (the player would need to restart or undo). ");
             md.Append("Every 10th level is a hard level (no timer, 2.5 times the coins and logs). No level uses both colours of a colour-blind look-alike pair (blue/purple, natural/green), and planks that lie on each other never share a colour.\n\n");
-            md.Append("| Level | Chapter | Type | Shapes | Planks | Screws | Layers | Moves | Difficulty | Dead ends | Result | Notes |\n");
-            md.Append("|---:|---:|---|---|---:|---:|---:|---:|---:|---:|---|---|\n");
+            md.Append("Phase 4 pieces: a **lock** opens when the plank carrying its key falls, a **rusty** screw must be loosened first (one move), **chained** planks fall together. Loosening counts in Moves.\n\n");
+            md.Append("| Level | Chapter | Type | Shapes | Special | Planks | Screws | Layers | Moves | Difficulty | Dead ends | Result | Notes |\n");
+            md.Append("|---:|---:|---|---|---|---:|---:|---:|---:|---:|---:|---|---|\n");
             foreach (Row r in rows)
             {
                 string type = r.Hard ? "Hard" : (r.Id <= 3 ? "Tutorial" : "Normal");
-                csv.Append(string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},\"{3}\",{4},{5},{6},{7},{8},{9:0.0},{10:0.000},{11},{12},\"{13}\"\n",
-                    r.Id, r.Chapter, type, r.Shapes, r.Planks, r.Screws, r.Holes, r.Layers, r.Moves, r.Difficulty, r.Dead, r.States, r.Pass ? "PASS" : "FAIL", r.Notes.Replace("\"", "'")));
-                md.Append(string.Format(CultureInfo.InvariantCulture, "| {0} | {1} | {2} | {3} | {4} | {5} | {6} | {7} | {8:0.0} | {9:0%} | {10} | {11} |\n",
+                csv.Append(string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},\"{3}\",\"{14}\",{4},{5},{6},{7},{8},{9:0.0},{10:0.000},{11},{12},\"{13}\"\n",
+                    r.Id, r.Chapter, type, r.Shapes, r.Planks, r.Screws, r.Holes, r.Layers, r.Moves, r.Difficulty, r.Dead, r.States, r.Pass ? "PASS" : "FAIL", r.Notes.Replace("\"", "'"), r.Specials));
+                md.Append(string.Format(CultureInfo.InvariantCulture, "| {0} | {1} | {2} | {3} | {12} | {4} | {5} | {6} | {7} | {8:0.0} | {9:0%} | {10} | {11} |\n",
                     r.Id, r.Chapter, type, r.Shapes, r.Planks, r.Screws, r.Layers, r.Moves, r.Difficulty, r.Dead,
-                    r.Pass ? "PASS" : "**FAIL**", r.Notes));
+                    r.Pass ? "PASS" : "**FAIL**", r.Notes, r.Specials == "" ? "-" : r.Specials));
             }
             File.WriteAllText(Path.Combine(docsDir, "LevelReport.csv"), csv.ToString());
             File.WriteAllText(Path.Combine(docsDir, "LevelReport.md"), md.ToString());

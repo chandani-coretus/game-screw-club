@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "id": 53,
+  "chapter": 2,
+  "name": "Bark Corner",
+  "hard": false,
+  "holes": [[1, 2], [0, 4], [1, 5], [2, 5], [5, 5], [2, 0], [5, 0], [2, 3], [3, 1], [5, 1], [4, 3]],
+  "planks": [
+    {
+      "kind": "L",
+      "layer": 0,
+      "tone": 4,
+      "path": [[1, 2], [1, 4], [0, 4]],
+      "holes": [[1, 2], [0, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 3,
+      "path": [[1, 5], [5, 5]],
+      "holes": [[1, 5], [2, 5], [5, 5]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 1,
+      "path": [[2, 0], [5, 0]],
+      "holes": [[2, 0], [5, 0]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 5,
+      "path": [[2, 3], [2, 5]],
+      "holes": [[2, 3], [2, 5]]
+    },
+    {
+      "kind": "triangle",
+      "layer": 1,
+      "tone": 3,
+      "closed": true,
+      "path": [[3, 1], [5, 1], [4, 3]],
+      "holes": [[3, 1], [5, 1], [4, 3]]
+    }
+  ],
+  "screws": [0, 1, 3, 4, 5, 6, 7, 8, 10],
+  "solution": {
+    "moves": 10,
+    "path": [[0, 9], [1, 0], [3, 1], [4, 2], [5, 3], [6, 4], [7, 5], [8, 6], [10, 7], [9, 10]],
+    "states": 13060,
+    "exhaustive": true,
+    "deadEndShare": 0.034
+  },
+  "difficulty": 5.3,
+  "stars": {
+    "three": 13,
+    "two": 22
+  },
+  "frame": [-1.425, -3.5, 6.647, 6.5],
+  "source": "generated (seed 4004), Phase 4"
+}

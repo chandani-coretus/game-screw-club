@@ -1,0 +1,103 @@
+{
+  "format": 1,
+  "id": 258,
+  "chapter": 9,
+  "name": "Hedge Mix",
+  "hard": false,
+  "holes": [[4, 4], [3, 5], [2, 4], [0, 0], [2, 0], [1, 0], [3, 0], [2, 6], [5, 6], [2, 1], [4, 1], [5, 1]],
+  "planks": [
+    {
+      "kind": "ring",
+      "layer": 1,
+      "tone": 5,
+      "closed": true,
+      "path": [[4, 4], [3.866, 4.5], [3.5, 4.866], [3, 5], [2.5, 4.866], [2.134, 4.5], [2, 4], [2.134, 3.5], [2.5, 3.134], [3, 3], [3.5, 3.134], [3.866, 3.5]],
+      "holes": [[4, 4], [3, 5], [2, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 4,
+      "path": [[0, 0], [2, 0]],
+      "holes": [[0, 0], [2, 0]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 3,
+      "path": [[1, 0], [3, 0]],
+      "holes": [[1, 0], [2, 0], [3, 0]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 1,
+      "path": [[2, 6], [5, 6]],
+      "holes": [[2, 6], [5, 6]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 1,
+      "path": [[2, 1], [5, 1]],
+      "holes": [[2, 1], [4, 1], [5, 1]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "rusty"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 7,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "normal"
+    },
+    {
+      "hole": 9,
+      "kind": "normal"
+    },
+    {
+      "hole": 10,
+      "kind": "normal"
+    },
+    {
+      "hole": 11,
+      "kind": "normal"
+    }
+  ],
+  "chains": [[2, 4]],
+  "solution": {
+    "moves": 12,
+    "path": [[3, 3], [3, 2], [4, 3], [0, 4], [1, 5], [2, 0], [7, 1], [8, 2], [10, 7], [11, 8], [6, 11], [9, 10]],
+    "states": 7606,
+    "exhaustive": true,
+    "deadEndShare": 0.274
+  },
+  "difficulty": 7.4,
+  "stars": {
+    "three": 16,
+    "two": 26
+  },
+  "frame": [-0.5, -2.5, 5.5, 6.5],
+  "source": "generated (seed 4004), Phase 4"
+}

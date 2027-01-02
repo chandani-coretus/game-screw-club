@@ -1,0 +1,95 @@
+{
+  "format": 1,
+  "id": 184,
+  "chapter": 7,
+  "name": "Syrup Trouble",
+  "hard": false,
+  "holes": [[1, 5], [3, 7], [3, 5], [5, 7], [2, 5], [4, 5], [2, 2], [5, 2], [0, 2], [1, 0]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 0,
+      "path": [[1, 5], [3, 7]],
+      "holes": [[1, 5], [3, 7]]
+    },
+    {
+      "kind": "L",
+      "layer": 1,
+      "tone": 5,
+      "path": [[3, 5], [3, 7], [5, 7]],
+      "holes": [[3, 5], [3, 7], [5, 7]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 1,
+      "path": [[2, 5], [4, 5]],
+      "holes": [[2, 5], [3, 5], [4, 5]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 4,
+      "path": [[2, 2], [5, 2]],
+      "holes": [[2, 2], [5, 2]]
+    },
+    {
+      "kind": "triangle",
+      "layer": 2,
+      "tone": 0,
+      "closed": true,
+      "path": [[2, 2], [0, 2], [1, 0]],
+      "holes": [[2, 2], [0, 2], [1, 0]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 1,
+      "kind": "rusty"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "locked",
+      "key": 0
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 7,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "rusty"
+    }
+  ],
+  "solution": {
+    "moves": 11,
+    "path": [[1, 1], [6, 2], [7, 6], [8, 8], [8, 7], [0, 8], [1, 9], [3, 0], [4, 1], [2, 3], [5, 2]],
+    "states": 7305,
+    "exhaustive": true,
+    "deadEndShare": 0.036
+  },
+  "difficulty": 5.8,
+  "stars": {
+    "three": 14,
+    "two": 24
+  },
+  "frame": [-1.564, -2.5, 6.325, 7.5],
+  "source": "generated (seed 4004), Phase 4"
+}

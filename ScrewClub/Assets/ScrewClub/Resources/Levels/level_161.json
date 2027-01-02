@@ -1,0 +1,54 @@
+{
+  "format": 1,
+  "id": 161,
+  "chapter": 6,
+  "name": "Loose Anchor",
+  "hard": false,
+  "holes": [[0, 2], [1, 2], [4, 2], [2, 3], [5, 0], [1, 1], [1, 4], [1, 6], [2, 5], [3, 4]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 0,
+      "path": [[0, 2], [4, 2]],
+      "holes": [[0, 2], [1, 2], [4, 2]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 4,
+      "path": [[2, 3], [5, 0]],
+      "holes": [[2, 3], [5, 0]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 5,
+      "path": [[1, 1], [1, 4]],
+      "holes": [[1, 1], [1, 2], [1, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 1,
+      "path": [[1, 6], [3, 4]],
+      "holes": [[1, 6], [2, 5], [3, 4]]
+    }
+  ],
+  "screws": [0, 1, 2, 3, 4, 5, 7, 9],
+  "chains": [[0, 1]],
+  "solution": {
+    "moves": 9,
+    "path": [[1, 8], [2, 6], [3, 2], [5, 3], [0, 1], [4, 5], [8, 0], [7, 4], [9, 7]],
+    "states": 4213,
+    "exhaustive": true,
+    "deadEndShare": 0.09
+  },
+  "difficulty": 5.2,
+  "stars": {
+    "three": 12,
+    "two": 20
+  },
+  "frame": [-1.481, -4.742, 5.5, 6.5],
+  "source": "generated (seed 4004), Phase 4"
+}

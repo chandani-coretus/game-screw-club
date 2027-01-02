@@ -1,0 +1,74 @@
+{
+  "format": 1,
+  "id": 61,
+  "chapter": 3,
+  "name": "Catch Corner",
+  "hard": false,
+  "tip": "Locked screw! Drop the plank with the key to open it",
+  "holes": [[1, 1], [4, 4], [2, 2], [4, 2], [3, 4], [0, 4], [0, 6], [2, 0]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 4,
+      "path": [[1, 1], [4, 4]],
+      "holes": [[1, 1], [4, 4]]
+    },
+    {
+      "kind": "triangle",
+      "layer": 1,
+      "tone": 5,
+      "closed": true,
+      "path": [[2, 2], [4, 2], [3, 4]],
+      "holes": [[2, 2], [4, 2], [3, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 1,
+      "path": [[0, 4], [0, 6]],
+      "holes": [[0, 4], [0, 6]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "locked",
+      "key": 1
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    }
+  ],
+  "solution": {
+    "moves": 6,
+    "path": [[1, 7], [4, 1], [3, 4], [0, 2], [5, 0], [6, 3]],
+    "states": 431,
+    "exhaustive": true,
+    "deadEndShare": 0.014
+  },
+  "difficulty": 3.4,
+  "stars": {
+    "three": 8,
+    "two": 14
+  },
+  "frame": [-0.5, -3.743, 5.647, 6.5],
+  "source": "generated (seed 4004), Phase 4"
+}

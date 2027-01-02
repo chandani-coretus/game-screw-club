@@ -1,0 +1,98 @@
+{
+  "format": 1,
+  "id": 279,
+  "chapter": 10,
+  "name": "Bench Drop",
+  "hard": false,
+  "holes": [[0, 6], [2, 4], [3, 2], [4, 2], [5, 2], [3, 1], [3, 3], [0, 2], [2, 0], [1, 3], [2, 5]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 1,
+      "path": [[0, 6], [2, 4]],
+      "holes": [[0, 6], [2, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 4,
+      "path": [[3, 2], [5, 2]],
+      "holes": [[3, 2], [4, 2], [5, 2]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 0,
+      "path": [[3, 1], [3, 3]],
+      "holes": [[3, 1], [3, 3]]
+    },
+    {
+      "kind": "bar",
+      "layer": 3,
+      "tone": 5,
+      "path": [[0, 2], [2, 0]],
+      "holes": [[0, 2], [2, 0]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 1,
+      "path": [[1, 3], [3, 1]],
+      "holes": [[1, 3], [3, 1]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "locked",
+      "key": 3
+    },
+    {
+      "hole": 6,
+      "kind": "rusty"
+    },
+    {
+      "hole": 7,
+      "kind": "rusty"
+    },
+    {
+      "hole": 8,
+      "kind": "normal"
+    },
+    {
+      "hole": 9,
+      "kind": "normal"
+    }
+  ],
+  "solution": {
+    "moves": 12,
+    "path": [[0, 10], [1, 0], [6, 6], [6, 1], [3, 2], [4, 6], [2, 3], [7, 7], [7, 2], [8, 4], [5, 7], [9, 5]],
+    "states": 10674,
+    "exhaustive": true,
+    "deadEndShare": 0.03
+  },
+  "difficulty": 6.7,
+  "stars": {
+    "three": 16,
+    "two": 26
+  },
+  "frame": [-1.285, -3.328, 5.5, 6.5],
+  "source": "generated (seed 4004), Phase 4"
+}

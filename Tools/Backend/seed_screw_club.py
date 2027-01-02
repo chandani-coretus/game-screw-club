@@ -160,7 +160,7 @@ def main():
             fields["entitlement_key"] = entitlement
         put_content("products", key, fields)
 
-    # 5. levels 1-30 (one row per level file) and their published configuration; every 10th is a hard level (no timer)
+    # 5. levels 1-300 (one row per level file) and their published configuration; every 10th is a hard level (no timer)
     files = sorted(f for f in os.listdir(LEVELS_DIR) if f.startswith("level_") and f.endswith(".json"))
     for f in files:
         with open(os.path.join(LEVELS_DIR, f)) as fh:
@@ -170,7 +170,11 @@ def main():
                                     "chapter": "c%02d" % L.get("chapter", 1), "unlock_rule": {}})
         call("POST", "/games/%s/content/levels/%s/configs" % (GAME, key), {
             "config": {"hard": bool(L.get("hard")), "par_moves": L.get("solution", {}).get("moves", 0),
-                       "name": L.get("name", ""), "difficulty": L.get("difficulty", 0)},
+                       "name": L.get("name", ""), "difficulty": L.get("difficulty", 0),
+                       # Phase 4 pieces in this level (for reports; the game reads its own level files)
+                       "locks": sum(1 for sc in L["screws"] if isinstance(sc, dict) and sc.get("kind") == "locked"),
+                       "rusty": sum(1 for sc in L["screws"] if isinstance(sc, dict) and sc.get("kind") == "rusty"),
+                       "chains": len(L.get("chains", []))},
             "limits": {},
             "rewards": {"multiplier": 2.5} if L.get("hard") else {}})
 
@@ -182,7 +186,11 @@ def main():
     for i, (key, name, desc, target) in enumerate([
             ("first_plank", "First Drop", "Finish your first level", 1),
             ("tutorial_done", "Apprentice", "Finish the three tutorial levels", 3),
-            ("chapter_01", "Workshop Basics", "Finish levels 1-30", 30)]):
+            ("chapter_01", "Workshop Basics", "Finish levels 1-30", 30)] + [
+            # Phase 4: one achievement per chapter (names as on the Level Map)
+            ("chapter_%02d" % c, name, "Finish levels 1-%d" % (30 * c), 30 * c) for c, name in [
+                (2, "Pine Hollow"), (3, "Lock and Key"), (4, "Sawmill Steps"), (5, "Rusty Ridge"), (6, "Chain Bridge"),
+                (7, "Maple Grove"), (8, "Timber Falls"), (9, "Knot Garden"), (10, "Master Bench")]]):
         put_content("achievements", key, {"achievement_key": key, "name": name, "description": desc, "metric": "levels_completed",
                                           "target": target, "hidden": False, "status": "active", "sort_order": i + 1,
                                           "grants": [{"type": "currency", "code": "coins", "amount": 25}]})

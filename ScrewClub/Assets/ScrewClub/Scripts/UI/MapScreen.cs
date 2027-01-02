@@ -2,6 +2,8 @@
 // with a wooden signpost at the start of each chapter of 30 levels. Won levels show their stars, the current level
 // is green with Maple beside it, hard levels (every 10th) are red and marked HARD, and later levels are locked.
 // Any won level can be replayed from here. Development builds can open locked levels too (for testers).
+// Phase 4: 300 levels in 10 chapters. Only the chapters near the visible part of the path are built (a chapter is about
+// 250 small pictures and buttons), and they are built and removed while scrolling, so the map stays smooth.
 
 using System.Collections.Generic;
 using ScrewClub.Game;
@@ -26,7 +28,7 @@ namespace ScrewClub.UI
         // centre of the HARD tag above the button's bottom edge: the 46-high tag covers the rim, below the number
         private const float HardTagRaise = 22;
 
-        /// <summary>Chapter names. Chapter 1 is playable now; the others arrive with Phase 4's levels 31-300.</summary>
+        /// <summary>Chapter names (each chapter brings its own piece: see Tools/LevelChecker/Generator.cs, Phase4Spec).</summary>
         public static readonly string[] ChapterNames =
         {
             "The Workshop", "Pine Hollow", "Lock and Key", "Sawmill Steps", "Rusty Ridge",
@@ -39,6 +41,11 @@ namespace ScrewClub.UI
         private RectTransform _maple, _currentNode;
         private readonly List<GameObject> _built = new List<GameObject>();
         private float _shownAt;
+        // built chapters (0-based; index = chapter count for the "more to come" sign) and what they need
+        private readonly Dictionary<int, RectTransform> _chunks = new Dictionary<int, RectTransform>();
+        private RectTransform _chunk;           // the chapter being built (parent of new pictures)
+        private int _count, _current, _chapters;
+        private float _lastScrollY = float.NaN;
 
         public void Build(GameRoot root)
         {
@@ -113,8 +120,11 @@ namespace ScrewClub.UI
         {
             foreach (GameObject g in _built) if (g != null) Destroy(g);
             _built.Clear();
+            foreach (RectTransform c in _chunks.Values) if (c != null) Destroy(c.gameObject);
+            _chunks.Clear();
             _maple = null;
             _currentNode = null;
+            _lastScrollY = float.NaN;
         }
 
         /// <summary>Vertical position (from the bottom of the content) of a level's button.</summary>
@@ -131,48 +141,89 @@ namespace ScrewClub.UI
         {
             Clear();
             var d = R.Save.Data;
-            int count = R.Levels.Count;
-            int current = Mathf.Clamp(d.nextLevel, 1, Mathf.Max(1, count));
-            int chapters = Mathf.Max(1, (count + LevelsPerChapter - 1) / LevelsPerChapter);
-            float top = NodeY(Mathf.Max(1, count)) + LockedSignGap + SignHalfHeight + TopPad;
+            _count = R.Levels.Count;
+            _current = Mathf.Clamp(d.nextLevel, 1, Mathf.Max(1, _count));
+            _chapters = Mathf.Max(1, (_count + LevelsPerChapter - 1) / LevelsPerChapter);
+            float top = NodeY(Mathf.Max(1, _count)) + LockedSignGap + SignHalfHeight + TopPad;
             _content.sizeDelta = new Vector2(0, top);
-
-            // chapter signposts: one under the first level of each chapter, and a locked one for the next chapter
-            for (int c = 0; c <= chapters; c++)
-            {
-                int first = c * LevelsPerChapter + 1;
-                bool open = c < chapters;
-                float y = open ? NodeY(first) - ChapterGap * 0.62f : NodeY(Mathf.Max(1, count)) + LockedSignGap;
-                Signpost(c, first, y, open);
-            }
-
-            // path dots between neighbouring levels (screw holes, like a plank), drawn under the buttons
-            for (int id = 1; id < count; id++)
-            {
-                Vector2 a = new Vector2(NodeX(id), NodeY(id)), b = new Vector2(NodeX(id + 1), NodeY(id + 1));
-                bool chapterEnd = id % LevelsPerChapter == 0;
-                int dots = chapterEnd ? 0 : 3;
-                for (int k = 1; k <= dots; k++)
-                {
-                    Vector2 p = Vector2.Lerp(a, b, k / (float)(dots + 1));
-                    Image dot = UIKit.Image(_content, "Dot", "board_hole");
-                    Place(dot.rectTransform, p, 34, 34);
-                    dot.color = id < current ? Color.white : new Color(1, 1, 1, 0.55f);
-                    _built.Add(dot.gameObject);
-                }
-            }
-
-            for (int id = 1; id <= count; id++) Node(id, current, d.stars[id - 1]);
-            if (_maple != null) _maple.SetAsLastSibling(); // in front of every button
 
             // scroll so the current level sits a little below the middle
             Canvas.ForceUpdateCanvases();
             float viewH = _viewport.rect.height;
             float maxScroll = Mathf.Max(0, top - viewH);
-            float want = NodeY(current) - viewH * 0.42f;
+            float want = NodeY(_current) - viewH * 0.42f;
             _scroll.verticalNormalizedPosition = maxScroll > 0 ? Mathf.Clamp01(want / maxScroll) : 0;
             _scroll.velocity = Vector2.zero;
-            if (Debug.isDebugBuild) Debug.Log("Screw Club test: map shows " + count + " levels, current " + current + ", chapters " + chapters);
+            RefreshChunks();
+            if (Debug.isDebugBuild) Debug.Log("Screw Club test: map shows " + _count + " levels, current " + _current + ", chapters " + _chapters);
+        }
+
+        /// <summary>Lowest and highest content height a chapter's pictures use (its signpost up to its last level's stars).</summary>
+        private float ChunkBottom(int c)
+        {
+            if (c >= _chapters) return NodeY(Mathf.Max(1, _count)) + LockedSignGap - SignHalfHeight;
+            return NodeY(c * LevelsPerChapter + 1) - ChapterGap * 0.62f - SignHalfHeight;
+        }
+
+        private float ChunkTop(int c)
+        {
+            if (c >= _chapters) return NodeY(Mathf.Max(1, _count)) + LockedSignGap + SignHalfHeight;
+            int last = Mathf.Min(_count, (c + 1) * LevelsPerChapter);
+            return NodeY(last) + CurrentSize;
+        }
+
+        /// <summary>Builds the chapters that are on the screen (or within one screen of it) and removes the others.</summary>
+        private void RefreshChunks()
+        {
+            float viewH = _viewport.rect.height;
+            float bottom = -_content.anchoredPosition.y;     // content height at the bottom of the viewport
+            float lo = bottom - viewH, hi = bottom + 2 * viewH;
+            _lastScrollY = _content.anchoredPosition.y;
+            for (int c = 0; c <= _chapters; c++)
+            {
+                bool want = ChunkTop(c) >= lo && ChunkBottom(c) <= hi;
+                RectTransform have;
+                bool built = _chunks.TryGetValue(c, out have) && have != null;
+                if (want && !built) BuildChunk(c);
+                else if (!want && built)
+                {
+                    Destroy(have.gameObject);
+                    _chunks.Remove(c);
+                }
+            }
+            if (_maple != null) _maple.SetAsLastSibling();
+        }
+
+        private void BuildChunk(int c)
+        {
+            RectTransform chunk = UIKit.Stretch(UIKit.Rect(_content, "Chapter" + (c + 1)));
+            _chunks[c] = chunk;
+            _chunk = chunk;
+            var d = R.Save.Data;
+            int first = c * LevelsPerChapter + 1;
+            if (c >= _chapters)
+            {
+                Signpost(c, first, NodeY(Mathf.Max(1, _count)) + LockedSignGap, false);
+                _chunk = null;
+                return;
+            }
+            int last = Mathf.Min(_count, first + LevelsPerChapter - 1);
+            Signpost(c, first, NodeY(first) - ChapterGap * 0.62f, true);
+            // path dots between neighbouring levels (screw holes, like a plank), drawn under the buttons
+            for (int id = first; id < last; id++)
+            {
+                Vector2 a = new Vector2(NodeX(id), NodeY(id)), b = new Vector2(NodeX(id + 1), NodeY(id + 1));
+                for (int k = 1; k <= 3; k++)
+                {
+                    Vector2 p = Vector2.Lerp(a, b, k / 4f);
+                    Image dot = UIKit.Image(_chunk, "Dot", "board_hole");
+                    Place(dot.rectTransform, p, 34, 34);
+                    dot.color = id < _current ? Color.white : new Color(1, 1, 1, 0.55f);
+                    dot.raycastTarget = false;
+                }
+            }
+            for (int id = first; id <= last; id++) Node(id, _current, d.stars[id - 1]);
+            _chunk = null;
         }
 
         private void Place(RectTransform rt, Vector2 p, float w, float h)
@@ -185,17 +236,18 @@ namespace ScrewClub.UI
 
         private void Signpost(int chapter, int firstLevel, float y, bool open)
         {
-            Image board = UIKit.Image(_content, "Chapter" + (chapter + 1), "panel_wood");
+            Image board = UIKit.Image(_chunk != null ? (Transform)_chunk : _content, "Chapter" + (chapter + 1), "panel_wood");
             board.preserveAspect = false;
             Place(board.rectTransform, new Vector2(0, y), 620, 190);
-            _built.Add(board.gameObject);
-            string name = chapter < ChapterNames.Length ? ChapterNames[chapter] : "More to come";
-            TextMeshProUGUI t = UIKit.Text(board.rectTransform, "Title", "Chapter " + (chapter + 1) + ": " + name, 54, TextStyle.Title, Color.white);
+            bool beyond = chapter >= ChapterNames.Length;    // after the last planned chapter
+            string title = beyond ? "More levels coming soon" : "Chapter " + (chapter + 1) + ": " + ChapterNames[chapter];
+            TextMeshProUGUI t = UIKit.Text(board.rectTransform, "Title", title, 54, TextStyle.Title, Color.white);
             UIKit.Place(t.rectTransform, 0.5f, 0.5f, 0, 26, 560, 70);
             UIKit.Wrap(t, false);
             t.enableAutoSizing = true; t.fontSizeMin = 30; t.fontSizeMax = 54;
             int last = firstLevel + LevelsPerChapter - 1;
-            string sub = open ? "Levels " + firstLevel + " to " + last : "Levels " + firstLevel + " to " + last + " are coming soon";
+            string sub = open ? "Levels " + firstLevel + " to " + last
+                       : beyond ? "You have reached the end of the path, for now" : "Levels " + firstLevel + " to " + last + " are coming soon";
             TextMeshProUGUI s = UIKit.Text(board.rectTransform, "Sub", sub, 36, TextStyle.Plain, new Color32(255, 234, 196, 255));
             UIKit.Place(s.rectTransform, 0.5f, 0.5f, 0, -38, 560, 50);
             UIKit.Wrap(s, false);
@@ -217,11 +269,10 @@ namespace ScrewClub.UI
             string color = hard ? "round_red" : (isCurrent ? "round_green" : "round_wood");
             Vector2 p = new Vector2(NodeX(id), NodeY(id));
             int level = id;
-            WoodButton b = UIKit.Button(_content, "Level" + id, color, locked ? null : id.ToString(), locked ? "ic_lock" : null, size, size * 184f / 176f,
+            WoodButton b = UIKit.Button(_chunk != null ? (Transform)_chunk : _content, "Level" + id, color, locked ? null : id.ToString(), locked ? "ic_lock" : null, size, size * 184f / 176f,
                 delegate { Tapped(level, current); });
             RectTransform rt = (RectTransform)b.transform;
             Place(rt, p, size, size * 184f / 176f);
-            _built.Add(b.gameObject);
             if (b.Label != null) { b.Label.fontSizeMax = size * 0.42f; b.Label.margin = Vector4.zero; }
             if (locked)
             {
@@ -248,10 +299,9 @@ namespace ScrewClub.UI
             if (isCurrent)
             {
                 _currentNode = rt;
-                Image maple = UIKit.Image(_content, "Maple", "mascot_maple");
+                Image maple = UIKit.Image(_chunk != null ? (Transform)_chunk : _content, "Maple", "mascot_maple");
                 _maple = maple.rectTransform;
                 Place(_maple, p + new Vector2(MapleSide(id) * (size * 0.5f + MapleBeside), MapleRaise), 112, 140);
-                _built.Add(maple.gameObject);
             }
         }
 
@@ -263,7 +313,7 @@ namespace ScrewClub.UI
         /// </summary>
         private int MapleSide(int id)
         {
-            int count = R.Levels.Count;
+            int count = _count > 0 ? _count : R.Levels.Count;
             float d = id < count ? NodeX(id + 1) - NodeX(id) : NodeX(id - 1) - NodeX(id);
             if (Mathf.Abs(d) < 1) return NodeX(id) > 0 ? -1 : 1;
             return d > 0 ? -1 : 1;
@@ -306,6 +356,7 @@ namespace ScrewClub.UI
 
         private void Update()
         {
+            if (_count > 0 && Mathf.Abs(_content.anchoredPosition.y - _lastScrollY) > 60) RefreshChunks();
             float t = Time.unscaledTime;
             if (_maple != null) _maple.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 2.2f) * 6f);
             if (_currentNode != null && t - _shownAt > 0.4f)

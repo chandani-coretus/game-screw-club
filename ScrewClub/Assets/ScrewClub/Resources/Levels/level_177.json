@@ -1,0 +1,62 @@
+{
+  "format": 1,
+  "id": 177,
+  "chapter": 6,
+  "name": "Over the Rope",
+  "hard": false,
+  "holes": [[3, 0], [3, 3], [3, 4], [0, 2], [0, 4], [1, 5], [4, 2], [5, 6], [3, 6], [3, 5], [2, 7], [0, 7]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 0,
+      "path": [[3, 0], [3, 4]],
+      "holes": [[3, 0], [3, 3], [3, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 4,
+      "path": [[0, 2], [0, 4]],
+      "holes": [[0, 2], [0, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 5,
+      "path": [[1, 5], [4, 2]],
+      "holes": [[1, 5], [4, 2]]
+    },
+    {
+      "kind": "L",
+      "layer": 1,
+      "tone": 1,
+      "path": [[5, 6], [3, 6], [3, 5]],
+      "holes": [[5, 6], [3, 6], [3, 5]]
+    },
+    {
+      "kind": "triangle",
+      "layer": 1,
+      "tone": 1,
+      "closed": true,
+      "path": [[2, 7], [0, 7], [1, 5]],
+      "holes": [[2, 7], [0, 7], [1, 5]]
+    }
+  ],
+  "screws": [0, 2, 3, 4, 5, 6, 7, 9, 10, 11],
+  "chains": [[0, 2], [3, 4]],
+  "solution": {
+    "moves": 11,
+    "path": [[2, 8], [4, 2], [3, 4], [6, 3], [8, 1], [7, 6], [10, 7], [11, 8], [0, 10], [5, 11], [9, 0]],
+    "states": 8134,
+    "exhaustive": true,
+    "deadEndShare": 0.274
+  },
+  "difficulty": 6.5,
+  "stars": {
+    "three": 14,
+    "two": 24
+  },
+  "frame": [-1.729, -4.5, 5.5, 7.5],
+  "source": "generated (seed 4004), Phase 4"
+}

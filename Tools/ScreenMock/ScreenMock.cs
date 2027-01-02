@@ -361,7 +361,7 @@ namespace ScrewClub.Tools
             for (int i = 0; i < movesDone; i++)
             {
                 int[] m = L.Solution.Path[i];
-                s.ApplyMove(s.HoleScrew[m[0]], m[1]);
+                s.ApplyAction(s.HoleScrew[m[0]], m[1]);
             }
             int[] next = L.Solution.Path[movesDone];
             int lifted = s.HoleScrew[next[0]];
@@ -404,7 +404,7 @@ namespace ScrewClub.Tools
         static Bitmap LevelComplete(LevelDef L)
         {
             PuzzleState s = PuzzleState.FromLevel(L);
-            foreach (int[] m in L.Solution.Path) s.ApplyMove(s.HoleScrew[m[0]], m[1]);
+            foreach (int[] m in L.Solution.Path) s.ApplyAction(s.HoleScrew[m[0]], m[1]);
             var bmp = new Bitmap(W, H);
             using (Graphics g = G(bmp))
             {

@@ -149,11 +149,19 @@ namespace ScrewClub.Game
     {
         public int Index;
         public bool Lifted { get; private set; }
-        public bool Busy { get { return _anim != null && _anim.IsRunning; } }
+        public bool Busy { get { return (_anim != null && _anim.IsRunning) || (_lockAnim != null && _lockAnim.IsRunning); } }
+        /// <summary>Phase 4: a padlock hangs in front of the head.</summary>
+        public bool HasPadlock { get { return _padlock != null; } }
 
         private Transform _spin;
         private MeshRenderer _mr;
-        private Material _normal, _glow;
+        private Material _normal, _glow, _rust;
+        private bool _rusty;
+        private Transform _padlock;
+        private TweenHandle _lockAnim;
+        private static Mesh _lockBody, _lockShackle, _keyhole;
+        // the padlock sits in front of the head, a little below its centre, so the screw still shows above it
+        private static readonly Vector3 PadlockAt = new Vector3(0.05f, -0.07f, -(PieceSizes.ScrewHeadHeight + 0.075f));
         private float _seatZ, _lift, _angle, _bob, _tilt;
         private TweenHandle _anim;
         private const float LiftHeight = 0.62f;
@@ -199,7 +207,87 @@ namespace ScrewClub.Game
             transform.localRotation = Quaternion.Euler(-_tilt, _tilt * 0.6f, 0);
             _spin.localRotation = Quaternion.Euler(0, 0, _angle);
             _spin.localScale = Vector3.one * (1 + 0.1f * Mathf.Clamp01(_lift));
-            _mr.sharedMaterial = _lift > 0.05f ? _glow : _normal;
+            _mr.sharedMaterial = _lift > 0.05f ? _glow : (_rusty ? _rust : _normal);
+        }
+
+        // ------------------------------------------------------------------ Phase 4: locks and rust
+
+        /// <summary>Shows a padlock (locked screw) and/or the rust look (tight rusty screw).</summary>
+        public void SetSpecial(bool locked, bool rusty)
+        {
+            _rusty = rusty;
+            if (_rust == null) _rust = Mats.Get(PieceLooks.RustyScrew);
+            if (locked && _padlock == null)
+            {
+                if (_lockBody == null)
+                {
+                    _lockBody = MeshBridge.ToMesh(PieceMeshes.PadlockBody(), "PadlockBody");
+                    _lockShackle = MeshBridge.ToMesh(PieceMeshes.PadlockShackle(), "PadlockShackle");
+                    _keyhole = MeshBridge.ToMesh(PieceMeshes.Keyhole(), "Keyhole");
+                }
+                var go = new GameObject("Padlock");
+                go.transform.SetParent(transform, false);
+                go.transform.localPosition = PadlockAt;
+                _padlock = go.transform;
+                ViewUtil.NewMesh(_padlock, "Shackle", _lockShackle, Mats.Get(PieceLooks.LockSteel), true);
+                ViewUtil.NewMesh(_padlock, "Body", _lockBody, Mats.Get(PieceLooks.LockBrass), true);
+                ViewUtil.NewMesh(_padlock, "Keyhole", _keyhole, Mats.Get(PieceLooks.HoleBack), false);
+            }
+            else if (!locked && _padlock != null) { Destroy(_padlock.gameObject); _padlock = null; }
+            Apply();
+        }
+
+        /// <summary>World position of the padlock (where a freed key flies to).</summary>
+        public Vector3 PadlockWorld { get { return _padlock != null ? _padlock.position : transform.position; } }
+
+        /// <summary>Tapped while locked: the padlock rattles.</summary>
+        public void RattleLock()
+        {
+            if (_padlock == null || (_lockAnim != null && _lockAnim.IsRunning)) return;
+            Transform pl = _padlock;
+            _lockAnim = Tween.Run(0.36f, delegate (float t)
+            {
+                if (pl == null) return;
+                pl.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * Mathf.PI * 6) * 14f * (1 - t));
+            }, Ease.Linear, delegate { if (pl != null) pl.localRotation = Quaternion.identity; }, this, false);
+        }
+
+        /// <summary>The key arrived: the shackle springs open and the padlock drops away, spinning and shrinking.</summary>
+        public void Unlock()
+        {
+            if (_padlock == null) return;
+            Transform pl = _padlock;
+            _padlock = null;
+            Transform shackle = pl.Find("Shackle");
+            Vector3 p0 = pl.localPosition;
+            if (_lockAnim != null) _lockAnim.Kill();
+            _lockAnim = Tween.Run(0.5f, delegate (float t)
+            {
+                if (pl == null) return;
+                if (shackle != null) shackle.localPosition = new Vector3(0, Mathf.Min(1, t * 4) * 0.07f, 0);
+                float fall = Mathf.Max(0, t - 0.25f) / 0.75f;
+                pl.localPosition = p0 + new Vector3(0.25f * fall, -0.9f * fall * fall, -0.3f * fall);
+                pl.localRotation = Quaternion.Euler(0, 0, -160f * fall);
+                pl.localScale = Vector3.one * (1 - 0.8f * fall);
+            }, Ease.Linear, delegate { if (pl != null) Destroy(pl.gameObject); }, this, false);
+        }
+
+        /// <summary>First tap on a rusty screw: it jerks back and forth, creaks loose and loses its rust.</summary>
+        public void Loosen(Action done)
+        {
+            Stop();
+            float a0 = _angle;
+            bool switched = false;
+            _anim = Tween.Run(0.5f, delegate (float t)
+            {
+                // two hard tugs, then it gives and turns a little
+                float tug = t < 0.6f ? Mathf.Sin(t / 0.6f * Mathf.PI * 4) * 16f * (1 - t / 0.6f) : 0;
+                float give = t >= 0.6f ? Tween.Evaluate(Ease.OutBack, (t - 0.6f) / 0.4f) * 60f : 0;
+                _angle = a0 + tug + give;
+                _lift = t >= 0.6f ? Mathf.Sin((t - 0.6f) / 0.4f * Mathf.PI) * 0.12f : 0;
+                if (!switched && t >= 0.6f) { switched = true; _rusty = false; }
+                Apply();
+            }, Ease.Linear, delegate { _lift = 0; _rusty = false; Apply(); if (done != null) done(); }, this, false);
         }
 
         private void Update()
@@ -363,6 +451,25 @@ namespace ScrewClub.Game
         }
 
         public float BackZ { get { return _z; } }
+
+        private Transform _key;
+        private static Mesh _keyMesh;
+
+        /// <summary>Phase 4: lays a gold key on the plank at a point of its shape (level start coordinates).</summary>
+        public void AddKey(Vector2 local, float angleDeg)
+        {
+            if (_keyMesh == null) _keyMesh = MeshBridge.ToMesh(PieceMeshes.Key(), "Key");
+            MeshRenderer mr = ViewUtil.NewMesh(transform, "Key", _keyMesh, Mats.Get(PieceLooks.KeyGold), true);
+            _key = mr.transform;
+            _key.localPosition = new Vector3(local.x, local.y, -PieceSizes.PlankThickness - 0.03f);
+            _key.localRotation = Quaternion.Euler(0, 0, angleDeg);
+        }
+
+        /// <summary>World position and rotation of the key on this plank (null if it has none or it was taken).</summary>
+        public Transform Key { get { return _key; } }
+
+        /// <summary>The key leaves the plank (a copy flies to the lock).</summary>
+        public void HideKey() { if (_key != null) _key.gameObject.SetActive(false); }
 
         /// <summary>Level start: drops onto the board from just in front of it.</summary>
         public void Intro(float delay)

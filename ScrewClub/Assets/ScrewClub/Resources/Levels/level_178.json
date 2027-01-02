@@ -1,0 +1,62 @@
+{
+  "format": 1,
+  "id": 178,
+  "chapter": 6,
+  "name": "Span Tumble",
+  "hard": false,
+  "holes": [[0, 2], [0, 6], [2, 4], [4, 4], [5, 4], [2, 5], [4, 3], [3, 0], [5, 0], [4, 2]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 3,
+      "path": [[0, 2], [0, 6]],
+      "holes": [[0, 2], [0, 6]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 2,
+      "path": [[2, 4], [5, 4]],
+      "holes": [[2, 4], [4, 4], [5, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 5,
+      "path": [[0, 6], [2, 4]],
+      "holes": [[0, 6], [2, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 1,
+      "path": [[2, 5], [4, 3]],
+      "holes": [[2, 5], [4, 3]]
+    },
+    {
+      "kind": "triangle",
+      "layer": 1,
+      "tone": 2,
+      "closed": true,
+      "path": [[3, 0], [5, 0], [4, 2]],
+      "holes": [[3, 0], [5, 0], [4, 2]]
+    }
+  ],
+  "screws": [0, 1, 2, 3, 5, 6, 8, 9],
+  "chains": [[0, 2], [3, 4]],
+  "solution": {
+    "moves": 9,
+    "path": [[1, 4], [9, 1], [0, 7], [2, 9], [4, 0], [3, 4], [5, 3], [6, 2], [8, 5]],
+    "states": 8293,
+    "exhaustive": true,
+    "deadEndShare": 0.342
+  },
+  "difficulty": 6.3,
+  "stars": {
+    "three": 12,
+    "two": 20
+  },
+  "frame": [-0.925, -2.5, 6.647, 6.5],
+  "source": "generated (seed 4004), Phase 4"
+}

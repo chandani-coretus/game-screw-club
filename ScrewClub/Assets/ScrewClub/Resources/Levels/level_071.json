@@ -1,0 +1,84 @@
+{
+  "format": 1,
+  "id": 71,
+  "chapter": 3,
+  "name": "Keyhole Knock",
+  "hard": false,
+  "holes": [[2, 4], [4, 4], [2, 0], [3, 0], [4, 0], [1, 0], [1, 2], [3, 4], [0, 2]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 0,
+      "path": [[2, 4], [4, 4]],
+      "holes": [[2, 4], [4, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 5,
+      "path": [[2, 0], [4, 0]],
+      "holes": [[2, 0], [3, 0], [4, 0]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 4,
+      "path": [[1, 0], [1, 2]],
+      "holes": [[1, 0], [1, 2]]
+    },
+    {
+      "kind": "L",
+      "layer": 0,
+      "tone": 1,
+      "path": [[3, 4], [0, 4], [0, 2]],
+      "holes": [[3, 4], [2, 4], [0, 2]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "locked",
+      "key": 2
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "locked",
+      "key": 0
+    },
+    {
+      "hole": 8,
+      "kind": "normal"
+    }
+  ],
+  "solution": {
+    "moves": 8,
+    "path": [[0, 3], [3, 0], [1, 7], [2, 1], [5, 2], [6, 3], [4, 5], [8, 4]],
+    "states": 658,
+    "exhaustive": true,
+    "deadEndShare": 0.041
+  },
+  "difficulty": 4.7,
+  "stars": {
+    "three": 11,
+    "two": 18
+  },
+  "frame": [-0.5, -2.5, 4.5, 4.674],
+  "source": "generated (seed 4004), Phase 4"
+}

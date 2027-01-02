@@ -1,0 +1,116 @@
+{
+  "format": 1,
+  "id": 265,
+  "chapter": 9,
+  "name": "Twine and Trellis",
+  "hard": false,
+  "holes": [[0, 7], [3, 4], [3, 2], [2, 1], [5, 1], [5, 0], [5, 5], [5, 7], [5, 6], [2, 6], [2, 7], [0, 6]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 5,
+      "path": [[0, 7], [3, 4]],
+      "holes": [[0, 7], [3, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 3,
+      "path": [[3, 2], [3, 4]],
+      "holes": [[3, 2], [3, 4]]
+    },
+    {
+      "kind": "L",
+      "layer": 0,
+      "tone": 4,
+      "path": [[2, 1], [5, 1], [5, 0]],
+      "holes": [[2, 1], [5, 1], [5, 0]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 1,
+      "path": [[5, 5], [5, 7]],
+      "holes": [[5, 5], [5, 7]]
+    },
+    {
+      "kind": "L",
+      "layer": 1,
+      "tone": 4,
+      "path": [[5, 6], [2, 6], [2, 7]],
+      "holes": [[5, 6], [2, 6], [2, 7]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "rusty"
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 7,
+      "kind": "normal"
+    },
+    {
+      "hole": 9,
+      "kind": "normal"
+    },
+    {
+      "hole": 10,
+      "kind": "normal"
+    }
+  ],
+  "chains": [[0, 1]],
+  "solution": {
+    "moves": 13,
+    "path": [
+      [4, 4],
+      [7, 11],
+      [0, 7],
+      [6, 8],
+      [11, 6],
+      [1, 0],
+      [2, 11],
+      [3, 1],
+      [4, 2],
+      [5, 3],
+      [9, 4],
+      [10, 5],
+      [8, 9]
+    ],
+    "states": 10427,
+    "exhaustive": true,
+    "deadEndShare": 0.11
+  },
+  "difficulty": 7.1,
+  "stars": {
+    "three": 17,
+    "two": 28
+  },
+  "frame": [-0.5, -3.48, 6.559, 7.5],
+  "source": "generated (seed 4004), Phase 4"
+}

@@ -1,0 +1,101 @@
+{
+  "format": 1,
+  "id": 78,
+  "chapter": 3,
+  "name": "Tricky Bolt",
+  "hard": false,
+  "holes": [[5, 5], [3, 5], [4, 3], [3, 3], [1, 4], [0, 0], [1, 0], [3, 0], [0, 4], [2, 2], [3, 1]],
+  "planks": [
+    {
+      "kind": "triangle",
+      "layer": 2,
+      "tone": 4,
+      "closed": true,
+      "path": [[5, 5], [3, 5], [4, 3]],
+      "holes": [[5, 5], [3, 5], [4, 3]]
+    },
+    {
+      "kind": "triangle",
+      "layer": 1,
+      "tone": 1,
+      "closed": true,
+      "path": [[3, 3], [3, 5], [1, 4]],
+      "holes": [[3, 3], [3, 5], [1, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 3,
+      "path": [[0, 0], [3, 0]],
+      "holes": [[0, 0], [1, 0], [3, 0]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 5,
+      "path": [[1, 0], [3, 0]],
+      "holes": [[1, 0], [3, 0]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 3,
+      "path": [[0, 4], [3, 1]],
+      "holes": [[0, 4], [2, 2], [3, 1]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "locked",
+      "key": 3
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "locked",
+      "key": 1
+    },
+    {
+      "hole": 7,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "normal"
+    },
+    {
+      "hole": 10,
+      "kind": "normal"
+    }
+  ],
+  "solution": {
+    "moves": 10,
+    "path": [[8, 4], [5, 8], [7, 9], [10, 7], [0, 5], [1, 10], [3, 0], [4, 1], [6, 4], [2, 6]],
+    "states": 6879,
+    "exhaustive": true,
+    "deadEndShare": 0.247
+  },
+  "difficulty": 6.2,
+  "stars": {
+    "three": 13,
+    "two": 22
+  },
+  "frame": [-1.72, -3.742, 6.565, 5.729],
+  "source": "generated (seed 4004), Phase 4"
+}

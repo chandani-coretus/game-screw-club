@@ -1,0 +1,100 @@
+{
+  "format": 1,
+  "id": 298,
+  "chapter": 10,
+  "name": "Jig and Dovetail",
+  "hard": false,
+  "holes": [[1, 4], [3, 4], [5, 0], [5, 3], [2, 3], [0, 5], [4, 5], [3, 0], [2, 1], [1, 0], [5, 4]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 5,
+      "path": [[1, 4], [3, 4]],
+      "holes": [[1, 4], [3, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 1,
+      "path": [[5, 0], [5, 3]],
+      "holes": [[5, 0], [5, 3]]
+    },
+    {
+      "kind": "L",
+      "layer": 3,
+      "tone": 4,
+      "path": [[2, 3], [0, 3], [0, 5]],
+      "holes": [[2, 3], [0, 5]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 3,
+      "path": [[0, 5], [4, 5]],
+      "holes": [[0, 5], [4, 5]]
+    },
+    {
+      "kind": "ring",
+      "layer": 1,
+      "tone": 4,
+      "closed": true,
+      "path": [[3, 0], [2.866, 0.5], [2.5, 0.866], [2, 1], [1.5, 0.866], [1.134, 0.5], [1, 0], [1.134, -0.5], [1.5, -0.866], [2, -1], [2.5, -0.866], [2.866, -0.5]],
+      "holes": [[3, 0], [2, 1], [1, 0]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "locked",
+      "key": 0
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "normal"
+    },
+    {
+      "hole": 9,
+      "kind": "rusty"
+    }
+  ],
+  "chains": [[2, 3], [1, 4]],
+  "solution": {
+    "moves": 10,
+    "path": [[8, 10], [0, 7], [1, 8], [3, 0], [2, 1], [4, 3], [9, 9], [9, 4], [5, 2], [6, 9]],
+    "states": 3023,
+    "exhaustive": true,
+    "deadEndShare": 0.575
+  },
+  "difficulty": 8.3,
+  "stars": {
+    "three": 13,
+    "two": 22
+  },
+  "frame": [-1.118, -2.5, 5.5, 5.5],
+  "source": "generated (seed 4004), Phase 4"
+}

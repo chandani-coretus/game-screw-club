@@ -30,7 +30,7 @@ namespace ScrewClub.Tools
             {
                 n++;
                 int screw = s.ScrewAt(m[0]);
-                if (screw < 0 || s.ApplyMove(screw, m[1]) == null) break;
+                if (screw < 0 || s.ApplyAction(screw, m[1]) == null) break;
                 frames.Add(s.Clone());
                 labels.Add("Move " + n + ": " + m[0] + " > " + m[1]);
                 moves.Add(m);

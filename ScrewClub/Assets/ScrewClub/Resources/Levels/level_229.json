@@ -1,0 +1,99 @@
+{
+  "format": 1,
+  "id": 229,
+  "chapter": 8,
+  "name": "Little Flume",
+  "hard": false,
+  "holes": [[3, 0], [3, 2], [0, 5], [2, 3], [4, 2], [4, 5], [4, 0], [2, 2], [0, 1], [0, 4], [1, 0]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 1,
+      "path": [[3, 0], [3, 2]],
+      "holes": [[3, 0], [3, 2]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 4,
+      "path": [[0, 5], [2, 3]],
+      "holes": [[0, 5], [2, 3]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 5,
+      "path": [[4, 2], [4, 5]],
+      "holes": [[4, 2], [4, 5]]
+    },
+    {
+      "kind": "L",
+      "layer": 1,
+      "tone": 0,
+      "path": [[4, 0], [2, 0], [2, 2]],
+      "holes": [[4, 0], [3, 0], [2, 2]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 0,
+      "path": [[0, 1], [0, 4]],
+      "holes": [[0, 1], [0, 4]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "locked",
+      "key": 3
+    },
+    {
+      "hole": 7,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "normal"
+    },
+    {
+      "hole": 9,
+      "kind": "normal"
+    }
+  ],
+  "chains": [[1, 3], [0, 2]],
+  "solution": {
+    "moves": 11,
+    "path": [[1, 6], [7, 10], [6, 1], [10, 7], [2, 6], [9, 10], [0, 2], [3, 9], [5, 3], [4, 5], [8, 0]],
+    "states": 3397,
+    "exhaustive": true,
+    "deadEndShare": 0.204
+  },
+  "difficulty": 6.6,
+  "stars": {
+    "three": 14,
+    "two": 24
+  },
+  "frame": [-0.924, -3.02, 5.118, 5.5],
+  "source": "generated (seed 4004), Phase 4"
+}

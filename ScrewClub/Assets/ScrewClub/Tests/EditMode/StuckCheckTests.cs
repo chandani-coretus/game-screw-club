@@ -97,7 +97,7 @@ namespace ScrewClub.Tests
                     Assert.IsTrue(OldAnswer(s, out o));
                     Assert.IsTrue(Solver.CanStillWin(s, Budget, out n), "level " + id + ": still winnable on the solution path");
                     maxOld = Math.Max(maxOld, o); maxNew = Math.Max(maxNew, n);
-                    s.ApplyMove(s.HoleScrew[m[0]], m[1]);
+                    s.ApplyAction(s.HoleScrew[m[0]], m[1]);
                 }
                 worstNew = Math.Max(worstNew, maxNew);
                 report.AppendFormat("{0,5}  {1,8} -> {2,6}\n", id, maxOld, maxNew);

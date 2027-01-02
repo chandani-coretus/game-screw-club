@@ -1,0 +1,97 @@
+{
+  "format": 1,
+  "id": 133,
+  "chapter": 5,
+  "name": "Over the Oil Can",
+  "hard": false,
+  "holes": [[3, 0], [5, 0], [0, 3], [1, 6], [3, 6], [4, 4], [0, 4], [0, 6], [4, 1], [4, 3], [3, 3]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 2,
+      "path": [[3, 0], [5, 0]],
+      "holes": [[3, 0], [5, 0]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 0,
+      "path": [[0, 3], [3, 0]],
+      "holes": [[0, 3], [3, 0]]
+    },
+    {
+      "kind": "L",
+      "layer": 2,
+      "tone": 5,
+      "path": [[1, 6], [4, 6], [4, 4]],
+      "holes": [[1, 6], [3, 6], [4, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 1,
+      "path": [[0, 4], [0, 6]],
+      "holes": [[0, 4], [0, 6]]
+    },
+    {
+      "kind": "L",
+      "layer": 1,
+      "tone": 1,
+      "path": [[4, 1], [4, 3], [3, 3]],
+      "holes": [[4, 1], [4, 3], [3, 3]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "rusty"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 7,
+      "kind": "normal"
+    },
+    {
+      "hole": 9,
+      "kind": "normal"
+    },
+    {
+      "hole": 10,
+      "kind": "normal"
+    }
+  ],
+  "solution": {
+    "moves": 11,
+    "path": [[0, 5], [1, 0], [2, 2], [2, 1], [7, 2], [6, 7], [9, 6], [3, 8], [4, 9], [5, 3], [10, 4]],
+    "states": 8414,
+    "exhaustive": true,
+    "deadEndShare": 0.061
+  },
+  "difficulty": 6.1,
+  "stars": {
+    "three": 14,
+    "two": 24
+  },
+  "frame": [-1.838, -4.742, 5.5, 6.984],
+  "source": "generated (seed 4004), Phase 4"
+}

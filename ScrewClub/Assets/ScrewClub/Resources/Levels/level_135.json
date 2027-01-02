@@ -1,0 +1,87 @@
+{
+  "format": 1,
+  "id": 135,
+  "chapter": 5,
+  "name": "Rust Drop",
+  "hard": false,
+  "holes": [[0, 6], [3, 3], [3, 5], [2, 6], [1, 5], [2, 0], [0, 0], [0, 2], [0, 7], [3, 7]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 5,
+      "path": [[0, 6], [3, 3]],
+      "holes": [[0, 6], [3, 3]]
+    },
+    {
+      "kind": "ring",
+      "layer": 2,
+      "tone": 0,
+      "closed": true,
+      "path": [[3, 5], [2.866, 5.5], [2.5, 5.866], [2, 6], [1.5, 5.866], [1.134, 5.5], [1, 5], [1.134, 4.5], [1.5, 4.134], [2, 4], [2.5, 4.134], [2.866, 4.5]],
+      "holes": [[3, 5], [2, 6], [1, 5]]
+    },
+    {
+      "kind": "L",
+      "layer": 0,
+      "tone": 4,
+      "path": [[2, 0], [0, 0], [0, 2]],
+      "holes": [[2, 0], [0, 0], [0, 2]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 1,
+      "path": [[0, 7], [3, 7]],
+      "holes": [[0, 7], [3, 7]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "rusty"
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "normal"
+    },
+    {
+      "hole": 9,
+      "kind": "normal"
+    }
+  ],
+  "solution": {
+    "moves": 11,
+    "path": [[0, 7], [7, 0], [1, 4], [3, 3], [5, 1], [2, 5], [3, 7], [4, 2], [6, 3], [8, 4], [9, 6]],
+    "states": 4701,
+    "exhaustive": true,
+    "deadEndShare": 0.035
+  },
+  "difficulty": 6.1,
+  "stars": {
+    "three": 14,
+    "two": 24
+  },
+  "frame": [-1.914, -3.02, 3.669, 7.5],
+  "source": "generated (seed 4004), Phase 4"
+}

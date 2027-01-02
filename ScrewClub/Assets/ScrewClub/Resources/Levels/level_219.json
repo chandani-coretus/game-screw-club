@@ -1,0 +1,88 @@
+{
+  "format": 1,
+  "id": 219,
+  "chapter": 8,
+  "name": "Weir Corner",
+  "hard": false,
+  "holes": [[0, 4], [3, 7], [3, 0], [3, 3], [5, 3], [1, 6], [3, 6], [5, 6], [5, 7], [4, 5]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 2,
+      "path": [[0, 4], [3, 7]],
+      "holes": [[0, 4], [3, 7]]
+    },
+    {
+      "kind": "L",
+      "layer": 0,
+      "tone": 5,
+      "path": [[3, 0], [3, 3], [5, 3]],
+      "holes": [[3, 0], [3, 3], [5, 3]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 0,
+      "path": [[1, 6], [5, 6]],
+      "holes": [[1, 6], [3, 6], [5, 6]]
+    },
+    {
+      "kind": "L",
+      "layer": 0,
+      "tone": 1,
+      "path": [[5, 7], [5, 5], [4, 5]],
+      "holes": [[5, 7], [4, 5]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "locked",
+      "key": 3
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "normal"
+    },
+    {
+      "hole": 9,
+      "kind": "normal"
+    }
+  ],
+  "chains": [[0, 3]],
+  "solution": {
+    "moves": 11,
+    "path": [[8, 3], [1, 7], [6, 8], [9, 1], [0, 6], [6, 0], [5, 9], [7, 5], [2, 6], [4, 7], [3, 2]],
+    "states": 1222,
+    "exhaustive": true,
+    "deadEndShare": 0.126
+  },
+  "difficulty": 6.7,
+  "stars": {
+    "three": 14,
+    "two": 24
+  },
+  "frame": [-0.5, -3.827, 7.154, 7.5],
+  "source": "generated (seed 4004), Phase 4"
+}

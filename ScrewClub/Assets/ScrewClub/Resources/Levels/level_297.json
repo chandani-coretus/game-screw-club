@@ -1,0 +1,111 @@
+{
+  "format": 1,
+  "id": 297,
+  "chapter": 10,
+  "name": "Bench Twist",
+  "hard": false,
+  "holes": [[0, 5], [2, 3], [1, 2], [4, 2], [1, 0], [3, 1], [2, 5], [1, 4], [3, 4], [3, 6]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 0,
+      "path": [[0, 5], [2, 3]],
+      "holes": [[0, 5], [2, 3]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 2,
+      "path": [[1, 2], [4, 2]],
+      "holes": [[1, 2], [4, 2]]
+    },
+    {
+      "kind": "triangle",
+      "layer": 0,
+      "tone": 5,
+      "closed": true,
+      "path": [[1, 2], [1, 0], [3, 1]],
+      "holes": [[1, 2], [1, 0], [3, 1]]
+    },
+    {
+      "kind": "ring",
+      "layer": 2,
+      "tone": 1,
+      "closed": true,
+      "path": [[2, 5], [1.866, 5.5], [1.5, 5.866], [1, 6], [0.5, 5.866], [0.134, 5.5], [0, 5], [0.134, 4.5], [0.5, 4.134], [1, 4], [1.5, 4.134], [1.866, 4.5]],
+      "holes": [[2, 5], [0, 5], [1, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 3,
+      "tone": 0,
+      "path": [[3, 4], [3, 6]],
+      "holes": [[3, 4], [3, 6]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "locked",
+      "key": 1
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "rusty"
+    },
+    {
+      "hole": 9,
+      "kind": "rusty"
+    }
+  ],
+  "chains": [[1, 2]],
+  "solution": {
+    "moves": 13,
+    "path": [
+      [2, 4],
+      [1, 2],
+      [2, 1],
+      [4, 7],
+      [3, 2],
+      [5, 4],
+      [0, 3],
+      [6, 5],
+      [7, 6],
+      [8, 8],
+      [8, 0],
+      [9, 9],
+      [9, 7]
+    ],
+    "states": 1921,
+    "exhaustive": true,
+    "deadEndShare": 0.233
+  },
+  "difficulty": 8.3,
+  "stars": {
+    "three": 17,
+    "two": 28
+  },
+  "frame": [-1.5, -2.466, 4.5, 6.5],
+  "source": "generated (seed 4004), Phase 4"
+}

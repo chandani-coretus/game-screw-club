@@ -7,6 +7,12 @@
 //     or touch something on their own layer (or a screw),
 //   * planks held by two or more screws stay still.
 // The Unity side only animates these results; it never decides where things end up.
+//
+// Phase 4 adds three special pieces:
+//   * locked screws cannot be lifted while the plank carrying their key is on the board (the key drops with it);
+//   * rusty screws are stuck: the first tap loosens one (that costs a move), then it is a normal screw;
+//   * chained planks fall together: a chained plank with no screw left stays where it is while the plank it is
+//     chained to is still on the board (it can still block holes). It does not swing: only screws make planks swing.
 
 using System;
 using System.Collections.Generic;
@@ -75,6 +81,10 @@ namespace ScrewClub.Core
         public List<PlankFall> Falls = new List<PlankFall>();
         public List<PlankSwing> Swings = new List<PlankSwing>();
         public bool Won;
+        /// <summary>Phase 4: the action only loosened a rusty screw (FromHole == ToHole, nothing else moved).</summary>
+        public bool Loosened;
+        /// <summary>Phase 4: locked screws whose key fell off the board with this action (their locks open).</summary>
+        public List<int> Unlocked = new List<int>();
     }
 
     public sealed class PuzzleState
@@ -85,6 +95,8 @@ namespace ScrewClub.Core
         public int[] HoleScrew;     // per hole: the screw in it, or -1
         public PlankState[] Planks;
         public int Moves;
+        public bool[] Loose;        // per screw: a rusty screw that has been loosened (Phase 4)
+        private int[][] _chainPartners; // per plank: the planks chained to it (shared: never changed)
 
         private PuzzleState() { }
 
@@ -111,6 +123,18 @@ namespace ScrewClub.Core
                 s.Planks[i] = p;
                 s.SetPose(i, 0, 0, 0);
             }
+            s.Loose = new bool[level.Screws.Length];
+            var partners = new List<int>[level.Planks.Length];
+            for (int i = 0; i < partners.Length; i++) partners[i] = new List<int>();
+            foreach (int[] c in level.Chains)
+            {
+                if (c == null || c.Length != 2 || c[0] == c[1]) throw new FormatException("A chain must join two different planks");
+                if (c[0] < 0 || c[1] < 0 || c[0] >= partners.Length || c[1] >= partners.Length) throw new FormatException("A chain joins a plank that does not exist");
+                if (!partners[c[0]].Contains(c[1])) partners[c[0]].Add(c[1]);
+                if (!partners[c[1]].Contains(c[0])) partners[c[1]].Add(c[0]);
+            }
+            s._chainPartners = new int[partners.Length][];
+            for (int i = 0; i < partners.Length; i++) s._chainPartners[i] = partners[i].ToArray();
             return s;
         }
 
@@ -124,6 +148,8 @@ namespace ScrewClub.Core
             c.Planks = new PlankState[Planks.Length];
             for (int i = 0; i < Planks.Length; i++) c.Planks[i] = Planks[i].Clone();
             c.Moves = Moves;
+            c.Loose = (bool[])Loose.Clone();
+            c._chainPartners = _chainPartners;
             return c;
         }
 
@@ -266,11 +292,33 @@ namespace ScrewClub.Core
             return l;
         }
 
-        /// <summary>Can this screw be lifted? (Normal screws still on the board; special screws come in Phase 4.)</summary>
+        /// <summary>Is this screw still on the board?</summary>
+        public bool OnBoard(int screw) { return screw >= 0 && screw < ScrewHole.Length && ScrewHole[screw] >= 0; }
+
+        /// <summary>Phase 4: a locked screw whose key is still on the board (on its plank).</summary>
+        public bool IsLocked(int screw)
+        {
+            ScrewDef d = Level.Screws[screw];
+            return d.IsLocked && d.KeyPlank >= 0 && d.KeyPlank < Planks.Length && !Planks[d.KeyPlank].Fallen;
+        }
+
+        /// <summary>Phase 4: a rusty screw not loosened yet.</summary>
+        public bool IsTightRusty(int screw) { return Level.Screws[screw].IsRusty && !Loose[screw]; }
+
+        /// <summary>Can this screw be lifted? It must be on the board, not locked and not a tight rusty screw.</summary>
         public bool CanLift(int screw)
         {
-            return screw >= 0 && screw < ScrewHole.Length && ScrewHole[screw] >= 0;
+            return OnBoard(screw) && !IsLocked(screw) && !IsTightRusty(screw);
         }
+
+        /// <summary>Phase 4: can this rusty screw be loosened now (on the board, tight, not also locked)?</summary>
+        public bool CanLoosen(int screw)
+        {
+            return OnBoard(screw) && IsTightRusty(screw) && !IsLocked(screw);
+        }
+
+        /// <summary>Planks chained to this plank (Phase 4).</summary>
+        public int[] ChainPartners(int plank) { return _chainPartners[plank]; }
 
         /// <summary>True if the Remove Screw booster took this screw off the board.</summary>
         public bool IsScrewRemoved(int screw) { return screw >= 0 && screw < ScrewHole.Length && ScrewHole[screw] < 0; }
@@ -281,7 +329,8 @@ namespace ScrewClub.Core
         /// <summary>Remove Screw booster: takes a screw off the board for good; the planks it held react. Null if not allowed.</summary>
         public MoveResult RemoveScrew(int screw)
         {
-            if (!CanLift(screw)) return null;
+            if (!OnBoard(screw)) return null;   // works on locked and rusty screws too
+            bool[] locked = LockedNow();
             var r = new MoveResult();
             r.Screw = screw;
             r.FromHole = ScrewHole[screw];
@@ -289,6 +338,7 @@ namespace ScrewClub.Core
             HoleScrew[r.FromHole] = -1;
             ScrewHole[screw] = -1;
             Settle(r);
+            NoteUnlocked(locked, r);
             r.Won = IsWon;
             return r;
         }
@@ -297,6 +347,7 @@ namespace ScrewClub.Core
         public MoveResult RemovePlank(int plank)
         {
             if (plank < 0 || plank >= Planks.Length || Planks[plank].Fallen) return null;
+            bool[] locked = LockedNow();
             var r = new MoveResult();
             r.Screw = -1;
             r.FromHole = -1;
@@ -307,6 +358,7 @@ namespace ScrewClub.Core
             f.Plank = plank; f.Angle = st.Angle; f.Tx = st.Tx; f.Ty = st.Ty;
             r.Falls.Add(f);
             Settle(r);
+            NoteUnlocked(locked, r);
             r.Won = IsWon;
             return r;
         }
@@ -375,10 +427,50 @@ namespace ScrewClub.Core
 
         // ------------------------------------------------------------------ rules: a move
 
+        /// <summary>
+        /// Every action possible now, as [screw, toHole]: moves of liftable screws to usable holes, and (Phase 4) loosening a
+        /// tight rusty screw, written with toHole = the screw's own hole. Used by the solver, the stuck check and the Hint.
+        /// </summary>
+        public List<int[]> Actions()
+        {
+            var l = new List<int[]>();
+            List<int> usable = UsableHoles();
+            for (int sc = 0; sc < ScrewHole.Length; sc++)
+            {
+                if (CanLoosen(sc)) { l.Add(new[] { sc, ScrewHole[sc] }); continue; }
+                if (!CanLift(sc)) continue;
+                foreach (int h in usable) if (h != ScrewHole[sc]) l.Add(new[] { sc, h });
+            }
+            return l;
+        }
+
+        /// <summary>Applies an action from <see cref="Actions"/>: a move, or loosening when toHole is the screw's own hole.</summary>
+        public MoveResult ApplyAction(int screw, int toHole)
+        {
+            if (OnBoard(screw) && toHole == ScrewHole[screw]) return Loosen(screw);
+            return ApplyMove(screw, toHole);
+        }
+
+        /// <summary>Phase 4: the first tap on a rusty screw loosens it. It stays in its hole; this counts as a move.</summary>
+        public MoveResult Loosen(int screw)
+        {
+            if (!CanLoosen(screw)) return null;
+            Loose[screw] = true;
+            Moves++;
+            var r = new MoveResult();
+            r.Screw = screw;
+            r.FromHole = ScrewHole[screw];
+            r.ToHole = ScrewHole[screw];
+            r.Loosened = true;
+            r.Won = IsWon;
+            return r;
+        }
+
         /// <summary>Moves a screw and lets the planks react. Returns null if the move is not allowed.</summary>
         public MoveResult ApplyMove(int screw, int toHole)
         {
             if (!IsLegalMove(screw, toHole)) return null;
+            bool[] locked = LockedNow();
             var r = new MoveResult();
             r.Screw = screw;
             r.FromHole = ScrewHole[screw];
@@ -388,8 +480,44 @@ namespace ScrewClub.Core
             ScrewHole[screw] = toHole;
             Moves++;
             Settle(r);
+            NoteUnlocked(locked, r);
             r.Won = IsWon;
             return r;
+        }
+
+        private bool[] LockedNow()
+        {
+            var l = new bool[ScrewHole.Length];
+            for (int sc = 0; sc < l.Length; sc++) l[sc] = OnBoard(sc) && IsLocked(sc);
+            return l;
+        }
+
+        private void NoteUnlocked(bool[] lockedBefore, MoveResult r)
+        {
+            for (int sc = 0; sc < lockedBefore.Length; sc++)
+                if (lockedBefore[sc] && OnBoard(sc) && !IsLocked(sc)) r.Unlocked.Add(sc);
+        }
+
+        /// <summary>
+        /// Phase 4 chains: which planks stay on the board this pass. A plank stays if a screw holds it, or if it is chained
+        /// (directly or through other chained planks) to a plank on the board that a screw holds.
+        /// </summary>
+        private bool[] Anchored()
+        {
+            var a = new bool[Planks.Length];
+            var queue = new Queue<int>();
+            for (int i = 0; i < Planks.Length; i++)
+            {
+                int only;
+                if (!Planks[i].Fallen && PinCount(i, out only) > 0) { a[i] = true; queue.Enqueue(i); }
+            }
+            while (queue.Count > 0)
+            {
+                int i = queue.Dequeue();
+                foreach (int j in _chainPartners[i])
+                    if (!a[j] && !Planks[j].Fallen) { a[j] = true; queue.Enqueue(j); }
+            }
+            return a;
         }
 
         /// <summary>Lets planks fall and swing until nothing moves any more.</summary>
@@ -400,11 +528,11 @@ namespace ScrewClub.Core
             {
                 bool changed = false;
 
+                bool[] anchored = Anchored();
                 for (int i = 0; i < Planks.Length; i++)
                 {
                     if (Planks[i].Fallen) continue;
-                    int only;
-                    if (PinCount(i, out only) == 0)
+                    if (!anchored[i])
                     {
                         PlankState st = Planks[i];
                         st.Fallen = true;
@@ -584,11 +712,22 @@ namespace ScrewClub.Core
 
         // ------------------------------------------------------------------ helpers
 
-        /// <summary>A text key that is identical for identical positions (used by the solver).</summary>
+        /// <summary>
+        /// A text key that is identical for identical positions (used by the solver). Per hole: 0 empty, 1 a screw that
+        /// behaves normally, R a tight rusty screw, a/b/c... a locked screw (by the plank carrying its key). Screws that
+        /// behave the same are not told apart, so the solver does not search the same position twice.
+        /// </summary>
         public string Key()
         {
             var sb = new StringBuilder(Holes.Length + Planks.Length * 16);
-            for (int h = 0; h < Holes.Length; h++) sb.Append(HoleScrew[h] >= 0 ? '1' : '0');
+            for (int h = 0; h < Holes.Length; h++)
+            {
+                int sc = HoleScrew[h];
+                if (sc < 0) sb.Append('0');
+                else if (IsLocked(sc)) sb.Append((char)('a' + Level.Screws[sc].KeyPlank));
+                else if (IsTightRusty(sc)) sb.Append('R');
+                else sb.Append('1');
+            }
             foreach (PlankState p in Planks)
             {
                 sb.Append('|');

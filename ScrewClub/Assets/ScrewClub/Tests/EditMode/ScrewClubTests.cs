@@ -51,7 +51,7 @@ namespace ScrewClub.Tests
             foreach (int[] m in L.Solution.Path)
             {
                 int screw = s.HoleScrew[m[0]];
-                if (screw < 0 || s.ApplyMove(screw, m[1]) == null) return "illegal move " + m[0] + "->" + m[1];
+                if (screw < 0 || s.ApplyAction(screw, m[1]) == null) return "illegal move " + m[0] + "->" + m[1];
             }
             return s.IsWon ? "won" : "not won: " + s.Key();
         }
@@ -67,18 +67,20 @@ namespace ScrewClub.Tests
         }
 
         [Test]
-        public void ThirtyLevelsInChapterOne()
+        public void ThreeHundredLevelsInTenChapters()
         {
             int n = 0;
+            var names = new HashSet<string>();
             foreach (string f in LevelFiles())
             {
                 LevelDef L = LevelDef.FromJson(File.ReadAllText(Path.Combine(LevelDir, f)));
                 n++;
                 Assert.AreEqual(n, L.Id, f + ": levels are numbered 1, 2, 3, ... without gaps");
-                Assert.AreEqual(1, L.Chapter, f + ": levels 1-30 are chapter 1");
+                Assert.AreEqual((L.Id - 1) / 30 + 1, L.Chapter, f + ": 30 levels per chapter");
                 Assert.IsFalse(string.IsNullOrEmpty(L.Name), f + ": every level has a name");
+                Assert.IsTrue(names.Add(L.Name), f + ": the name '" + L.Name + "' is already used");
             }
-            Assert.AreEqual(30, n, "Phase 2 ships levels 1-30");
+            Assert.AreEqual(300, n, "Phase 4 ships levels 1-300");
         }
 
         [Test]
@@ -100,7 +102,7 @@ namespace ScrewClub.Tests
             // the new brief: every 10th level is a hard level, and the level after it is easier
             var levels = new Dictionary<int, LevelDef>();
             foreach (string f in LevelFiles()) { LevelDef L = LevelDef.FromJson(File.ReadAllText(Path.Combine(LevelDir, f))); levels[L.Id] = L; }
-            foreach (int id in new[] { 10, 20, 30 })
+            for (int id = 10; id <= 300; id += 10)
             {
                 if (!levels.ContainsKey(id)) continue;
                 Assert.Greater(levels[id].Difficulty, levels[id - 1].Difficulty, "level " + id + " is harder than " + (id - 1));

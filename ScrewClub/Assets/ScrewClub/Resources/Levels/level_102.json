@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "id": 102,
+  "chapter": 4,
+  "name": "Sawdust Twist",
+  "hard": false,
+  "holes": [[0, 3], [0, 2], [2, 1], [0, 7], [3, 4], [5, 0], [5, 2], [0, 0], [2, 2], [1, 6], [1, 4], [3, 5]],
+  "planks": [
+    {
+      "kind": "L",
+      "layer": 3,
+      "tone": 0,
+      "path": [[0, 3], [0, 1], [2, 1]],
+      "holes": [[0, 3], [0, 2], [2, 1]]
+    },
+    {
+      "kind": "bar",
+      "layer": 3,
+      "tone": 5,
+      "path": [[0, 7], [3, 4]],
+      "holes": [[0, 7], [3, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 2,
+      "path": [[5, 0], [5, 2]],
+      "holes": [[5, 0], [5, 2]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 1,
+      "path": [[0, 0], [2, 2]],
+      "holes": [[0, 0], [2, 2]]
+    },
+    {
+      "kind": "triangle",
+      "layer": 2,
+      "tone": 1,
+      "closed": true,
+      "path": [[1, 6], [1, 4], [3, 5]],
+      "holes": [[1, 6], [1, 4], [3, 5]]
+    }
+  ],
+  "screws": [0, 2, 3, 4, 5, 6, 7, 8, 10, 11],
+  "solution": {
+    "moves": 11,
+    "path": [[3, 1], [4, 3], [6, 4], [5, 6], [10, 5], [11, 9], [0, 10], [2, 11], [1, 2], [7, 0], [8, 1]],
+    "states": 6916,
+    "exhaustive": true,
+    "deadEndShare": 0.049
+  },
+  "difficulty": 6.4,
+  "stars": {
+    "three": 14,
+    "two": 24
+  },
+  "frame": [-1.737, -3.328, 5.5, 7.5],
+  "source": "generated (seed 4004), Phase 4"
+}

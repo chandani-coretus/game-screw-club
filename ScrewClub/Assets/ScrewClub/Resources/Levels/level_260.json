@@ -1,0 +1,143 @@
+{
+  "format": 1,
+  "id": 260,
+  "chapter": 9,
+  "name": "The Great Vine",
+  "hard": true,
+  "holes": [
+    [3, 1],
+    [6, 4],
+    [6, 2],
+    [1, 2],
+    [3, 0],
+    [2, 7],
+    [3, 6],
+    [5, 4],
+    [0, 3],
+    [2, 5],
+    [3, 4],
+    [1, 4],
+    [2, 2]
+  ],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 1,
+      "path": [[3, 1], [6, 4]],
+      "holes": [[3, 1], [6, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 3,
+      "path": [[6, 2], [6, 4]],
+      "holes": [[6, 2], [6, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 5,
+      "path": [[1, 2], [3, 0]],
+      "holes": [[1, 2], [3, 0]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 2,
+      "path": [[2, 7], [5, 4]],
+      "holes": [[2, 7], [3, 6], [5, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 2,
+      "path": [[0, 3], [2, 5]],
+      "holes": [[0, 3], [2, 5]]
+    },
+    {
+      "kind": "triangle",
+      "layer": 0,
+      "tone": 3,
+      "closed": true,
+      "path": [[3, 4], [1, 4], [2, 2]],
+      "holes": [[3, 4], [1, 4], [2, 2]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "rusty"
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "normal"
+    },
+    {
+      "hole": 9,
+      "kind": "rusty"
+    },
+    {
+      "hole": 10,
+      "kind": "normal"
+    },
+    {
+      "hole": 12,
+      "kind": "normal"
+    }
+  ],
+  "chains": [[0, 3]],
+  "solution": {
+    "moves": 14,
+    "path": [
+      [0, 7],
+      [3, 0],
+      [4, 4],
+      [4, 3],
+      [8, 4],
+      [9, 9],
+      [9, 8],
+      [10, 9],
+      [12, 10],
+      [5, 11],
+      [6, 12],
+      [7, 5],
+      [1, 6],
+      [2, 1]
+    ],
+    "states": 17092,
+    "exhaustive": true,
+    "deadEndShare": 0.295
+  },
+  "difficulty": 8.5,
+  "stars": {
+    "three": 18,
+    "two": 30
+  },
+  "frame": [-0.5, -3.743, 7.136, 7.914],
+  "source": "generated (seed 4004), Phase 4"
+}

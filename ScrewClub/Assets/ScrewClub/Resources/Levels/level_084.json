@@ -1,0 +1,120 @@
+{
+  "format": 1,
+  "id": 84,
+  "chapter": 3,
+  "name": "Tumbler Puzzle",
+  "hard": false,
+  "holes": [
+    [2, 2],
+    [2, 0],
+    [3, 0],
+    [1, 2],
+    [4, 2],
+    [2, 5],
+    [2, 6],
+    [2, 7],
+    [0, 4],
+    [1, 4],
+    [2, 4],
+    [2, 3],
+    [5, 6]
+  ],
+  "planks": [
+    {
+      "kind": "L",
+      "layer": 2,
+      "tone": 4,
+      "path": [[2, 2], [2, 0], [3, 0]],
+      "holes": [[2, 2], [2, 0], [3, 0]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 5,
+      "path": [[1, 2], [4, 2]],
+      "holes": [[1, 2], [4, 2]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 1,
+      "path": [[2, 5], [2, 7]],
+      "holes": [[2, 5], [2, 6], [2, 7]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 3,
+      "path": [[0, 4], [2, 4]],
+      "holes": [[0, 4], [1, 4], [2, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 5,
+      "path": [[2, 3], [5, 6]],
+      "holes": [[2, 3], [5, 6]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 7,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "normal"
+    },
+    {
+      "hole": 9,
+      "kind": "normal"
+    },
+    {
+      "hole": 10,
+      "kind": "locked",
+      "key": 4
+    },
+    {
+      "hole": 11,
+      "kind": "normal"
+    },
+    {
+      "hole": 12,
+      "kind": "normal"
+    }
+  ],
+  "solution": {
+    "moves": 12,
+    "path": [[2, 6], [1, 2], [3, 1], [6, 0], [4, 3], [7, 4], [5, 6], [8, 5], [9, 7], [11, 8], [12, 9], [10, 11]],
+    "states": 11347,
+    "exhaustive": true,
+    "deadEndShare": 0.061
+  },
+  "difficulty": 6.5,
+  "stars": {
+    "three": 16,
+    "two": 26
+  },
+  "frame": [-0.5, -2.44, 6.69, 7.5],
+  "source": "generated (seed 4004), Phase 4"
+}

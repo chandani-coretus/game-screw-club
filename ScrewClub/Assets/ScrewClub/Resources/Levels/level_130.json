@@ -1,0 +1,146 @@
+{
+  "format": 1,
+  "id": 130,
+  "chapter": 5,
+  "name": "The Great Crust",
+  "hard": true,
+  "holes": [
+    [2, 8],
+    [2, 6],
+    [4, 7],
+    [6, 5],
+    [6, 7],
+    [5, 6],
+    [4, 4],
+    [2, 5],
+    [5, 8],
+    [1, 4],
+    [1, 7],
+    [4, 2],
+    [6, 0],
+    [0, 3]
+  ],
+  "planks": [
+    {
+      "kind": "triangle",
+      "layer": 0,
+      "tone": 3,
+      "closed": true,
+      "path": [[2, 8], [2, 6], [4, 7]],
+      "holes": [[2, 8], [2, 6], [4, 7]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 4,
+      "path": [[6, 5], [6, 7]],
+      "holes": [[6, 5], [6, 7]]
+    },
+    {
+      "kind": "L",
+      "layer": 0,
+      "tone": 1,
+      "path": [[5, 6], [5, 4], [4, 4]],
+      "holes": [[5, 6], [4, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 5,
+      "path": [[2, 5], [5, 8]],
+      "holes": [[2, 5], [5, 8]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 3,
+      "path": [[1, 4], [1, 7]],
+      "holes": [[1, 4], [1, 7]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 1,
+      "path": [[4, 2], [6, 0]],
+      "holes": [[4, 2], [6, 0]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "rusty"
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 7,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "normal"
+    },
+    {
+      "hole": 9,
+      "kind": "normal"
+    },
+    {
+      "hole": 10,
+      "kind": "normal"
+    },
+    {
+      "hole": 11,
+      "kind": "normal"
+    },
+    {
+      "hole": 12,
+      "kind": "normal"
+    }
+  ],
+  "solution": {
+    "moves": 13,
+    "path": [
+      [0, 0],
+      [0, 13],
+      [1, 0],
+      [7, 1],
+      [8, 7],
+      [3, 2],
+      [4, 8],
+      [5, 3],
+      [6, 4],
+      [9, 5],
+      [10, 6],
+      [11, 9],
+      [12, 10]
+    ],
+    "states": 30243,
+    "exhaustive": true,
+    "deadEndShare": 0.049
+  },
+  "difficulty": 7.1,
+  "stars": {
+    "three": 17,
+    "two": 28
+  },
+  "frame": [-2.368, -3.329, 6.69, 8.5],
+  "source": "generated (seed 4004), Phase 4"
+}

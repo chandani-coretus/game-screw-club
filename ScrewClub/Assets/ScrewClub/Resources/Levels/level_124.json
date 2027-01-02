@@ -1,0 +1,94 @@
+{
+  "format": 1,
+  "id": 124,
+  "chapter": 5,
+  "name": "Oil Can Drop",
+  "hard": false,
+  "holes": [[0, 0], [2, 2], [4, 1], [4, 3], [5, 1], [5, 5], [1, 6], [2, 5], [0, 3], [2, 3]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 3,
+      "path": [[0, 0], [2, 2]],
+      "holes": [[0, 0], [2, 2]]
+    },
+    {
+      "kind": "triangle",
+      "layer": 0,
+      "tone": 1,
+      "closed": true,
+      "path": [[4, 1], [4, 3], [2, 2]],
+      "holes": [[4, 1], [4, 3], [2, 2]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 4,
+      "path": [[5, 1], [5, 5]],
+      "holes": [[5, 1], [5, 5]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 5,
+      "path": [[1, 6], [4, 3]],
+      "holes": [[1, 6], [2, 5], [4, 3]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 5,
+      "path": [[0, 3], [2, 3]],
+      "holes": [[0, 3], [2, 3]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "rusty"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "normal"
+    },
+    {
+      "hole": 9,
+      "kind": "normal"
+    }
+  ],
+  "solution": {
+    "moves": 10,
+    "path": [[0, 2], [3, 3], [6, 0], [2, 6], [3, 7], [1, 2], [4, 1], [5, 3], [8, 4], [9, 5]],
+    "states": 9786,
+    "exhaustive": true,
+    "deadEndShare": 0.048
+  },
+  "difficulty": 5.4,
+  "stars": {
+    "three": 13,
+    "two": 22
+  },
+  "frame": [-0.69, -3.328, 5.565, 6.914],
+  "source": "generated (seed 4004), Phase 4"
+}

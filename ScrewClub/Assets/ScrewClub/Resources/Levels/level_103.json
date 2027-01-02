@@ -1,0 +1,54 @@
+{
+  "format": 1,
+  "id": 103,
+  "chapter": 4,
+  "name": "Blade Mix",
+  "hard": false,
+  "holes": [[0, 6], [2, 6], [4, 2], [4, 4], [2, 4], [0, 2], [0, 0], [2, 1], [3, 1], [5, 3], [5, 5]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 3,
+      "path": [[0, 6], [2, 6]],
+      "holes": [[0, 6], [2, 6]]
+    },
+    {
+      "kind": "L",
+      "layer": 0,
+      "tone": 2,
+      "path": [[4, 2], [4, 4], [2, 4]],
+      "holes": [[4, 2], [4, 4], [2, 4]]
+    },
+    {
+      "kind": "triangle",
+      "layer": 0,
+      "tone": 5,
+      "closed": true,
+      "path": [[0, 2], [0, 0], [2, 1]],
+      "holes": [[0, 2], [0, 0], [2, 1]]
+    },
+    {
+      "kind": "bar",
+      "layer": 3,
+      "tone": 1,
+      "path": [[3, 1], [5, 3]],
+      "holes": [[3, 1], [5, 3]]
+    }
+  ],
+  "screws": [0, 1, 3, 4, 5, 6, 7, 8, 9],
+  "solution": {
+    "moves": 10,
+    "path": [[0, 10], [1, 0], [8, 1], [3, 2], [4, 8], [2, 3], [5, 2], [6, 4], [7, 5], [9, 6]],
+    "states": 7068,
+    "exhaustive": true,
+    "deadEndShare": 0.021
+  },
+  "difficulty": 5.8,
+  "stars": {
+    "three": 13,
+    "two": 22
+  },
+  "frame": [-1.647, -2.466, 5.784, 6.5],
+  "source": "generated (seed 4004), Phase 4"
+}

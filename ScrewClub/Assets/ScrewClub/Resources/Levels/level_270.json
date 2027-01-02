@@ -1,0 +1,118 @@
+{
+  "format": 1,
+  "id": 270,
+  "chapter": 9,
+  "name": "The Great Braid",
+  "hard": true,
+  "holes": [[2, 3], [3, 4], [4, 5], [3, 8], [5, 6], [2, 5], [4, 3], [1, 1], [5, 1], [4, 2], [4, 0], [0, 5]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 0,
+      "path": [[2, 3], [4, 5]],
+      "holes": [[2, 3], [3, 4], [4, 5]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 1,
+      "path": [[3, 8], [5, 6]],
+      "holes": [[3, 8], [5, 6]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 5,
+      "path": [[2, 5], [4, 3]],
+      "holes": [[2, 5], [4, 3]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 4,
+      "path": [[1, 1], [5, 1]],
+      "holes": [[1, 1], [5, 1]]
+    },
+    {
+      "kind": "ring",
+      "layer": 1,
+      "tone": 0,
+      "closed": true,
+      "path": [[5, 1], [4.866, 1.5], [4.5, 1.866], [4, 2], [3.5, 1.866], [3.134, 1.5], [3, 1], [3.134, 0.5], [3.5, 0.134], [4, 0], [4.5, 0.134], [4.866, 0.5]],
+      "holes": [[5, 1], [4, 2], [4, 0]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 7,
+      "kind": "rusty"
+    },
+    {
+      "hole": 8,
+      "kind": "normal"
+    },
+    {
+      "hole": 9,
+      "kind": "normal"
+    },
+    {
+      "hole": 10,
+      "kind": "normal"
+    }
+  ],
+  "chains": [[0, 4]],
+  "solution": {
+    "moves": 14,
+    "path": [
+      [3, 11],
+      [4, 3],
+      [5, 4],
+      [6, 5],
+      [7, 7],
+      [7, 1],
+      [8, 6],
+      [9, 7],
+      [2, 8],
+      [1, 9],
+      [6, 2],
+      [9, 1],
+      [0, 6],
+      [10, 9]
+    ],
+    "states": 12036,
+    "exhaustive": true,
+    "deadEndShare": 0.293
+  },
+  "difficulty": 8.5,
+  "stars": {
+    "three": 18,
+    "two": 30
+  },
+  "frame": [-0.5, -3.5, 6.5, 8.5],
+  "source": "generated (seed 4004), Phase 4"
+}

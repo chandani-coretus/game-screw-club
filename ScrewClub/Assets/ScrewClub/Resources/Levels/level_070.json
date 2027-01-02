@@ -1,0 +1,147 @@
+{
+  "format": 1,
+  "id": 70,
+  "chapter": 3,
+  "name": "Grand Keyring",
+  "hard": true,
+  "holes": [
+    [2, 4],
+    [4, 1],
+    [2, 7],
+    [5, 4],
+    [0, 2],
+    [1, 1],
+    [2, 0],
+    [1, 8],
+    [3, 7],
+    [3, 4],
+    [4, 2],
+    [5, 2],
+    [6, 2],
+    [5, 7]
+  ],
+  "planks": [
+    {
+      "kind": "L",
+      "layer": 0,
+      "tone": 5,
+      "path": [[2, 4], [2, 1], [4, 1]],
+      "holes": [[2, 4], [4, 1]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 3,
+      "path": [[2, 7], [5, 4]],
+      "holes": [[2, 7], [5, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 1,
+      "path": [[0, 2], [2, 0]],
+      "holes": [[0, 2], [1, 1], [2, 0]]
+    },
+    {
+      "kind": "L",
+      "layer": 0,
+      "tone": 4,
+      "path": [[1, 8], [3, 8], [3, 7]],
+      "holes": [[1, 8], [3, 7]]
+    },
+    {
+      "kind": "triangle",
+      "layer": 1,
+      "tone": 5,
+      "closed": true,
+      "path": [[5, 4], [3, 4], [4, 2]],
+      "holes": [[5, 4], [3, 4], [4, 2]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 1,
+      "path": [[4, 2], [6, 2]],
+      "holes": [[4, 2], [5, 2], [6, 2]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "locked",
+      "key": 3
+    },
+    {
+      "hole": 7,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "normal"
+    },
+    {
+      "hole": 10,
+      "kind": "normal"
+    },
+    {
+      "hole": 11,
+      "kind": "normal"
+    },
+    {
+      "hole": 12,
+      "kind": "normal"
+    }
+  ],
+  "solution": {
+    "moves": 13,
+    "path": [
+      [0, 9],
+      [1, 13],
+      [2, 0],
+      [4, 1],
+      [5, 2],
+      [7, 4],
+      [8, 5],
+      [6, 7],
+      [11, 6],
+      [12, 8],
+      [3, 11],
+      [10, 12],
+      [9, 3]
+    ],
+    "states": 24408,
+    "exhaustive": true,
+    "deadEndShare": 0.043
+  },
+  "difficulty": 6.8,
+  "stars": {
+    "three": 17,
+    "two": 28
+  },
+  "frame": [-0.5, -3.328, 6.5, 8.5],
+  "source": "generated (seed 5005), Phase 4"
+}

@@ -35,6 +35,10 @@ namespace ScrewClub.Core
             Run("Solver finds the shortest solution", SolverShortest);
             Run("Fixed maths is exact", FixedMathChecks);
             Run("Stars and rewards", StarsAndRewards);
+            Run("Phase 4: a locked screw opens when the plank with its key falls", LockedScrewOpens);
+            Run("Phase 4: a rusty screw is loosened first, which costs a move", RustyScrewLoosens);
+            Run("Phase 4: chained planks fall together", ChainedPlanksFallTogether);
+            Run("Phase 4: special pieces survive the level file round trip", SpecialPiecesRoundTrip);
             string summary = "Rule tests: " + _passed + " passed, " + _failed + " failed.";
             _log.Add(summary);
             foreach (string l in _log) Console.WriteLine(l);
@@ -254,6 +258,106 @@ namespace ScrewClub.Core
             // old files: a Challenge level (with a timer) is read as a hard level, the timer is dropped
             var old = LevelDef.FromJson(j.Replace("\"hard\": true", "\"challenge\": true, \"timeLimit\": 60"));
             Assert(old.Hard && !old.ToJson().Contains("timeLimit"), "old Challenge level not read as hard");
+        }
+
+        // ------------------------------------------------------------------ Phase 4: locks, rust, chains
+
+        // Plank A (0,5)-(4,5) carries the key; plank B (7,0)-(7,3) is held by a normal screw and a locked one.
+        private static LevelDef LockLevel()
+        {
+            var L = Make("0,5 4,5 7,0 7,3 9,9 9,8", new[] { "0:0,5>4,5:0,5;4,5", "0:7,0>7,3:7,0;7,3" }, new[] { 0, 1, 2, 3 });
+            L.Screws[3].Kind = "locked";
+            L.Screws[3].KeyPlank = 0;
+            return L;
+        }
+
+        private static void LockedScrewOpens()
+        {
+            LevelDef L = LockLevel();
+            Assert(LevelValidator.Validate(L).Count == 0, "valid: " + string.Join(",", LevelValidator.Validate(L).ToArray()));
+            var s = PuzzleState.FromLevel(L);
+            Assert(s.IsLocked(3) && !s.CanLift(3), "locked screw cannot be lifted");
+            foreach (int[] a in s.Actions()) Assert(a[0] != 3, "no action for the locked screw");
+            Assert(s.ApplyMove(3, 4) == null, "moving a locked screw is refused");
+            string lockedKey = s.Key();
+            s.ApplyMove(0, 4);                      // A swings down on (4,5)
+            MoveResult r = s.ApplyMove(1, 5);       // A falls with the key
+            Assert(r != null && r.Falls.Count == 1, "key plank falls");
+            Assert(r.Unlocked.Count == 1 && r.Unlocked[0] == 3, "the lock opens with that move");
+            Assert(!s.IsLocked(3) && s.CanLift(3), "the screw can now be lifted");
+            Assert(lockedKey.Contains("a"), "a locked screw shows in the solver key");
+            // Hammer on the key plank opens the lock too
+            var h = PuzzleState.FromLevel(L);
+            MoveResult hr = h.RemovePlank(0);
+            Assert(hr.Unlocked.Contains(3) && h.CanLift(3), "smashing the key plank opens the lock");
+            // Remove Screw works on a locked screw
+            var rs = PuzzleState.FromLevel(L);
+            Assert(rs.RemoveScrew(3) != null, "Remove Screw takes a locked screw");
+            // the solver wins it: drop A first, then B
+            SolveResult sol = Solver.Solve(PuzzleState.FromLevel(L), 50000, false);
+            Assert(sol.Solvable, "lock level solvable");
+            // a locked screw may not hold the plank with its own key
+            var bad = Make("0,5 4,5 9,9", new[] { "0:0,5>4,5:0,5;4,5" }, new[] { 0, 1 });
+            bad.Screws[1].Kind = "locked"; bad.Screws[1].KeyPlank = 0;
+            Assert(LevelValidator.Validate(bad).Count > 0, "own-key lock must be reported");
+        }
+
+        private static void RustyScrewLoosens()
+        {
+            var L = Make("0,5 4,5 8,8 9,9", new[] { "0:0,5>4,5:0,5;4,5" }, new[] { 0, 1 });
+            L.Screws[0].Kind = "rusty";
+            Assert(LevelValidator.Validate(L).Count == 0, "valid");
+            var s = PuzzleState.FromLevel(L);
+            Assert(!s.CanLift(0) && s.CanLoosen(0), "tight rusty screw: loosen only");
+            Assert(s.ApplyMove(0, 2) == null, "cannot move before loosening");
+            bool found = false;
+            foreach (int[] a in s.Actions()) if (a[0] == 0 && a[1] == 0) found = true;
+            Assert(found, "loosening is an action [screw, own hole]");
+            string before = s.Key();
+            MoveResult r = s.ApplyAction(0, 0);
+            Assert(r != null && r.Loosened && r.Falls.Count == 0 && r.Swings.Count == 0, "loosen moves nothing");
+            Assert(s.Moves == 1 && s.Loose[0] && s.CanLift(0) && !s.CanLoosen(0), "loosened: one move, now liftable");
+            Assert(s.Key() != before, "loosening changes the solver key");
+            Assert(s.Clone().Loose[0], "clones keep it loose");
+            SolveResult sol = Solver.Solve(PuzzleState.FromLevel(L), 50000, false);
+            Assert(sol.Solvable && sol.Path.Count == 3, "shortest win: loosen + 2 moves, got " + sol.Path.Count);
+            bool loosenStep = false;
+            foreach (int[] m in sol.Path) if (m[0] == m[1]) loosenStep = true;
+            Assert(loosenStep, "the solution contains the loosening step [h, h]");
+        }
+
+        private static void ChainedPlanksFallTogether()
+        {
+            var L = Make("0,5 4,5 7,0 7,3 9,9 9,8 9,6 9,5", new[] { "0:0,5>4,5:0,5;4,5", "0:7,0>7,3:7,0;7,3" }, new[] { 0, 1, 2, 3 });
+            L.Chains.Add(new[] { 0, 1 });
+            Assert(LevelValidator.Validate(L).Count == 0, "valid: " + string.Join(",", LevelValidator.Validate(L).ToArray()));
+            var s = PuzzleState.FromLevel(L);
+            s.ApplyMove(0, 4);                       // A swings on its last screw
+            MoveResult r = s.ApplyMove(1, 5);        // A has no screw left, but B (chained) still has two
+            Assert(r.Falls.Count == 0 && !s.Planks[0].Fallen, "a chained plank waits for its partner");
+            s.ApplyMove(2, 6);
+            MoveResult r2 = s.ApplyMove(3, 7);       // B's last screw: both fall
+            Assert(r2.Falls.Count == 2 && r2.Won, "both chained planks fall together");
+            // Hammer on one plank breaks the chain: the other, with no screw, then falls
+            var h = PuzzleState.FromLevel(L);
+            h.ApplyMove(0, 4); h.ApplyMove(1, 5);
+            MoveResult hr = h.RemovePlank(1);
+            Assert(hr.Falls.Count == 2 && h.IsWon, "smashing the partner drops the chain-held plank");
+            var two = Make("0,5 4,5 9,9", new[] { "0:0,5>4,5:0,5;4,5" }, new[] { 0, 1 });
+            two.Chains.Add(new[] { 0, 0 });
+            Assert(LevelValidator.Validate(two).Count > 0, "a plank chained to itself must be reported");
+        }
+
+        private static void SpecialPiecesRoundTrip()
+        {
+            LevelDef L = LockLevel();
+            L.Screws[0].Kind = "rusty";
+            L.Chains.Add(new[] { 0, 1 });
+            string j = L.ToJson();
+            var L2 = LevelDef.FromJson(j);
+            Assert(L2.ToJson() == j, "second write differs");
+            Assert(L2.Screws[3].IsLocked && L2.Screws[3].KeyPlank == 0 && L2.Screws[0].IsRusty, "screw kinds lost");
+            Assert(L2.Chains.Count == 1 && L2.Chains[0][0] == 0 && L2.Chains[0][1] == 1, "chains lost");
         }
 
         private static void ValidatorOverlap()

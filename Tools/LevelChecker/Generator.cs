@@ -35,6 +35,10 @@ namespace ScrewClub.Tools
             public int FullStates = 120000;     // search budget of the full analysis (dead ends, good first moves)
             public int Candidates = 1500;
             public int SecondsBudget = 150;
+            // Phase 4 pieces (how many of each in a level)
+            public int LocksMin, LocksMax, RustyMin, RustyMax, ChainsMin, ChainsMax;
+            public int MinKinds;                // chapter 10: at least this many different kinds of special piece
+            public string Tip = "";             // shown when the level starts (the first level of each new piece)
         }
 
         public sealed class Candidate
@@ -55,8 +59,67 @@ namespace ScrewClub.Tools
             { 21, 4.8 }, { 22, 5.6 }, { 23, 6.0 }, { 24, 5.5 }, { 25, 6.2 }, { 26, 6.5 }, { 27, 6.0 }, { 28, 6.8 }, { 29, 7.2 }, { 30, 8.0 }
         };
 
+        /// <summary>
+        /// Phase 4 plan for levels 31-300 (chapters 2-10). Each chapter slowly gets harder, with a hard level every 10th and
+        /// an easier level after it; later chapters start a little harder. The first two levels of a chapter that brings a new
+        /// piece are easy, so the player meets the piece on a small board.
+        /// Chapter 2 Pine Hollow: more L, triangle and ring planks. 3 Lock and Key: locked screws. 4 Sawmill Steps: more
+        /// layers and round/triangle planks (an odd lock). 5 Rusty Ridge: rusty screws. 6 Chain Bridge: chained planks.
+        /// 7 Maple Grove: locks + rust. 8 Timber Falls: locks + chains. 9 Knot Garden: rust + chains. 10 Master Bench: all.
+        /// </summary>
+        public static double Phase4Target(int id)
+        {
+            int c = (id - 1) / 30 + 1, i = (id - 1) % 30 + 1;
+            double t = 4.6 + 0.2 * (c - 2) + 0.075 * (i - 1);
+            if (i % 10 == 0) t += 1.3;
+            else if (i % 10 == 1 && i > 1) t -= 0.9;
+            bool newPiece = c == 3 || c == 5 || c == 6;
+            if (newPiece && i <= 3) t = Math.Min(t, 3.4 + 0.4 * (i - 1));
+            return Math.Min(8.6, t);
+        }
+
+        private static Spec Phase4Spec(int id)
+        {
+            var s = new Spec();
+            s.Id = id;
+            int c = (id - 1) / 30 + 1, i = (id - 1) % 30 + 1;
+            bool hard = id % 10 == 0;
+            s.TargetDifficulty = Phase4Target(id);
+            double center = (s.TargetDifficulty - 3) / 0.45 + 2;
+            s.MinMoves = Math.Max(4, (int)Math.Floor(center - 4));
+            s.MaxMoves = (int)Math.Ceiling(center + 4);
+            s.MinPlanks = 4; s.MaxPlanks = 6; s.Layers = 3; s.GridW = 6; s.GridH = 8;
+            s.PL = 0.2; s.PTriangle = 0.07; s.PRing = 0.07; s.PThreeScrews = 0.25;
+            s.MaxFreeHoles = 2; s.ExtraHolesMin = 0; s.ExtraHolesMax = 1;
+            s.QuickStates = 12000; s.FullStates = 150000; s.Candidates = 6000; s.SecondsBudget = 80;
+            if (s.TargetDifficulty >= 6.5) { s.MinPlanks = 5; s.MaxPlanks = 7; }
+            if (s.TargetDifficulty < 4.5) { s.MinPlanks = 3; s.MaxPlanks = 5; s.GridW = 5; s.GridH = 7; }
+            if (hard) { s.GridW = 7; s.GridH = 9; s.MinDeadEnds = 0.04; s.PThreeScrews = 0.4; s.QuickStates = 40000; s.FullStates = 250000; s.Candidates = 40000; s.SecondsBudget = 300; }
+            switch (c)
+            {
+                case 2: s.PL = 0.32; s.PTriangle = 0.12; s.PRing = 0.1; break;
+                case 3: s.LocksMin = 1; s.LocksMax = i <= 10 ? 1 : 2; break;
+                case 4: s.Layers = 4; s.PTriangle = 0.15; s.PRing = 0.13; s.LocksMax = i % 3 == 0 ? 1 : 0; break;
+                case 5: s.RustyMin = 1; s.RustyMax = i <= 10 ? 1 : i <= 20 ? 2 : 3; break;
+                case 6: s.ChainsMin = 1; s.ChainsMax = i <= 15 ? 1 : 2; break;
+                case 7: s.LocksMin = 1; s.LocksMax = 1; s.RustyMin = 1; s.RustyMax = 2; break;
+                case 8: s.LocksMin = 1; s.LocksMax = 1; s.ChainsMin = 1; s.ChainsMax = i <= 15 ? 1 : 2; break;
+                case 9: s.RustyMin = 1; s.RustyMax = 2; s.ChainsMin = 1; s.ChainsMax = 1; break;
+                default: s.Layers = 4; s.LocksMax = 2; s.RustyMax = 2; s.ChainsMax = 2; s.MinKinds = i <= 10 ? 2 : 3; break;
+            }
+            if (c >= 3 && i <= 3 && (c == 3 || c == 5 || c == 6))
+            {
+                s.LocksMax = Math.Min(s.LocksMax, s.LocksMin); s.RustyMax = Math.Min(s.RustyMax, s.RustyMin); s.ChainsMax = Math.Min(s.ChainsMax, s.ChainsMin);
+            }
+            if (id == 61) s.Tip = "Locked screw! Drop the plank with the key to open it";
+            if (id == 121) s.Tip = "Rusty screw! Tap it once to loosen it, then move it";
+            if (id == 151) s.Tip = "Chained planks fall together: free both of them";
+            return s;
+        }
+
         public static Spec SpecFor(int id)
         {
+            if (id > 30) return Phase4Spec(id);
             var s = new Spec();
             s.Id = id;
             double t;
@@ -92,14 +155,16 @@ namespace ScrewClub.Tools
                 if (args[i] == "--keep") foreach (string k in args[i + 1].Split(',')) keep.Add(int.Parse(k));
             }
 
-            // Existing layouts (handmade levels and others already in the folder) must not be repeated.
+            // Existing layouts (handmade levels and others already in the folder) must not be repeated, nor their names.
             var taken = new HashSet<string>();
+            var takenNames = new HashSet<string>();
             foreach (string f in Directory.GetFiles(dir, "level_*.json"))
             {
                 try
                 {
                     LevelDef e = LevelDef.FromJson(File.ReadAllText(f));
                     if (e.Id >= from && e.Id <= to && !keep.Contains(e.Id)) continue;
+                    takenNames.Add(e.Name);
                     taken.Add(Program.Signature(e, false));
                     taken.Add(Program.Signature(e, true));
                 }
@@ -136,7 +201,12 @@ namespace ScrewClub.Tools
                 taken.Add(pick.Sig);
                 taken.Add(pick.Mirror);
                 LevelDef best = pick.Level;
-                best.Source = "generated (seed " + seed + "), reviewed";
+                best.Source = id > 30 ? "generated (seed " + seed + "), Phase 4" : "generated (seed " + seed + "), reviewed";
+                if (id > 30)
+                {
+                    best.Name = NameFor(id, takenNames);
+                    best.Tip = SpecFor(id).Tip;
+                }
                 string file = Path.Combine(dir, "level_" + id.ToString("000") + ".json");
                 File.WriteAllText(file, best.ToJson().Replace("\r\n", "\n"));
                 Console.WriteLine(string.Format("level {0}: planks={1} ({11}) layers={2} moves={3} states={4} dead={5:0%} goodFirst={6}/{7} diff={8:0.0} (target {9:0.0}) {10}",
@@ -156,6 +226,7 @@ namespace ScrewClub.Tools
                 if ((DateTime.UtcNow - started).TotalSeconds > spec.SecondsBudget) break;
                 LevelDef L = Build(spec, rng);
                 if (L == null) continue;
+                if (!Decorate(L, spec, rng)) continue;
                 built++;
                 if (LevelValidator.Validate(L).Count > 0 || PlankColours.Problems(L).Count > 0) continue;
                 valid++;
@@ -173,7 +244,7 @@ namespace ScrewClub.Tools
                 SolveResult r = Solver.Solve(PuzzleState.FromLevel(L), spec.FullStates, true);
                 if (!r.Solvable || !r.Exhaustive) continue;
                 analysed++;
-                if (IsWeak(L, r) || r.DeadEndShare < spec.MinDeadEnds) { weak++; continue; }
+                if (IsWeak(L, r) || r.DeadEndShare < spec.MinDeadEnds || !SpecialsMatter(L, r.Path)) { weak++; continue; }
                 var cand = new Candidate();
                 cand.Level = L; cand.Result = r; cand.Sig = sig; cand.Mirror = mir;
                 cand.Difficulty = Difficulty.Rate(L, r);
@@ -427,6 +498,165 @@ namespace ScrewClub.Tools
         }
 
         private static Pt G(int x, int y) { return new Pt(x * 1000L, y * 1000L); }
+
+        // ------------------------------------------------------------------ Phase 4 pieces
+
+        /// <summary>Adds the spec's locks, rusty screws and chains at random. False if they do not fit this board.</summary>
+        private static bool Decorate(LevelDef L, Spec spec, Random rng)
+        {
+            int locks = rng.Next(spec.LocksMin, spec.LocksMax + 1);
+            int rusty = rng.Next(spec.RustyMin, spec.RustyMax + 1);
+            int chains = rng.Next(spec.ChainsMin, spec.ChainsMax + 1);
+            if (spec.MinKinds > 0)
+            {
+                // chapter 10: make sure enough different pieces appear
+                for (int guard = 0; guard < 10 && (locks > 0 ? 1 : 0) + (rusty > 0 ? 1 : 0) + (chains > 0 ? 1 : 0) < spec.MinKinds; guard++)
+                {
+                    int k = rng.Next(3);
+                    if (k == 0 && locks == 0) locks = 1; else if (k == 1 && rusty == 0) rusty = 1; else if (k == 2 && chains == 0) chains = 1;
+                }
+            }
+            if (locks + rusty > L.Screws.Length - 1) return false;
+            var order = new List<int>();
+            for (int i = 0; i < L.Screws.Length; i++) order.Add(i);
+            Shuffle(order, rng);
+            var keyPlanks = new HashSet<int>();
+            int placed = 0;
+            foreach (int sc in order)
+            {
+                if (placed >= locks) break;
+                Pt at = L.Holes[L.Screws[sc].Hole];
+                var options = new List<int>();
+                for (int p = 0; p < L.Planks.Length; p++)
+                {
+                    if (keyPlanks.Contains(p)) continue;
+                    bool holds = false;
+                    foreach (Pt h in L.Planks[p].Holes) if (h.Near(at, Rules.AlignTolerance)) holds = true;
+                    if (!holds) options.Add(p);
+                }
+                if (options.Count == 0) continue;
+                int kp = options[rng.Next(options.Count)];
+                L.Screws[sc].Kind = "locked";
+                L.Screws[sc].KeyPlank = kp;
+                keyPlanks.Add(kp);
+                placed++;
+            }
+            if (placed < locks) return false;
+            int r = 0;
+            foreach (int sc in order)
+            {
+                if (r >= rusty) break;
+                if (L.Screws[sc].Kind != "normal") continue;
+                L.Screws[sc].Kind = "rusty";
+                r++;
+            }
+            if (r < rusty) return false;
+            // chains join planks that lie close together (so the chain is short), each plank in one chain at most
+            var pairs = new List<int[]>();
+            for (int a = 0; a < L.Planks.Length; a++)
+                for (int b = a + 1; b < L.Planks.Length; b++)
+                    if (Gap(L.Planks[a], L.Planks[b]) <= 2600) pairs.Add(new[] { a, b });
+            Shuffle(pairs, rng);
+            var used = new HashSet<int>();
+            foreach (int[] pr in pairs)
+            {
+                if (L.Chains.Count >= chains) break;
+                if (used.Contains(pr[0]) || used.Contains(pr[1])) continue;
+                L.Chains.Add(pr);
+                used.Add(pr[0]); used.Add(pr[1]);
+            }
+            return L.Chains.Count >= chains;
+        }
+
+        /// <summary>Shortest distance between two planks' centre lines (milli).</summary>
+        private static long Gap(PlankDef a, PlankDef b)
+        {
+            long best = long.MaxValue;
+            foreach (Seg x in a.Segments)
+                foreach (Seg y in b.Segments)
+                {
+                    long lo = 0, hi = 20000;
+                    if (Geometry.SegmentsNear(x, y, 0)) return 0;
+                    while (hi - lo > 100) { long mid = (lo + hi) / 2; if (Geometry.SegmentsNear(x, y, mid)) hi = mid; else lo = mid; }
+                    if (hi < best) best = hi;
+                }
+            return best;
+        }
+
+        private static void Shuffle<T>(List<T> l, Random rng)
+        {
+            for (int k = l.Count - 1; k > 0; k--) { int j = rng.Next(k + 1); T t = l[k]; l[k] = l[j]; l[j] = t; }
+        }
+
+        /// <summary>
+        /// The pieces must matter in the best solution, not just decorate the board: every locked screw is moved (so its key
+        /// had to fall first), at least one rusty screw is loosened, and every chain holds a plank that has lost its last
+        /// screw at some point (so the player sees the planks wait for each other).
+        /// </summary>
+        public static bool SpecialsMatter(LevelDef L, List<int[]> path)
+        {
+            bool anyRusty = false, anyLoosened = false;
+            var lockedMoved = new Dictionary<int, bool>();
+            for (int i = 0; i < L.Screws.Length; i++) { if (L.Screws[i].IsLocked) lockedMoved[i] = false; if (L.Screws[i].IsRusty) anyRusty = true; }
+            var chainHeld = new bool[L.Chains.Count];
+            PuzzleState s = PuzzleState.FromLevel(L);
+            foreach (int[] m in path)
+            {
+                int sc = s.ScrewAt(m[0]);
+                if (sc < 0) return false;
+                if (m[0] == m[1]) anyLoosened = true;
+                else if (lockedMoved.ContainsKey(sc)) lockedMoved[sc] = true;
+                if (s.ApplyAction(sc, m[1]) == null) return false;
+                for (int c = 0; c < L.Chains.Count; c++)
+                    foreach (int p in L.Chains[c])
+                    {
+                        int only;
+                        if (!s.Planks[p].Fallen && s.PinCount(p, out only) == 0) chainHeld[c] = true;
+                    }
+            }
+            foreach (bool v in lockedMoved.Values) if (!v) return false;
+            if (anyRusty && !anyLoosened) return false;
+            foreach (bool v in chainHeld) if (!v) return false;
+            return true;
+        }
+
+        private static readonly string[][] NameWords =
+        {
+            null, null,
+            new[] { "Pine", "Needle", "Hollow", "Cone", "Bark", "Resin", "Sap", "Evergreen", "Fern", "Moss", "Thicket", "Clearing" },   // 2
+            new[] { "Padlock", "Key", "Latch", "Bolt", "Keyhole", "Bunch", "Skeleton Key", "Tumbler", "Hasp", "Vault", "Keyring", "Catch" }, // 3
+            new[] { "Sawmill", "Step", "Blade", "Log", "Stack", "Plank", "Sawdust", "Ladder", "Stair", "Lumber", "Chute", "Belt" },    // 4
+            new[] { "Rust", "Ridge", "Crust", "Flake", "Iron", "Copper", "Squeak", "Crank", "Hinge", "Nail", "Oil Can", "Patina" },    // 5
+            new[] { "Chain", "Link", "Bridge", "Shackle", "Rope", "Anchor", "Swing", "Pulley", "Hook", "Tether", "Span", "Winch" },    // 6
+            new[] { "Maple", "Grove", "Leaf", "Syrup", "Acorn", "Canopy", "Sapling", "Twig", "Burl", "Stump", "Branch", "Root" },      // 7
+            new[] { "Timber", "Falls", "Cascade", "Flume", "Rapids", "Spray", "Torrent", "Mill Pond", "Weir", "Sluice", "Drop", "Brook" }, // 8
+            new[] { "Knot", "Garden", "Tangle", "Twine", "Hedge", "Trellis", "Vine", "Bow", "Loop", "Braid", "Arbor", "Bramble" },     // 9
+            new[] { "Master", "Bench", "Vise", "Chisel", "Mallet", "Plane", "Lathe", "Jig", "Dovetail", "Mortise", "Tenon", "Clamp" }  // 10
+        };
+
+        private static readonly string[] NameShapes =
+        {
+            "{0} Puzzle", "{0} Trouble", "Little {0}", "Big {0}", "{0} Corner", "{0} Twist", "{0} Shuffle", "{0} and {1}",
+            "Over the {0}", "Tricky {0}", "{0} Tumble", "Wobbly {0}", "{0} Drop", "Round the {0}", "{0} Mix", "Old {0}",
+            "{0} Knock", "Under the {0}", "{0} Rattle", "Loose {0}"
+        };
+
+        /// <summary>A short, unique name that fits the chapter, e.g. "Tricky Padlock" in chapter 3.</summary>
+        private static string NameFor(int id, HashSet<string> taken)
+        {
+            int c = (id - 1) / 30 + 1;
+            string[] words = NameWords[Math.Min(c, NameWords.Length - 1)];
+            var rng = new Random(id * 7717 + 31);
+            for (int t = 0; t < 400; t++)
+            {
+                string a = words[rng.Next(words.Length)], b = words[rng.Next(words.Length)];
+                if (a == b) continue;
+                string name = string.Format(NameShapes[rng.Next(NameShapes.Length)], a, b);
+                if (id % 10 == 0 && t < 200) name = (rng.Next(2) == 0 ? "The Great " : "Grand ") + a;
+                lock (taken) { if (taken.Add(name)) return name; }
+            }
+            return "Level " + id;
+        }
 
         /// <summary>Moves the layout so its holes start at (0,0) (keeps files tidy).</summary>
         private static void Recentre(LevelDef L)

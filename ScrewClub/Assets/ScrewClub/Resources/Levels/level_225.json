@@ -1,0 +1,103 @@
+{
+  "format": 1,
+  "id": 225,
+  "chapter": 8,
+  "name": "Old Timber",
+  "hard": false,
+  "holes": [[1, 0], [1, 2], [3, 4], [3, 5], [2, 6], [2, 4], [4, 4], [1, 7], [4, 7], [0, 1], [0, 2], [0, 3]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 1,
+      "path": [[1, 0], [1, 2]],
+      "holes": [[1, 0], [1, 2]]
+    },
+    {
+      "kind": "L",
+      "layer": 1,
+      "tone": 5,
+      "path": [[3, 4], [3, 6], [2, 6]],
+      "holes": [[3, 4], [3, 5], [2, 6]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 2,
+      "path": [[2, 4], [4, 4]],
+      "holes": [[2, 4], [4, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 3,
+      "path": [[1, 7], [4, 7]],
+      "holes": [[1, 7], [4, 7]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 5,
+      "path": [[0, 1], [0, 3]],
+      "holes": [[0, 1], [0, 2], [0, 3]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "locked",
+      "key": 3
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 7,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "normal"
+    },
+    {
+      "hole": 9,
+      "kind": "normal"
+    },
+    {
+      "hole": 10,
+      "kind": "normal"
+    }
+  ],
+  "chains": [[1, 2]],
+  "solution": {
+    "moves": 12,
+    "path": [[6, 11], [0, 2], [1, 6], [3, 0], [4, 1], [2, 3], [8, 4], [7, 8], [5, 7], [11, 2], [10, 5], [9, 10]],
+    "states": 3664,
+    "exhaustive": true,
+    "deadEndShare": 0.036
+  },
+  "difficulty": 6.8,
+  "stars": {
+    "three": 16,
+    "two": 26
+  },
+  "frame": [-0.5, -1.5, 4.5, 7.5],
+  "source": "generated (seed 4004), Phase 4"
+}

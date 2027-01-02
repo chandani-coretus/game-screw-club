@@ -1,0 +1,99 @@
+{
+  "format": 1,
+  "id": 230,
+  "chapter": 8,
+  "name": "The Great Drop",
+  "hard": true,
+  "holes": [[3, 1], [3, 5], [0, 6], [2, 6], [3, 6], [2, 3], [4, 2], [4, 1], [0, 0], [0, 2], [0, 4]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 3,
+      "path": [[3, 1], [3, 5]],
+      "holes": [[3, 1], [3, 5]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 2,
+      "path": [[0, 6], [3, 6]],
+      "holes": [[0, 6], [2, 6], [3, 6]]
+    },
+    {
+      "kind": "L",
+      "layer": 1,
+      "tone": 5,
+      "path": [[2, 3], [4, 3], [4, 1]],
+      "holes": [[2, 3], [4, 2], [4, 1]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 1,
+      "path": [[0, 0], [0, 2]],
+      "holes": [[0, 0], [0, 2]]
+    },
+    {
+      "kind": "L",
+      "layer": 2,
+      "tone": 2,
+      "path": [[0, 4], [2, 4], [2, 3]],
+      "holes": [[0, 4], [2, 3]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 7,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "locked",
+      "key": 4
+    },
+    {
+      "hole": 9,
+      "kind": "normal"
+    },
+    {
+      "hole": 10,
+      "kind": "normal"
+    }
+  ],
+  "chains": [[2, 4], [0, 1]],
+  "solution": {
+    "moves": 11,
+    "path": [[4, 6], [6, 2], [9, 4], [10, 9], [5, 10], [7, 6], [1, 7], [10, 1], [0, 5], [3, 10], [8, 0]],
+    "states": 4335,
+    "exhaustive": true,
+    "deadEndShare": 0.501
+  },
+  "difficulty": 8.1,
+  "stars": {
+    "three": 14,
+    "two": 24
+  },
+  "frame": [-1.494, -3.5, 5.784, 7.5],
+  "source": "generated (seed 4004), Phase 4"
+}

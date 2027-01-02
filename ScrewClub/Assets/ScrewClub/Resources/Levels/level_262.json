@@ -1,0 +1,99 @@
+{
+  "format": 1,
+  "id": 262,
+  "chapter": 9,
+  "name": "Little Bow",
+  "hard": false,
+  "holes": [[4, 2], [4, 6], [1, 0], [3, 0], [3, 1], [0, 5], [3, 2], [0, 7], [3, 4], [2, 6], [3, 5]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 3,
+      "path": [[4, 2], [4, 6]],
+      "holes": [[4, 2], [4, 6]]
+    },
+    {
+      "kind": "L",
+      "layer": 2,
+      "tone": 4,
+      "path": [[1, 0], [3, 0], [3, 1]],
+      "holes": [[1, 0], [3, 0], [3, 1]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 1,
+      "path": [[0, 5], [3, 2]],
+      "holes": [[0, 5], [3, 2]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 5,
+      "path": [[0, 7], [3, 4]],
+      "holes": [[0, 7], [3, 4]]
+    },
+    {
+      "kind": "ring",
+      "layer": 0,
+      "tone": 1,
+      "closed": true,
+      "path": [[4, 6], [3.866, 6.5], [3.5, 6.866], [3, 7], [2.5, 6.866], [2.134, 6.5], [2, 6], [2.134, 5.5], [2.5, 5.134], [3, 5], [3.5, 5.134], [3.866, 5.5]],
+      "holes": [[4, 6], [2, 6], [3, 5]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "rusty"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 7,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "normal"
+    },
+    {
+      "hole": 9,
+      "kind": "normal"
+    }
+  ],
+  "chains": [[1, 2]],
+  "solution": {
+    "moves": 11,
+    "path": [[2, 2], [4, 10], [0, 3], [1, 4], [5, 0], [7, 5], [8, 7], [9, 8], [10, 1], [2, 9], [6, 10]],
+    "states": 9081,
+    "exhaustive": true,
+    "deadEndShare": 0.138
+  },
+  "difficulty": 6.3,
+  "stars": {
+    "three": 14,
+    "two": 24
+  },
+  "frame": [-1.137, -2.742, 4.545, 7.5],
+  "source": "generated (seed 4004), Phase 4"
+}

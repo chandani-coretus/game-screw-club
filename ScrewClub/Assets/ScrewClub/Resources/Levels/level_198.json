@@ -1,0 +1,104 @@
+{
+  "format": 1,
+  "id": 198,
+  "chapter": 7,
+  "name": "Maple Shuffle",
+  "hard": false,
+  "holes": [[0, 2], [2, 2], [1, 0], [3, 0], [4, 4], [2, 4], [3, 3], [5, 1], [5, 4], [1, 7], [3, 7], [4, 2]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 4,
+      "path": [[0, 2], [2, 2]],
+      "holes": [[0, 2], [2, 2]]
+    },
+    {
+      "kind": "triangle",
+      "layer": 1,
+      "tone": 0,
+      "closed": true,
+      "path": [[1, 0], [3, 0], [2, 2]],
+      "holes": [[1, 0], [3, 0], [2, 2]]
+    },
+    {
+      "kind": "ring",
+      "layer": 0,
+      "tone": 5,
+      "closed": true,
+      "path": [[4, 4], [3.866, 4.5], [3.5, 4.866], [3, 5], [2.5, 4.866], [2.134, 4.5], [2, 4], [2.134, 3.5], [2.5, 3.134], [3, 3], [3.5, 3.134], [3.866, 3.5]],
+      "holes": [[4, 4], [2, 4], [3, 3]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 1,
+      "path": [[5, 1], [5, 4]],
+      "holes": [[5, 1], [5, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 1,
+      "path": [[1, 7], [3, 7]],
+      "holes": [[1, 7], [3, 7]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "rusty"
+    },
+    {
+      "hole": 1,
+      "kind": "locked",
+      "key": 4
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 7,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "rusty"
+    },
+    {
+      "hole": 9,
+      "kind": "normal"
+    },
+    {
+      "hole": 10,
+      "kind": "normal"
+    }
+  ],
+  "solution": {
+    "moves": 12,
+    "path": [[0, 0], [0, 11], [8, 8], [9, 0], [10, 9], [1, 10], [3, 1], [4, 2], [5, 3], [6, 4], [7, 5], [8, 6]],
+    "states": 16065,
+    "exhaustive": true,
+    "deadEndShare": 0.249
+  },
+  "difficulty": 7,
+  "stars": {
+    "three": 16,
+    "two": 26
+  },
+  "frame": [-0.647, -2.5, 5.5, 7.5],
+  "source": "generated (seed 4004), Phase 4"
+}

@@ -1,0 +1,116 @@
+{
+  "format": 1,
+  "id": 261,
+  "chapter": 9,
+  "name": "Knot Puzzle",
+  "hard": false,
+  "holes": [[0, 2], [2, 4], [2, 6], [2, 0], [0, 0], [0, 1], [3, 4], [3, 7], [4, 3], [4, 4], [4, 6], [2, 5]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 0,
+      "path": [[0, 2], [2, 4]],
+      "holes": [[0, 2], [2, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 2,
+      "path": [[2, 4], [2, 6]],
+      "holes": [[2, 4], [2, 6]]
+    },
+    {
+      "kind": "L",
+      "layer": 1,
+      "tone": 1,
+      "path": [[2, 0], [0, 0], [0, 1]],
+      "holes": [[2, 0], [0, 0], [0, 1]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 5,
+      "path": [[3, 4], [3, 7]],
+      "holes": [[3, 4], [3, 7]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 0,
+      "path": [[4, 3], [4, 6]],
+      "holes": [[4, 3], [4, 4], [4, 6]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 1,
+      "kind": "rusty"
+    },
+    {
+      "hole": 2,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 7,
+      "kind": "normal"
+    },
+    {
+      "hole": 9,
+      "kind": "normal"
+    },
+    {
+      "hole": 10,
+      "kind": "normal"
+    }
+  ],
+  "chains": [[1, 3]],
+  "solution": {
+    "moves": 13,
+    "path": [
+      [0, 8],
+      [1, 1],
+      [2, 0],
+      [7, 11],
+      [11, 7],
+      [1, 2],
+      [6, 11],
+      [8, 1],
+      [10, 6],
+      [3, 8],
+      [4, 10],
+      [5, 3],
+      [9, 4]
+    ],
+    "states": 7031,
+    "exhaustive": true,
+    "deadEndShare": 0.036
+  },
+  "difficulty": 6.7,
+  "stars": {
+    "three": 17,
+    "two": 28
+  },
+  "frame": [-1.129, -2.607, 5.44, 7.5],
+  "source": "generated (seed 4004), Phase 4"
+}

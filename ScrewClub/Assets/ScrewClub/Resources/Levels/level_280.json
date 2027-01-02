@@ -1,0 +1,98 @@
+{
+  "format": 1,
+  "id": 280,
+  "chapter": 10,
+  "name": "The Great Jig",
+  "hard": true,
+  "holes": [[3, 7], [0, 6], [3, 6], [5, 8], [0, 0], [2, 2], [3, 3], [0, 4], [0, 7], [2, 6], [4, 4]],
+  "planks": [
+    {
+      "kind": "L",
+      "layer": 3,
+      "tone": 0,
+      "path": [[3, 7], [0, 7], [0, 6]],
+      "holes": [[3, 7], [0, 6]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 1,
+      "path": [[3, 6], [5, 8]],
+      "holes": [[3, 6], [5, 8]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 5,
+      "path": [[0, 0], [3, 3]],
+      "holes": [[0, 0], [2, 2], [3, 3]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 2,
+      "path": [[0, 4], [0, 7]],
+      "holes": [[0, 4], [0, 6], [0, 7]]
+    },
+    {
+      "kind": "bar",
+      "layer": 3,
+      "tone": 5,
+      "path": [[2, 6], [4, 4]],
+      "holes": [[2, 6], [4, 4]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "rusty"
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 7,
+      "kind": "normal"
+    },
+    {
+      "hole": 9,
+      "kind": "normal"
+    },
+    {
+      "hole": 10,
+      "kind": "normal"
+    }
+  ],
+  "chains": [[0, 1]],
+  "solution": {
+    "moves": 12,
+    "path": [[0, 0], [9, 4], [1, 9], [9, 8], [7, 1], [10, 7], [3, 10], [2, 3], [0, 9], [5, 0], [6, 2], [4, 5]],
+    "states": 1047,
+    "exhaustive": true,
+    "deadEndShare": 0.358
+  },
+  "difficulty": 8.2,
+  "stars": {
+    "three": 16,
+    "two": 26
+  },
+  "frame": [-0.5, -4.743, 5.5, 8.5],
+  "source": "generated (seed 4004), Phase 4"
+}

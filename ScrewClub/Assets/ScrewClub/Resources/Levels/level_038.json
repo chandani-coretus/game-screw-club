@@ -1,0 +1,54 @@
+{
+  "format": 1,
+  "id": 38,
+  "chapter": 2,
+  "name": "Under the Pine",
+  "hard": false,
+  "holes": [[0, 4], [1, 4], [4, 4], [0, 2], [3, 1], [0, 0], [2, 0], [1, 2], [2, 5], [4, 3], [3, 5]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 0,
+      "path": [[0, 4], [4, 4]],
+      "holes": [[0, 4], [1, 4], [4, 4]]
+    },
+    {
+      "kind": "L",
+      "layer": 1,
+      "tone": 2,
+      "path": [[0, 2], [3, 2], [3, 1]],
+      "holes": [[0, 2], [3, 1]]
+    },
+    {
+      "kind": "triangle",
+      "layer": 2,
+      "tone": 5,
+      "closed": true,
+      "path": [[0, 0], [2, 0], [1, 2]],
+      "holes": [[0, 0], [2, 0], [1, 2]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 1,
+      "path": [[2, 5], [4, 3]],
+      "holes": [[2, 5], [4, 3]]
+    }
+  ],
+  "screws": [0, 1, 2, 3, 4, 5, 6, 8, 9],
+  "solution": {
+    "moves": 9,
+    "path": [[3, 10], [4, 3], [6, 4], [0, 6], [1, 7], [2, 0], [5, 1], [8, 2], [9, 5]],
+    "states": 5607,
+    "exhaustive": true,
+    "deadEndShare": 0.035
+  },
+  "difficulty": 5.1,
+  "stars": {
+    "three": 12,
+    "two": 20
+  },
+  "frame": [-1.647, -2.479, 4.559, 5.5],
+  "source": "generated (seed 4004), Phase 4"
+}

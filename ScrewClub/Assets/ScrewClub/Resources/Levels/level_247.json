@@ -1,0 +1,98 @@
+{
+  "format": 1,
+  "id": 247,
+  "chapter": 9,
+  "name": "Twine Mix",
+  "hard": false,
+  "holes": [[3, 1], [0, 1], [0, 0], [2, 3], [3, 2], [5, 0], [5, 2], [5, 3], [5, 4], [2, 2], [4, 0]],
+  "planks": [
+    {
+      "kind": "L",
+      "layer": 1,
+      "tone": 5,
+      "path": [[3, 1], [0, 1], [0, 0]],
+      "holes": [[3, 1], [0, 1], [0, 0]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 2,
+      "path": [[0, 1], [2, 3]],
+      "holes": [[0, 1], [2, 3]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 0,
+      "path": [[3, 2], [5, 0]],
+      "holes": [[3, 2], [5, 0]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 1,
+      "path": [[5, 2], [5, 4]],
+      "holes": [[5, 2], [5, 3], [5, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 1,
+      "path": [[2, 2], [4, 0]],
+      "holes": [[2, 2], [4, 0]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 7,
+      "kind": "normal"
+    },
+    {
+      "hole": 9,
+      "kind": "normal"
+    },
+    {
+      "hole": 10,
+      "kind": "rusty"
+    }
+  ],
+  "chains": [[0, 4]],
+  "solution": {
+    "moves": 11,
+    "path": [[9, 8], [1, 9], [3, 0], [2, 1], [10, 10], [10, 3], [4, 2], [5, 10], [7, 4], [8, 5], [6, 7]],
+    "states": 9377,
+    "exhaustive": true,
+    "deadEndShare": 0.107
+  },
+  "difficulty": 6.5,
+  "stars": {
+    "three": 14,
+    "two": 24
+  },
+  "frame": [-1.559, -3.48, 5.5, 4.5],
+  "source": "generated (seed 4004), Phase 4"
+}

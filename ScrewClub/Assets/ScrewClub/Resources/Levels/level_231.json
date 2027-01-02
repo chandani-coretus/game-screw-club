@@ -1,0 +1,129 @@
+{
+  "format": 1,
+  "id": 231,
+  "chapter": 8,
+  "name": "Rapids Shuffle",
+  "hard": false,
+  "holes": [
+    [4, 1],
+    [4, 4],
+    [5, 4],
+    [3, 1],
+    [1, 0],
+    [5, 6],
+    [3, 0],
+    [2, 6],
+    [1, 5],
+    [2, 4],
+    [0, 2],
+    [3, 2],
+    [0, 3]
+  ],
+  "planks": [
+    {
+      "kind": "L",
+      "layer": 2,
+      "tone": 2,
+      "path": [[4, 1], [4, 4], [5, 4]],
+      "holes": [[4, 1], [4, 4], [5, 4]]
+    },
+    {
+      "kind": "L",
+      "layer": 2,
+      "tone": 5,
+      "path": [[3, 1], [1, 1], [1, 0]],
+      "holes": [[3, 1], [1, 0]]
+    },
+    {
+      "kind": "L",
+      "layer": 1,
+      "tone": 3,
+      "path": [[5, 6], [5, 4], [4, 4]],
+      "holes": [[5, 6], [4, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 1,
+      "path": [[1, 0], [3, 0]],
+      "holes": [[1, 0], [3, 0]]
+    },
+    {
+      "kind": "ring",
+      "layer": 1,
+      "tone": 1,
+      "closed": true,
+      "path": [[3, 5], [2.866, 5.5], [2.5, 5.866], [2, 6], [1.5, 5.866], [1.134, 5.5], [1, 5], [1.134, 4.5], [1.5, 4.134], [2, 4], [2.5, 4.134], [2.866, 4.5]],
+      "holes": [[2, 6], [1, 5], [2, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 5,
+      "path": [[0, 2], [3, 2]],
+      "holes": [[0, 2], [3, 2]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 7,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "normal"
+    },
+    {
+      "hole": 9,
+      "kind": "locked",
+      "key": 1
+    },
+    {
+      "hole": 10,
+      "kind": "normal"
+    },
+    {
+      "hole": 11,
+      "kind": "normal"
+    }
+  ],
+  "chains": [[3, 5]],
+  "solution": {
+    "moves": 11,
+    "path": [[4, 12], [3, 4], [5, 3], [1, 5], [0, 1], [6, 0], [10, 2], [11, 10], [7, 6], [8, 11], [9, 7]],
+    "states": 12025,
+    "exhaustive": true,
+    "deadEndShare": 0.074
+  },
+  "difficulty": 6.4,
+  "stars": {
+    "three": 14,
+    "two": 24
+  },
+  "frame": [-0.5, -2.562, 6.559, 6.5],
+  "source": "generated (seed 4004), Phase 4"
+}

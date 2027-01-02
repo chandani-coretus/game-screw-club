@@ -42,7 +42,8 @@ def render(data, out):
         Y = lambda v: oy + 22 + (y1 - v) * SCALE
         d.rectangle([ox, oy, ox + pw, oy + ph], fill=(92, 62, 42, 255))
         m = fr["move"]
-        d.text((ox + 4, oy + 4), "Start" if m is None else "Move %d: %d > %d" % (k, m[0], m[1]), fill="white", font=fl)
+        label = "Start" if m is None else ("Move %d: loosen %d" % (k, m[0]) if m[0] == m[1] else "Move %d: %d > %d" % (k, m[0], m[1]))
+        d.text((ox + 4, oy + 4), label, fill="white", font=fl)
         for h, (hx, hy) in enumerate(fr["holes"]):
             d.ellipse([X(hx) - 6, Y(hy) - 6, X(hx) + 6, Y(hy) + 6], fill=(30, 20, 14, 255))
             d.text((X(hx) + 6, Y(hy) + 2), str(h), fill=(240, 220, 140, 255), font=fn)
@@ -69,13 +70,48 @@ def render(data, out):
                 d.ellipse([X(hx) - 4, Y(hy) - 4, X(hx) + 4, Y(hy) + 4], fill=(60, 35, 20, 255))
             s0 = segs[0]
             d.text(((X(s0[0]) + X(s0[2])) / 2 - 14, (Y(s0[1]) + Y(s0[3])) / 2 - 6), "P%d/L%d" % (p["i"], p["layer"]), fill=(0, 0, 0, 255), font=fp)
+        # Phase 4: chains (grey dotted line between the planks' closest points) and keys (gold K on their plank)
+        byIndex = {p["i"]: p for p in fr["planks"]}
+        for a_i, b_i in fr.get("chains", []):
+            if a_i in byIndex and b_i in byIndex:
+                best = None
+                for sa in byIndex[a_i]["segs"]:
+                    for sb_ in byIndex[b_i]["segs"]:
+                        for u in range(9):
+                            pa = (sa[0] + (sa[2] - sa[0]) * u / 8, sa[1] + (sa[3] - sa[1]) * u / 8)
+                            for v in range(9):
+                                pb = (sb_[0] + (sb_[2] - sb_[0]) * v / 8, sb_[1] + (sb_[3] - sb_[1]) * v / 8)
+                                dd = (pa[0] - pb[0]) ** 2 + (pa[1] - pb[1]) ** 2
+                                if best is None or dd < best[0]:
+                                    best = (dd, pa, pb)
+                _, pa, pb = best
+                n = max(2, int(((best[0]) ** 0.5) / 0.12))
+                for t in range(n + 1):
+                    qx = pa[0] + (pb[0] - pa[0]) * t / n; qy = pa[1] + (pb[1] - pa[1]) * t / n
+                    d.ellipse([X(qx) - 3, Y(qy) - 3, X(qx) + 3, Y(qy) + 3], outline=(50, 52, 60, 255), width=2)
+        for ki in fr.get("keys", []):
+            if ki in byIndex:
+                s0 = max(byIndex[ki]["segs"], key=lambda s: (s[2] - s[0]) ** 2 + (s[3] - s[1]) ** 2)
+                cx, cy = X((s0[0] + s0[2]) / 2), Y((s0[1] + s0[3]) / 2) + 9
+                d.rounded_rectangle([cx - 8, cy - 7, cx + 8, cy + 7], 3, fill=(255, 206, 70, 255), outline=(120, 80, 10, 255))
+                d.text((cx - 4, cy - 6), "K", fill=(90, 50, 0, 255), font=fp)
+        kinds = fr.get("kinds", "")
         r = 0.26 * SCALE
-        for hole in fr["screws"]:
+        for si, hole in enumerate(fr["screws"]):
+            if hole < 0:
+                continue
             hx, hy = fr["holes"][hole]
             moved = m is not None and hole == m[1]
             d.ellipse([X(hx) - r, Y(hy) - r, X(hx) + r, Y(hy) + r], fill=(120, 220, 255, 255) if moved else (215, 220, 228, 255), outline=(60, 60, 70, 255), width=2)
             d.line([X(hx) - r * 0.6, Y(hy), X(hx) + r * 0.6, Y(hy)], fill=(60, 60, 70, 255), width=2)
             d.line([X(hx), Y(hy) - r * 0.6, X(hx), Y(hy) + r * 0.6], fill=(60, 60, 70, 255), width=2)
+            kind = kinds[si] if si < len(kinds) else "n"
+            if kind == "R":  # rusty: orange-brown ring
+                d.ellipse([X(hx) - r, Y(hy) - r, X(hx) + r, Y(hy) + r], outline=(176, 92, 44, 255), width=4)
+            if kind == "L":  # locked: small padlock below the head
+                lx, ly = X(hx) + 2, Y(hy) + 4
+                d.arc([lx - 5, ly - 11, lx + 5, ly - 1], 180, 360, fill=(190, 196, 206, 255), width=2)
+                d.rounded_rectangle([lx - 7, ly - 5, lx + 7, ly + 6], 2, fill=(222, 166, 60, 255), outline=(110, 70, 10, 255))
         if m is not None:
             ax, ay = fr["holes"][m[0]]
             d.ellipse([X(ax) - 9, Y(ay) - 9, X(ax) + 9, Y(ay) + 9], outline=(120, 220, 255, 220), width=2)

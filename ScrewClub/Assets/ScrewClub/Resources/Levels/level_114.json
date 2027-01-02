@@ -1,0 +1,94 @@
+{
+  "format": 1,
+  "id": 114,
+  "chapter": 4,
+  "name": "Log Mix",
+  "hard": false,
+  "holes": [[0, 5], [2, 3], [0, 0], [0, 1], [0, 3], [3, 2], [2, 2], [1, 4], [3, 5], [5, 2]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 3,
+      "path": [[0, 5], [2, 3]],
+      "holes": [[0, 5], [2, 3]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 1,
+      "path": [[0, 0], [0, 3]],
+      "holes": [[0, 0], [0, 1], [0, 3]]
+    },
+    {
+      "kind": "L",
+      "layer": 2,
+      "tone": 2,
+      "path": [[3, 2], [1, 2], [1, 4]],
+      "holes": [[3, 2], [2, 2], [1, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 3,
+      "tone": 5,
+      "path": [[0, 5], [3, 5]],
+      "holes": [[0, 5], [3, 5]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 5,
+      "path": [[3, 2], [5, 2]],
+      "holes": [[3, 2], [5, 2]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "locked",
+      "key": 2
+    },
+    {
+      "hole": 9,
+      "kind": "normal"
+    }
+  ],
+  "solution": {
+    "moves": 10,
+    "path": [[0, 4], [4, 0], [2, 7], [3, 2], [6, 4], [7, 3], [5, 7], [8, 5], [1, 8], [9, 1]],
+    "states": 1661,
+    "exhaustive": true,
+    "deadEndShare": 0.134
+  },
+  "difficulty": 6.3,
+  "stars": {
+    "three": 13,
+    "two": 22
+  },
+  "frame": [-2.463, -3.5, 5.5, 5.5],
+  "source": "generated (seed 4004), Phase 4"
+}

@@ -1,0 +1,103 @@
+{
+  "format": 1,
+  "id": 294,
+  "chapter": 10,
+  "name": "Little Clamp",
+  "hard": false,
+  "holes": [[4, 1], [2, 3], [3, 3], [3, 5], [3, 7], [1, 0], [4, 0], [0, 4], [1, 4], [2, 4], [5, 7], [1, 1]],
+  "planks": [
+    {
+      "kind": "L",
+      "layer": 0,
+      "tone": 5,
+      "path": [[4, 1], [2, 1], [2, 3]],
+      "holes": [[4, 1], [2, 3]]
+    },
+    {
+      "kind": "bar",
+      "layer": 3,
+      "tone": 0,
+      "path": [[3, 3], [3, 7]],
+      "holes": [[3, 3], [3, 5], [3, 7]]
+    },
+    {
+      "kind": "bar",
+      "layer": 3,
+      "tone": 1,
+      "path": [[1, 0], [4, 0]],
+      "holes": [[1, 0], [4, 0]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 2,
+      "path": [[0, 4], [2, 4]],
+      "holes": [[0, 4], [1, 4], [2, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 2,
+      "path": [[3, 5], [5, 7]],
+      "holes": [[3, 5], [5, 7]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "rusty"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "locked",
+      "key": 4
+    },
+    {
+      "hole": 9,
+      "kind": "normal"
+    },
+    {
+      "hole": 10,
+      "kind": "normal"
+    }
+  ],
+  "chains": [[1, 4]],
+  "solution": {
+    "moves": 12,
+    "path": [[0, 7], [1, 0], [2, 2], [4, 1], [5, 11], [6, 5], [10, 6], [3, 10], [2, 4], [7, 2], [8, 3], [9, 7]],
+    "states": 4732,
+    "exhaustive": true,
+    "deadEndShare": 0.33
+  },
+  "difficulty": 7.7,
+  "stars": {
+    "three": 16,
+    "two": 26
+  },
+  "frame": [-0.5, -3.5, 5.5, 7.5],
+  "source": "generated (seed 4004), Phase 4"
+}

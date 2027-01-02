@@ -118,8 +118,24 @@ namespace ScrewClub.Game
                     continue;
                 }
                 Screws[i] = ScrewView.Create(_root, i, ViewUtil.V(s.Holes[h]), SurfaceZ(h), _screwMesh);
+                Screws[i].SetSpecial(s.IsLocked(i), s.IsTightRusty(i));
             }
             RefreshHoleSurfaces();
+
+            // Phase 4: the key for each lock lies on its plank (while that plank is on the board), and chains join planks
+            for (int i = 0; i < L.Screws.Length; i++)
+            {
+                int kp = L.Screws[i].KeyPlank;
+                if (!L.Screws[i].IsLocked || kp < 0 || kp >= Planks.Length || s.Planks[kp].Fallen) continue;
+                Vector2 at; float ang;
+                KeySpot(L.Planks[kp], out at, out ang);
+                Planks[kp].AddKey(at, ang);
+            }
+            foreach (int[] c in L.Chains)
+            {
+                if (s.Planks[c[0]].Fallen || s.Planks[c[1]].Fallen) continue;
+                ChainView.Create(_root, s, c[0], c[1], Planks[c[0]], Planks[c[1]]);
+            }
 
             // Maple peeks over the top-left of the frame
             var desc = new SceneDesc();
@@ -128,6 +144,36 @@ namespace ScrewClub.Game
             Peek = map[desc.Parts[0]].gameObject.AddComponent<BeaverRig>();
             Peek.Init(map, "Peek", true);
         }
+
+        /// <summary>
+        /// Where the key lies on its plank (level start coordinates): the point of the plank's shape furthest from its holes,
+        /// turned along the plank, so it never covers a screw.
+        /// </summary>
+        public static void KeySpot(PlankDef p, out Vector2 at, out float angleDeg)
+        {
+            at = ViewUtil.V(p.Path[0]);
+            angleDeg = 0;
+            float best = -1;
+            foreach (Seg sg in p.Segments)
+            {
+                Vector2 a = ViewUtil.V(sg.A), b = ViewUtil.V(sg.B);
+                for (int i = 0; i <= 16; i++)
+                {
+                    Vector2 q = Vector2.Lerp(a, b, i / 16f);
+                    float d = float.MaxValue;
+                    foreach (Pt h in p.Holes) d = Mathf.Min(d, (ViewUtil.V(h) - q).sqrMagnitude);
+                    if (d > best + 0.0001f)
+                    {
+                        best = d; at = q;
+                        Vector2 dir = b - a;
+                        angleDeg = dir.sqrMagnitude > 0.0001f ? Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg : 0;
+                    }
+                }
+            }
+        }
+
+        /// <summary>The key lying on a plank, or null (Phase 4).</summary>
+        public Transform KeyOn(int plank) { return plank >= 0 && plank < Planks.Length && Planks[plank] != null ? Planks[plank].Key : null; }
 
         private static void Grow(Vector2 p, float r, ref float minX, ref float minY, ref float maxX, ref float maxY)
         {

@@ -110,6 +110,7 @@ namespace ScrewClub.Core
         /// it is chained to is still on the board: chained planks fall together.</summary>
         public List<int[]> Chains = new List<int[]>();
         public string Source = "";     // "handmade" or generator notes
+        public string Tip = "";        // Phase 4: a short tip shown when the level starts (first level with a new piece)
 
         public int MaxLayer
         {
@@ -137,6 +138,7 @@ namespace ScrewClub.Core
             L.Tutorial = Json.GetBool(root, "tutorial", false);
             L.Difficulty = Json.GetNumber(root, "difficulty", 0);
             L.Source = Json.GetString(root, "source", "");
+            L.Tip = Json.GetString(root, "tip", "");
 
             var holes = Json.AsArray(Json.Get(root, "holes"), "holes");
             L.Holes = new Pt[holes.Count];
@@ -249,6 +251,7 @@ namespace ScrewClub.Core
             if (!string.IsNullOrEmpty(Name)) root["name"] = Name;
             root["hard"] = Hard;
             if (Tutorial) root["tutorial"] = true;
+            if (!string.IsNullOrEmpty(Tip)) root["tip"] = Tip;
             root["holes"] = PointsOut(Holes);
 
             var planks = new List<object>();

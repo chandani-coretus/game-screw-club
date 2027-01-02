@@ -1,0 +1,145 @@
+{
+  "format": 1,
+  "id": 293,
+  "chapter": 10,
+  "name": "Tenon Rattle",
+  "hard": false,
+  "holes": [
+    [2, 2],
+    [4, 0],
+    [1, 4],
+    [3, 4],
+    [2, 6],
+    [0, 2],
+    [1, 1],
+    [1, 0],
+    [3, 0],
+    [2, 7],
+    [5, 7],
+    [5, 1],
+    [5, 3]
+  ],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 2,
+      "path": [[2, 2], [4, 0]],
+      "holes": [[2, 2], [4, 0]]
+    },
+    {
+      "kind": "triangle",
+      "layer": 3,
+      "tone": 0,
+      "closed": true,
+      "path": [[1, 4], [3, 4], [2, 6]],
+      "holes": [[1, 4], [3, 4], [2, 6]]
+    },
+    {
+      "kind": "ring",
+      "layer": 2,
+      "tone": 1,
+      "closed": true,
+      "path": [[2, 2], [1.866, 2.5], [1.5, 2.866], [1, 3], [0.5, 2.866], [0.134, 2.5], [0, 2], [0.134, 1.5], [0.5, 1.134], [1, 1], [1.5, 1.134], [1.866, 1.5]],
+      "holes": [[2, 2], [0, 2], [1, 1]]
+    },
+    {
+      "kind": "bar",
+      "layer": 3,
+      "tone": 5,
+      "path": [[1, 0], [3, 0]],
+      "holes": [[1, 0], [3, 0]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 2,
+      "path": [[2, 7], [5, 7]],
+      "holes": [[2, 7], [5, 7]]
+    },
+    {
+      "kind": "bar",
+      "layer": 3,
+      "tone": 1,
+      "path": [[5, 1], [5, 3]],
+      "holes": [[5, 1], [5, 3]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "rusty"
+    },
+    {
+      "hole": 7,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "locked",
+      "key": 5
+    },
+    {
+      "hole": 9,
+      "kind": "locked",
+      "key": 2
+    },
+    {
+      "hole": 10,
+      "kind": "normal"
+    },
+    {
+      "hole": 11,
+      "kind": "normal"
+    },
+    {
+      "hole": 12,
+      "kind": "normal"
+    }
+  ],
+  "chains": [[2, 3]],
+  "solution": {
+    "moves": 13,
+    "path": [
+      [4, 6],
+      [0, 4],
+      [1, 3],
+      [2, 1],
+      [5, 5],
+      [5, 2],
+      [7, 0],
+      [6, 5],
+      [10, 7],
+      [12, 10],
+      [11, 12],
+      [8, 11],
+      [9, 6]
+    ],
+    "states": 10744,
+    "exhaustive": true,
+    "deadEndShare": 0.166
+  },
+  "difficulty": 7.5,
+  "stars": {
+    "three": 17,
+    "two": 28
+  },
+  "frame": [-1.417, -2.5, 5.5, 7.5],
+  "source": "generated (seed 4004), Phase 4"
+}

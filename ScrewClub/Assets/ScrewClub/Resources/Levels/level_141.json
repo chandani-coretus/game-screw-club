@@ -1,0 +1,87 @@
+{
+  "format": 1,
+  "id": 141,
+  "chapter": 5,
+  "name": "Big Iron",
+  "hard": false,
+  "holes": [[0, 3], [0, 5], [3, 1], [1, 1], [2, 0], [4, 3], [4, 6], [1, 5], [3, 3], [0, 4]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 3,
+      "path": [[0, 3], [0, 5]],
+      "holes": [[0, 3], [0, 5]]
+    },
+    {
+      "kind": "ring",
+      "layer": 1,
+      "tone": 4,
+      "closed": true,
+      "path": [[3, 1], [2.866, 1.5], [2.5, 1.866], [2, 2], [1.5, 1.866], [1.134, 1.5], [1, 1], [1.134, 0.5], [1.5, 0.134], [2, 0], [2.5, 0.134], [2.866, 0.5]],
+      "holes": [[3, 1], [1, 1], [2, 0]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 1,
+      "path": [[4, 3], [4, 6]],
+      "holes": [[4, 3], [4, 6]]
+    },
+    {
+      "kind": "L",
+      "layer": 0,
+      "tone": 5,
+      "path": [[1, 5], [3, 5], [3, 3]],
+      "holes": [[1, 5], [3, 3]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "rusty"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "rusty"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 7,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "normal"
+    }
+  ],
+  "solution": {
+    "moves": 11,
+    "path": [[1, 2], [0, 1], [2, 0], [3, 3], [3, 9], [4, 2], [5, 5], [5, 3], [6, 4], [7, 5], [8, 6]],
+    "states": 5137,
+    "exhaustive": true,
+    "deadEndShare": 0.016
+  },
+  "difficulty": 5.8,
+  "stars": {
+    "three": 14,
+    "two": 24
+  },
+  "frame": [-0.784, -2.5, 4.784, 6.5],
+  "source": "generated (seed 4004), Phase 4"
+}

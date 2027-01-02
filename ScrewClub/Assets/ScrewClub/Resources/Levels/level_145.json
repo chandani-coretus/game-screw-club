@@ -1,0 +1,147 @@
+{
+  "format": 1,
+  "id": 145,
+  "chapter": 5,
+  "name": "Squeak Tumble",
+  "hard": false,
+  "holes": [
+    [3, 2],
+    [2, 0],
+    [1, 0],
+    [2, 1],
+    [2, 3],
+    [0, 2],
+    [4, 3],
+    [3, 5],
+    [5, 5],
+    [5, 6],
+    [4, 6],
+    [4, 4],
+    [2, 4],
+    [4, 2]
+  ],
+  "planks": [
+    {
+      "kind": "L",
+      "layer": 1,
+      "tone": 3,
+      "path": [[3, 2], [3, 0], [1, 0]],
+      "holes": [[3, 2], [2, 0], [1, 0]]
+    },
+    {
+      "kind": "triangle",
+      "layer": 1,
+      "tone": 4,
+      "closed": true,
+      "path": [[2, 1], [2, 3], [0, 2]],
+      "holes": [[2, 1], [2, 3], [0, 2]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 5,
+      "path": [[2, 3], [4, 3]],
+      "holes": [[2, 3], [4, 3]]
+    },
+    {
+      "kind": "L",
+      "layer": 1,
+      "tone": 1,
+      "path": [[3, 5], [5, 5], [5, 6]],
+      "holes": [[3, 5], [5, 5], [5, 6]]
+    },
+    {
+      "kind": "L",
+      "layer": 0,
+      "tone": 5,
+      "path": [[4, 6], [4, 4], [2, 4]],
+      "holes": [[4, 6], [4, 4], [2, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 1,
+      "path": [[2, 0], [4, 2]],
+      "holes": [[2, 0], [4, 2]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 7,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "rusty"
+    },
+    {
+      "hole": 10,
+      "kind": "normal"
+    },
+    {
+      "hole": 12,
+      "kind": "normal"
+    },
+    {
+      "hole": 13,
+      "kind": "normal"
+    }
+  ],
+  "solution": {
+    "moves": 14,
+    "path": [
+      [8, 8],
+      [8, 11],
+      [7, 9],
+      [0, 7],
+      [1, 8],
+      [2, 0],
+      [4, 1],
+      [6, 2],
+      [5, 6],
+      [3, 4],
+      [11, 3],
+      [12, 5],
+      [10, 12],
+      [13, 10]
+    ],
+    "states": 11713,
+    "exhaustive": true,
+    "deadEndShare": 0.059
+  },
+  "difficulty": 7.1,
+  "stars": {
+    "three": 18,
+    "two": 30
+  },
+  "frame": [-0.699, -3.329, 5.759, 6.5],
+  "source": "generated (seed 4004), Phase 4"
+}

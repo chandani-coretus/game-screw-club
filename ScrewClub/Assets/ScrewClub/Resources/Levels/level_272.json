@@ -1,0 +1,100 @@
+{
+  "format": 1,
+  "id": 272,
+  "chapter": 10,
+  "name": "Vise Puzzle",
+  "hard": false,
+  "holes": [[0, 3], [0, 5], [0, 6], [5, 0], [5, 1], [5, 4], [3, 2], [2, 4], [1, 2], [3, 0], [0, 1]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 2,
+      "path": [[0, 3], [0, 6]],
+      "holes": [[0, 3], [0, 5], [0, 6]]
+    },
+    {
+      "kind": "bar",
+      "layer": 3,
+      "tone": 3,
+      "path": [[5, 0], [5, 4]],
+      "holes": [[5, 0], [5, 1], [5, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 1,
+      "path": [[3, 2], [5, 4]],
+      "holes": [[3, 2], [5, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 5,
+      "path": [[0, 6], [2, 4]],
+      "holes": [[0, 6], [2, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 5,
+      "path": [[1, 2], [3, 0]],
+      "holes": [[1, 2], [3, 0]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "locked",
+      "key": 2
+    },
+    {
+      "hole": 2,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 7,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "locked",
+      "key": 3
+    },
+    {
+      "hole": 9,
+      "kind": "normal"
+    }
+  ],
+  "chains": [[1, 2], [0, 3]],
+  "solution": {
+    "moves": 9,
+    "path": [[2, 10], [3, 1], [5, 2], [4, 3], [6, 5], [0, 4], [7, 6], [8, 0], [9, 7]],
+    "states": 3249,
+    "exhaustive": true,
+    "deadEndShare": 0.289
+  },
+  "difficulty": 6.3,
+  "stars": {
+    "three": 12,
+    "two": 20
+  },
+  "frame": [-2.379, -3.328, 6.488, 6.5],
+  "source": "generated (seed 4004), Phase 4"
+}

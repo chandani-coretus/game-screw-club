@@ -1,0 +1,118 @@
+{
+  "format": 1,
+  "id": 257,
+  "chapter": 9,
+  "name": "Arbor Drop",
+  "hard": false,
+  "holes": [[5, 4], [5, 7], [0, 4], [2, 6], [3, 7], [3, 1], [3, 6], [3, 4], [5, 5], [2, 0], [0, 0], [0, 1]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 2,
+      "path": [[5, 4], [5, 7]],
+      "holes": [[5, 4], [5, 7]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 1,
+      "path": [[0, 4], [3, 7]],
+      "holes": [[0, 4], [2, 6], [3, 7]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 3,
+      "path": [[0, 4], [3, 1]],
+      "holes": [[0, 4], [3, 1]]
+    },
+    {
+      "kind": "triangle",
+      "layer": 1,
+      "tone": 5,
+      "closed": true,
+      "path": [[3, 6], [3, 4], [5, 5]],
+      "holes": [[3, 6], [3, 4], [5, 5]]
+    },
+    {
+      "kind": "L",
+      "layer": 2,
+      "tone": 2,
+      "path": [[2, 0], [0, 0], [0, 1]],
+      "holes": [[2, 0], [0, 0], [0, 1]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "rusty"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "rusty"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 7,
+      "kind": "normal"
+    },
+    {
+      "hole": 9,
+      "kind": "normal"
+    },
+    {
+      "hole": 11,
+      "kind": "normal"
+    }
+  ],
+  "chains": [[1, 2]],
+  "solution": {
+    "moves": 14,
+    "path": [
+      [1, 10],
+      [0, 1],
+      [10, 0],
+      [3, 3],
+      [5, 5],
+      [5, 8],
+      [11, 5],
+      [2, 10],
+      [4, 11],
+      [3, 4],
+      [6, 2],
+      [7, 3],
+      [8, 6],
+      [9, 7]
+    ],
+    "states": 10853,
+    "exhaustive": true,
+    "deadEndShare": 0.061
+  },
+  "difficulty": 7.4,
+  "stars": {
+    "three": 18,
+    "two": 30
+  },
+  "frame": [-1.72, -3.742, 6.5, 7.914],
+  "source": "generated (seed 4004), Phase 4"
+}

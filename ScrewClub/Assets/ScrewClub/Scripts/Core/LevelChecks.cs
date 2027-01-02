@@ -32,7 +32,36 @@ namespace ScrewClub.Core
                 int h = L.Screws[i].Hole;
                 if (h < 0 || h >= L.Holes.Length) { errors.Add("Screw " + i + " is in hole " + h + " which does not exist"); continue; }
                 if (!used.Add(h)) errors.Add("Two screws are in hole " + h);
-                if (L.Screws[i].Kind != "normal") errors.Add("Screw " + i + " has kind '" + L.Screws[i].Kind + "' which is not supported yet");
+                ScrewDef sd = L.Screws[i];
+                if (sd.Kind != "normal" && sd.Kind != "locked" && sd.Kind != "rusty")
+                    errors.Add("Screw " + i + " has kind '" + sd.Kind + "' (allowed: normal, locked, rusty)");
+                if (sd.IsLocked && (sd.KeyPlank < 0 || sd.KeyPlank >= L.Planks.Length))
+                    errors.Add("Locked screw " + i + " needs \"key\": the number of the plank that carries its key");
+                if (!sd.IsLocked && sd.KeyPlank >= 0) errors.Add("Screw " + i + " has a key but is not locked");
+            }
+            // Phase 4 keys: at most one key per plank (the key is drawn on the plank), and a locked screw may not hold the
+            // plank that carries its own key (that plank could then never fall without a booster).
+            var keyPlanks = new HashSet<int>();
+            for (int i = 0; i < L.Screws.Length; i++)
+            {
+                ScrewDef sd = L.Screws[i];
+                if (!sd.IsLocked || sd.KeyPlank < 0 || sd.KeyPlank >= L.Planks.Length) continue;
+                if (!keyPlanks.Add(sd.KeyPlank)) errors.Add("Plank " + sd.KeyPlank + " carries more than one key");
+                if (sd.Hole >= 0 && sd.Hole < L.Holes.Length)
+                    foreach (Pt h in L.Planks[sd.KeyPlank].Holes)
+                        if (h.Near(L.Holes[sd.Hole], Rules.AlignTolerance)) errors.Add("Locked screw " + i + " holds the plank that carries its own key");
+            }
+            // Phase 4 chains: two different planks, each pair once, a plank in at most one chain (one chain per plank keeps
+            // the board readable).
+            var chained = new HashSet<int>();
+            foreach (int[] c in L.Chains)
+            {
+                if (c == null || c.Length != 2 || c[0] == c[1] || c[0] < 0 || c[1] < 0 || c[0] >= L.Planks.Length || c[1] >= L.Planks.Length)
+                {
+                    errors.Add("A chain must join two different planks that exist");
+                    continue;
+                }
+                if (!chained.Add(c[0]) || !chained.Add(c[1])) errors.Add("A plank may be in one chain only (chain " + c[0] + "-" + c[1] + ")");
             }
             if (L.Screws.Length >= L.Holes.Length) errors.Add("There must be at least one empty hole");
 

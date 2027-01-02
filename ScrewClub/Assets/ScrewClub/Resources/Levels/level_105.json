@@ -1,0 +1,99 @@
+{
+  "format": 1,
+  "id": 105,
+  "chapter": 4,
+  "name": "Log Rattle",
+  "hard": false,
+  "holes": [[4, 3], [2, 3], [3, 2], [0, 5], [4, 5], [1, 2], [0, 0], [0, 2], [2, 0], [4, 0], [5, 0]],
+  "planks": [
+    {
+      "kind": "ring",
+      "layer": 0,
+      "tone": 2,
+      "closed": true,
+      "path": [[4, 3], [3.866, 3.5], [3.5, 3.866], [3, 4], [2.5, 3.866], [2.134, 3.5], [2, 3], [2.134, 2.5], [2.5, 2.134], [3, 2], [3.5, 2.134], [3.866, 2.5]],
+      "holes": [[4, 3], [2, 3], [3, 2]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 1,
+      "path": [[0, 5], [4, 5]],
+      "holes": [[0, 5], [4, 5]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 0,
+      "path": [[1, 2], [4, 5]],
+      "holes": [[1, 2], [4, 5]]
+    },
+    {
+      "kind": "L",
+      "layer": 2,
+      "tone": 5,
+      "path": [[0, 0], [0, 2], [1, 2]],
+      "holes": [[0, 0], [0, 2], [1, 2]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 1,
+      "path": [[2, 0], [5, 0]],
+      "holes": [[2, 0], [4, 0], [5, 0]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 7,
+      "kind": "normal"
+    },
+    {
+      "hole": 9,
+      "kind": "locked",
+      "key": 3
+    },
+    {
+      "hole": 10,
+      "kind": "normal"
+    }
+  ],
+  "solution": {
+    "moves": 11,
+    "path": [[3, 8], [4, 3], [5, 4], [2, 5], [0, 1], [5, 0], [7, 2], [8, 5], [6, 7], [9, 6], [10, 8]],
+    "states": 3137,
+    "exhaustive": true,
+    "deadEndShare": 0.055
+  },
+  "difficulty": 6.1,
+  "stars": {
+    "three": 14,
+    "two": 24
+  },
+  "frame": [-1.249, -3.5, 5.5, 5.5],
+  "source": "generated (seed 4004), Phase 4"
+}

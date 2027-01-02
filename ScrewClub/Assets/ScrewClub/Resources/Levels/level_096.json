@@ -1,0 +1,54 @@
+{
+  "format": 1,
+  "id": 96,
+  "chapter": 4,
+  "name": "Little Log",
+  "hard": false,
+  "holes": [[2, 4], [4, 2], [0, 2], [0, 0], [2, 1], [1, 7], [4, 7], [1, 4], [3, 6], [2, 7]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 3,
+      "tone": 5,
+      "path": [[2, 4], [4, 2]],
+      "holes": [[2, 4], [4, 2]]
+    },
+    {
+      "kind": "triangle",
+      "layer": 3,
+      "tone": 4,
+      "closed": true,
+      "path": [[0, 2], [0, 0], [2, 1]],
+      "holes": [[0, 2], [0, 0], [2, 1]]
+    },
+    {
+      "kind": "bar",
+      "layer": 3,
+      "tone": 1,
+      "path": [[1, 7], [4, 7]],
+      "holes": [[1, 7], [4, 7]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 0,
+      "path": [[1, 4], [3, 6]],
+      "holes": [[1, 4], [3, 6]]
+    }
+  ],
+  "screws": [0, 1, 2, 4, 5, 6, 7, 8],
+  "solution": {
+    "moves": 9,
+    "path": [[0, 3], [1, 0], [5, 1], [6, 5], [3, 6], [2, 9], [4, 2], [7, 3], [8, 4]],
+    "states": 2735,
+    "exhaustive": true,
+    "deadEndShare": 0.013
+  },
+  "difficulty": 5.3,
+  "stars": {
+    "three": 12,
+    "two": 20
+  },
+  "frame": [-1.647, -2.466, 4.5, 7.5],
+  "source": "generated (seed 4004), Phase 4"
+}

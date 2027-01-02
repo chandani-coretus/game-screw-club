@@ -1,0 +1,103 @@
+{
+  "format": 1,
+  "id": 81,
+  "chapter": 3,
+  "name": "Old Catch",
+  "hard": false,
+  "holes": [[0, 0], [2, 0], [3, 3], [5, 1], [0, 2], [0, 4], [1, 4], [3, 2], [3, 6], [1, 6], [2, 4], [5, 4]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 4,
+      "path": [[0, 0], [2, 0]],
+      "holes": [[0, 0], [2, 0]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 3,
+      "path": [[3, 3], [5, 1]],
+      "holes": [[3, 3], [5, 1]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 1,
+      "path": [[0, 0], [0, 4]],
+      "holes": [[0, 0], [0, 2], [0, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 5,
+      "path": [[1, 4], [3, 2]],
+      "holes": [[1, 4], [3, 2]]
+    },
+    {
+      "kind": "triangle",
+      "layer": 2,
+      "tone": 1,
+      "closed": true,
+      "path": [[3, 6], [1, 6], [2, 4]],
+      "holes": [[3, 6], [1, 6], [2, 4]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 7,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "normal"
+    },
+    {
+      "hole": 9,
+      "kind": "normal"
+    },
+    {
+      "hole": 10,
+      "kind": "locked",
+      "key": 1
+    }
+  ],
+  "solution": {
+    "moves": 10,
+    "path": [[1, 11], [4, 1], [0, 4], [2, 0], [3, 5], [6, 2], [7, 3], [8, 6], [9, 7], [10, 8]],
+    "states": 8333,
+    "exhaustive": true,
+    "deadEndShare": 0.082
+  },
+  "difficulty": 5.4,
+  "stars": {
+    "three": 13,
+    "two": 22
+  },
+  "frame": [-0.608, -4.5, 5.5, 6.729],
+  "source": "generated (seed 4004), Phase 4"
+}

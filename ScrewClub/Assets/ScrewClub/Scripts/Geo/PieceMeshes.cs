@@ -181,6 +181,50 @@ namespace ScrewClub.Geo
             return m;
         }
 
+        // ------------------------------------------------------------------ Phase 4 pieces (made in code, no art files)
+
+        /// <summary>Padlock body facing the camera (-z), centred on the origin: a brass block with rounded corners.</summary>
+        public static MeshData PadlockBody()
+        {
+            return MeshGen.RoundBox(0.34f, 0.27f, 0.12f, 0.045f, 0.02f);
+        }
+
+        /// <summary>Padlock shackle: a steel loop standing on the body's top edge, in the x/y plane (y = 0 is the body's middle).</summary>
+        public static MeshData PadlockShackle()
+        {
+            var m = new MeshData();
+            m.Append(MeshGen.Torus(0.095f, 0.028f, 20, 8), Mat.TRS(new V3(0, 0.12f, 0), new V3(-90, 0, 0), V3.One));
+            return m;
+        }
+
+        /// <summary>The keyhole: a small dark disc on the front of the padlock body.</summary>
+        public static MeshData Keyhole()
+        {
+            var m = new MeshData();
+            m.Append(MeshGen.Cylinder(0.035f, 0, 0.01f, 12, 0), Mat.TRS(new V3(0, 0.02f, -0.061f), new V3(-90, 0, 0), V3.One));
+            m.Append(MeshGen.Box(0.024f, 0.06f, 0.01f, 1), Mat.TRS(new V3(0, -0.02f, -0.066f), V3.Zero, V3.One));
+            return m;
+        }
+
+        /// <summary>A key lying flat, facing the camera, pointing along +x: round bow, shaft and two teeth. About 0.42 long.</summary>
+        public static MeshData Key()
+        {
+            var m = new MeshData();
+            m.Append(MeshGen.Torus(0.075f, 0.028f, 18, 8), Mat.TRS(new V3(-0.13f, 0, 0), new V3(-90, 0, 0), V3.One));
+            m.Append(MeshGen.Box(0.25f, 0.045f, 0.04f, 1), Mat.TRS(new V3(0.045f, 0, 0), V3.Zero, V3.One));
+            m.Append(MeshGen.Box(0.035f, 0.07f, 0.04f, 1), Mat.TRS(new V3(0.13f, -0.045f, 0), V3.Zero, V3.One));
+            m.Append(MeshGen.Box(0.035f, 0.05f, 0.04f, 1), Mat.TRS(new V3(0.075f, -0.035f, 0), V3.Zero, V3.One));
+            return m;
+        }
+
+        /// <summary>One chain link along +x, in the x/y plane: an oval ring 0.15 long.</summary>
+        public static MeshData ChainLink()
+        {
+            var m = new MeshData();
+            m.Append(MeshGen.Torus(0.05f, 0.017f, 14, 6), Mat.TRS(V3.Zero, new V3(-90, 0, 0), new V3(1.5f, 1, 1)));
+            return m;
+        }
+
         /// <summary>Flat ring lying in x/y (facing the camera) used to highlight a usable hole.</summary>
         public static MeshData HoleRing(int segments)
         {
@@ -213,5 +257,12 @@ namespace ScrewClub.Geo
         public static MatDesc Screw { get { return MatDesc.Get("screw_metal", Col.Rgb(214, 218, 228), ScrewSmooth, ScrewMetal, "screw_head"); } }
         public static MatDesc GoldScrew { get { return MatDesc.Get("screw_gold", Col.Rgb(240, 196, 84), ScrewSmooth, ScrewMetal, "screw_head"); } }
         public static MatDesc HoleBack { get { return MatDesc.Get("hole_back", Col.Rgb(30, 18, 12), 0.1f); } }
+        // Phase 4: a rusty screw (orange-brown, rough; the cross slot still shows through the head texture), the padlock's
+        // brass and steel, the gold key and the dark chain
+        public static MatDesc RustyScrew { get { return MatDesc.Get("screw_rust", Col.Rgb(176, 92, 44), 0.18f, 0.1f, "screw_head"); } }
+        public static MatDesc LockBrass { get { return MatDesc.Get("lock_brass", Col.Rgb(222, 166, 60), 0.6f, 0.55f, null); } }
+        public static MatDesc LockSteel { get { return MatDesc.Get("lock_steel", Col.Rgb(190, 196, 206), 0.65f, 0.6f, null); } }
+        public static MatDesc KeyGold { get { return MatDesc.Get("key_gold", Col.Rgb(255, 206, 70), 0.6f, 0.5f, null); } }
+        public static MatDesc ChainIron { get { return MatDesc.Get("chain_iron", Col.Rgb(92, 96, 108), 0.5f, 0.6f, null); } }
     }
 }

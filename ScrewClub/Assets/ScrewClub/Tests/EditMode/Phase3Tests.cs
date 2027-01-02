@@ -230,7 +230,7 @@ namespace ScrewClub.Tests
         [Test]
         public void HintIsTheFirstMoveOfAWinningLine()
         {
-            foreach (int id in new[] { 1, 5, 12, 20, 30 })
+            foreach (int id in new[] { 1, 5, 12, 20, 30, 61, 121, 151, 209 }) // 61, 121, 151: lock, rust, chain; 209: locks + rust
             {
                 if (id > LevelCount()) continue;
                 PuzzleState s = PuzzleState.FromLevel(Load(id));
@@ -241,7 +241,7 @@ namespace ScrewClub.Tests
                     Assert.IsNotNull(m, "level " + id + " step " + steps);
                     int screw = s.HoleScrew[m[0]];
                     Assert.GreaterOrEqual(screw, 0, "level " + id + ": the hint starts at a screw");
-                    Assert.IsNotNull(s.ApplyMove(screw, m[1]), "level " + id + ": the hinted move is legal");
+                    Assert.IsNotNull(s.ApplyAction(screw, m[1]), "level " + id + ": the hinted move is legal");
                     steps++;
                 }
                 Assert.IsTrue(s.IsWon, "level " + id + ": following hints wins");

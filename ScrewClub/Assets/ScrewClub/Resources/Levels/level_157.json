@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "id": 157,
+  "chapter": 6,
+  "name": "Bridge Drop",
+  "hard": false,
+  "holes": [[3, 0], [3, 2], [1, 1], [0, 2], [2, 5], [4, 4], [1, 2]],
+  "planks": [
+    {
+      "kind": "triangle",
+      "layer": 0,
+      "tone": 1,
+      "closed": true,
+      "path": [[3, 0], [3, 2], [1, 1]],
+      "holes": [[3, 0], [3, 2], [1, 1]]
+    },
+    {
+      "kind": "L",
+      "layer": 1,
+      "tone": 2,
+      "path": [[0, 2], [0, 5], [2, 5]],
+      "holes": [[0, 2], [2, 5]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 0,
+      "path": [[1, 1], [4, 4]],
+      "holes": [[1, 1], [4, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 5,
+      "path": [[0, 2], [3, 2]],
+      "holes": [[0, 2], [1, 2], [3, 2]]
+    }
+  ],
+  "screws": [1, 2, 3, 4, 5],
+  "chains": [[1, 2]],
+  "solution": {
+    "moves": 6,
+    "path": [[1, 6], [5, 0], [4, 5], [3, 4], [6, 1], [2, 6]],
+    "states": 915,
+    "exhaustive": true,
+    "deadEndShare": 0.444
+  },
+  "difficulty": 5.8,
+  "stars": {
+    "three": 8,
+    "two": 14
+  },
+  "frame": [-0.5, -3.743, 5.69, 5.5],
+  "source": "generated (seed 4004), Phase 4"
+}

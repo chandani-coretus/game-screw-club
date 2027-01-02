@@ -1,0 +1,99 @@
+{
+  "format": 1,
+  "id": 67,
+  "chapter": 3,
+  "name": "Tricky Latch",
+  "hard": false,
+  "holes": [[2, 4], [4, 2], [3, 5], [2, 6], [5, 6], [2, 2], [3, 1], [4, 0], [0, 1], [0, 2], [0, 4]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 1,
+      "path": [[2, 4], [4, 2]],
+      "holes": [[2, 4], [4, 2]]
+    },
+    {
+      "kind": "ring",
+      "layer": 1,
+      "tone": 5,
+      "closed": true,
+      "path": [[3, 5], [2.866, 5.5], [2.5, 5.866], [2, 6], [1.5, 5.866], [1.134, 5.5], [1, 5], [1.134, 4.5], [1.5, 4.134], [2, 4], [2.5, 4.134], [2.866, 4.5]],
+      "holes": [[3, 5], [2, 6], [2, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 0,
+      "path": [[2, 6], [5, 6]],
+      "holes": [[2, 6], [5, 6]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 2,
+      "path": [[2, 2], [4, 0]],
+      "holes": [[2, 2], [3, 1], [4, 0]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 1,
+      "path": [[0, 1], [0, 4]],
+      "holes": [[0, 1], [0, 2], [0, 4]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "locked",
+      "key": 2
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "normal"
+    },
+    {
+      "hole": 10,
+      "kind": "normal"
+    }
+  ],
+  "solution": {
+    "moves": 10,
+    "path": [[1, 7], [4, 1], [10, 4], [3, 9], [0, 10], [2, 3], [7, 0], [6, 2], [5, 6], [8, 5]],
+    "states": 6173,
+    "exhaustive": true,
+    "deadEndShare": 0.052
+  },
+  "difficulty": 5.3,
+  "stars": {
+    "three": 13,
+    "two": 22
+  },
+  "frame": [-2.312, -3.328, 5.5, 6.5],
+  "source": "generated (seed 4004), Phase 4"
+}

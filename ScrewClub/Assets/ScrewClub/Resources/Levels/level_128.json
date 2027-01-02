@@ -1,0 +1,90 @@
+{
+  "format": 1,
+  "id": 128,
+  "chapter": 5,
+  "name": "Loose Ridge",
+  "hard": false,
+  "holes": [[4, 7], [4, 4], [3, 4], [1, 4], [1, 5], [1, 7], [0, 0], [4, 0], [0, 2], [1, 1], [2, 0]],
+  "planks": [
+    {
+      "kind": "L",
+      "layer": 2,
+      "tone": 3,
+      "path": [[4, 7], [4, 4], [3, 4]],
+      "holes": [[4, 7], [4, 4], [3, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 1,
+      "path": [[1, 4], [1, 7]],
+      "holes": [[1, 4], [1, 5], [1, 7]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 2,
+      "path": [[0, 0], [4, 0]],
+      "holes": [[0, 0], [4, 0]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 5,
+      "path": [[0, 2], [2, 0]],
+      "holes": [[0, 2], [1, 1], [2, 0]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 7,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "rusty"
+    },
+    {
+      "hole": 9,
+      "kind": "normal"
+    }
+  ],
+  "solution": {
+    "moves": 11,
+    "path": [[6, 3], [7, 6], [8, 8], [9, 7], [8, 10], [0, 8], [1, 9], [2, 0], [4, 1], [5, 2], [3, 4]],
+    "states": 8817,
+    "exhaustive": true,
+    "deadEndShare": 0.017
+  },
+  "difficulty": 5.8,
+  "stars": {
+    "three": 14,
+    "two": 24
+  },
+  "frame": [-2.368, -4.5, 4.709, 7.5],
+  "source": "generated (seed 4004), Phase 4"
+}

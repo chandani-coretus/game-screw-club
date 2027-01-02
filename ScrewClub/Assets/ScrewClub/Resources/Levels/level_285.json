@@ -1,0 +1,92 @@
+{
+  "format": 1,
+  "id": 285,
+  "chapter": 10,
+  "name": "Big Plane",
+  "hard": false,
+  "holes": [[4, 4], [2, 4], [2, 3], [1, 4], [1, 2], [3, 0], [2, 1], [0, 5], [4, 5]],
+  "planks": [
+    {
+      "kind": "L",
+      "layer": 3,
+      "tone": 3,
+      "path": [[4, 4], [2, 4], [2, 3]],
+      "holes": [[4, 4], [2, 4], [2, 3]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 4,
+      "path": [[1, 4], [4, 4]],
+      "holes": [[1, 4], [2, 4], [4, 4]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 1,
+      "path": [[1, 2], [3, 0]],
+      "holes": [[1, 2], [3, 0]]
+    },
+    {
+      "kind": "ring",
+      "layer": 1,
+      "tone": 5,
+      "closed": true,
+      "path": [[3, 2], [2.866, 2.5], [2.5, 2.866], [2, 3], [1.5, 2.866], [1.134, 2.5], [1, 2], [1.134, 1.5], [1.5, 1.134], [2, 1], [2.5, 1.134], [2.866, 1.5]],
+      "holes": [[2, 3], [1, 2], [2, 1]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 4,
+      "path": [[0, 5], [4, 5]],
+      "holes": [[0, 5], [4, 5]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "rusty"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "locked",
+      "key": 1
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 7,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "normal"
+    }
+  ],
+  "chains": [[0, 2]],
+  "solution": {
+    "moves": 10,
+    "path": [[2, 2], [5, 0], [1, 5], [0, 6], [2, 0], [3, 1], [4, 3], [6, 2], [7, 4], [8, 6]],
+    "states": 2762,
+    "exhaustive": true,
+    "deadEndShare": 0.11
+  },
+  "difficulty": 6.3,
+  "stars": {
+    "three": 13,
+    "two": 22
+  },
+  "frame": [-0.5, -2.5, 5.249, 5.5],
+  "source": "generated (seed 4004), Phase 4"
+}

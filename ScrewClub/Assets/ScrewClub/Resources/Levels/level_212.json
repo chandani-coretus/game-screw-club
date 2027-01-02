@@ -1,0 +1,88 @@
+{
+  "format": 1,
+  "id": 212,
+  "chapter": 8,
+  "name": "Wobbly Sluice",
+  "hard": false,
+  "holes": [[0, 5], [3, 2], [0, 0], [3, 0], [4, 0], [3, 5], [0, 6], [0, 3], [1, 2], [2, 6]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 0,
+      "path": [[0, 5], [3, 2]],
+      "holes": [[0, 5], [3, 2]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 4,
+      "path": [[0, 0], [4, 0]],
+      "holes": [[0, 0], [3, 0], [4, 0]]
+    },
+    {
+      "kind": "L",
+      "layer": 1,
+      "tone": 1,
+      "path": [[3, 5], [0, 5], [0, 6]],
+      "holes": [[3, 5], [0, 5], [0, 6]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 5,
+      "path": [[0, 3], [3, 0]],
+      "holes": [[0, 3], [1, 2], [3, 0]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "locked",
+      "key": 2
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "normal"
+    }
+  ],
+  "chains": [[2, 3]],
+  "solution": {
+    "moves": 8,
+    "path": [[8, 9], [1, 8], [5, 1], [6, 7], [0, 5], [3, 6], [2, 0], [4, 2]],
+    "states": 3573,
+    "exhaustive": true,
+    "deadEndShare": 0.448
+  },
+  "difficulty": 5.8,
+  "stars": {
+    "three": 11,
+    "two": 18
+  },
+  "frame": [-1.634, -4.742, 4.5, 6.5],
+  "source": "generated (seed 4004), Phase 4"
+}

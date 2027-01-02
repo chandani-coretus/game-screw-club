@@ -1,0 +1,104 @@
+{
+  "format": 1,
+  "id": 89,
+  "chapter": 3,
+  "name": "Skeleton Key Knock",
+  "hard": false,
+  "holes": [[0, 6], [0, 5], [1, 4], [3, 4], [2, 6], [5, 0], [5, 4], [3, 6], [1, 7], [1, 1], [4, 1], [1, 2]],
+  "planks": [
+    {
+      "kind": "L",
+      "layer": 0,
+      "tone": 4,
+      "path": [[0, 6], [0, 4], [1, 4]],
+      "holes": [[0, 6], [0, 5], [1, 4]]
+    },
+    {
+      "kind": "triangle",
+      "layer": 1,
+      "tone": 1,
+      "closed": true,
+      "path": [[1, 4], [3, 4], [2, 6]],
+      "holes": [[1, 4], [3, 4], [2, 6]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 3,
+      "path": [[5, 0], [5, 4]],
+      "holes": [[5, 0], [5, 4]]
+    },
+    {
+      "kind": "L",
+      "layer": 0,
+      "tone": 5,
+      "path": [[3, 6], [1, 6], [1, 7]],
+      "holes": [[3, 6], [1, 7]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 4,
+      "path": [[1, 1], [4, 1]],
+      "holes": [[1, 1], [4, 1]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "locked",
+      "key": 3
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "normal"
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 7,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "locked",
+      "key": 2
+    },
+    {
+      "hole": 9,
+      "kind": "normal"
+    },
+    {
+      "hole": 10,
+      "kind": "normal"
+    }
+  ],
+  "solution": {
+    "moves": 11,
+    "path": [[2, 11], [3, 2], [6, 3], [5, 6], [8, 5], [7, 8], [0, 4], [1, 7], [2, 0], [9, 1], [10, 2]],
+    "states": 2520,
+    "exhaustive": true,
+    "deadEndShare": 0.046
+  },
+  "difficulty": 6.1,
+  "stars": {
+    "three": 14,
+    "two": 24
+  },
+  "frame": [-0.939, -2.5, 5.5, 7.5],
+  "source": "generated (seed 4004), Phase 4"
+}

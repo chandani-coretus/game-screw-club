@@ -1,0 +1,103 @@
+{
+  "format": 1,
+  "id": 223,
+  "chapter": 8,
+  "name": "Wobbly Brook",
+  "hard": false,
+  "holes": [[0, 5], [1, 4], [3, 2], [0, 6], [3, 3], [1, 2], [4, 2], [3, 0], [5, 0], [5, 3], [5, 6], [1, 7]],
+  "planks": [
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 2,
+      "path": [[0, 5], [3, 2]],
+      "holes": [[0, 5], [1, 4], [3, 2]]
+    },
+    {
+      "kind": "bar",
+      "layer": 2,
+      "tone": 0,
+      "path": [[0, 6], [3, 3]],
+      "holes": [[0, 6], [3, 3]]
+    },
+    {
+      "kind": "bar",
+      "layer": 0,
+      "tone": 5,
+      "path": [[1, 2], [4, 2]],
+      "holes": [[1, 2], [4, 2]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 1,
+      "path": [[3, 0], [5, 0]],
+      "holes": [[3, 0], [5, 0]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 2,
+      "path": [[5, 3], [5, 6]],
+      "holes": [[5, 3], [5, 6]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 0,
+      "kind": "normal"
+    },
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "locked",
+      "key": 0
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 7,
+      "kind": "normal"
+    },
+    {
+      "hole": 8,
+      "kind": "normal"
+    },
+    {
+      "hole": 9,
+      "kind": "normal"
+    },
+    {
+      "hole": 10,
+      "kind": "normal"
+    }
+  ],
+  "chains": [[0, 4]],
+  "solution": {
+    "moves": 11,
+    "path": [[6, 11], [0, 2], [1, 6], [2, 0], [7, 1], [8, 7], [10, 8], [9, 10], [3, 2], [4, 9], [5, 3]],
+    "states": 4521,
+    "exhaustive": true,
+    "deadEndShare": 0.214
+  },
+  "difficulty": 6.7,
+  "stars": {
+    "three": 14,
+    "two": 24
+  },
+  "frame": [-1.487, -2.5, 5.5, 7.5],
+  "source": "generated (seed 4004), Phase 4"
+}

@@ -1,5 +1,5 @@
 // Screw Club - automatic solver used by the level checker, the "stuck" check and (later) hints.
-// Solve tries every possible move, breadth first, using the real rules in PuzzleState,
+// Solve tries every possible move (and, Phase 4, every loosening of a rusty screw: a move written [hole, hole]), breadth first, using the real rules in PuzzleState,
 // so the first win it finds uses the fewest possible moves. The "stuck" check (CanStillWin) only needs to know
 // whether any win is left, so it searches depth first, which is much cheaper. Boosters are never used.
 
@@ -14,7 +14,7 @@ namespace ScrewClub.Core
         public bool Exhaustive;          // every reachable position was explored
         public bool HitLimit;            // stopped early because of maxStates
         public int States;               // positions explored
-        public List<int[]> Path = new List<int[]>(); // moves as [fromHole, toHole]
+        public List<int[]> Path = new List<int[]>(); // moves as [fromHole, toHole]; [h, h] = loosen the rusty screw in h
         public int DeadEndStates = -1;   // positions from which winning is impossible (only if Exhaustive and analysed)
         public double DeadEndShare;      // DeadEndStates / States
         public int FirstMoveChoices;     // legal moves in the start position
@@ -66,30 +66,25 @@ namespace ScrewClub.Core
                 PuzzleState s = states[cur];
                 if (won[cur]) continue;
 
-                List<int> usable = s.UsableHoles();
-                int legalHere = 0;
-                for (int sc = 0; sc < s.ScrewHole.Length; sc++)
+                List<int[]> actions = s.Actions();
+                int legalHere = actions.Count;
+                foreach (int[] a in actions)
                 {
-                    if (!s.CanLift(sc)) continue;
-                    foreach (int h in usable)
+                    int sc = a[0], h = a[1];
+                    PuzzleState c = s.Clone();
+                    int from = c.ScrewHole[sc];
+                    c.ApplyAction(sc, h);
+                    string key = c.Key();
+                    int existing;
+                    if (index.TryGetValue(key, out existing))
                     {
-                        if (h == s.ScrewHole[sc]) continue;
-                        legalHere++;
-                        PuzzleState c = s.Clone();
-                        int from = c.ScrewHole[sc];
-                        c.ApplyMove(sc, h);
-                        string key = c.Key();
-                        int existing;
-                        if (index.TryGetValue(key, out existing))
-                        {
-                            if (children != null && !children[cur].Contains(existing)) children[cur].Add(existing);
-                            continue;
-                        }
-                        int id = add(c, cur, from, h);
-                        index[key] = id;
-                        if (children != null) children[cur].Add(id);
-                        if (c.IsWon && firstWin < 0) firstWin = id;
+                        if (children != null && !children[cur].Contains(existing)) children[cur].Add(existing);
+                        continue;
                     }
+                    int id = add(c, cur, from, h);
+                    index[key] = id;
+                    if (children != null) children[cur].Add(id);
+                    if (c.IsWon && firstWin < 0) firstWin = id;
                 }
                 if (cur == 0) res.FirstMoveChoices = legalHere;
             }
@@ -161,22 +156,45 @@ namespace ScrewClub.Core
             {
                 if (seen.Count >= maxStates) { explored = seen.Count; return true; } // unsure: never call the player stuck
                 PuzzleState cur = stack.Pop();
-                List<int> usable = cur.UsableHoles();
-                for (int sc = 0; sc < cur.ScrewHole.Length; sc++)
+                foreach (int[] a in cur.Actions())
                 {
-                    if (!cur.CanLift(sc)) continue;
-                    foreach (int h in usable)
-                    {
-                        if (h == cur.ScrewHole[sc]) continue;
-                        PuzzleState c = cur.Clone();
-                        c.ApplyMove(sc, h);
-                        if (c.IsWon) { explored = seen.Count + 1; return true; }
-                        if (seen.Add(c.Key())) stack.Push(c);
-                    }
+                    PuzzleState c = cur.Clone();
+                    c.ApplyAction(a[0], a[1]);
+                    if (c.IsWon) { explored = seen.Count + 1; return true; }
+                    if (seen.Add(c.Key())) stack.Push(c);
                 }
             }
             explored = seen.Count;
             return false; // every reachable position was explored and none wins
+        }
+
+        /// <summary>
+        /// First move of *some* winning line (not always the shortest), found depth first: cheap even on big levels, where
+        /// the breadth-first search for the shortest line can need hundreds of thousands of positions (Phase 4 hints).
+        /// Null if no win was found within maxStates positions.
+        /// </summary>
+        public static int[] FirstMoveOfAnyWin(PuzzleState s, int maxStates)
+        {
+            if (s.IsWon) return null;
+            var seen = new HashSet<string>();
+            var stack = new Stack<KeyValuePair<PuzzleState, int[]>>();
+            PuzzleState root = s.Clone();
+            seen.Add(root.Key());
+            stack.Push(new KeyValuePair<PuzzleState, int[]>(root, null));
+            while (stack.Count > 0 && seen.Count < maxStates)
+            {
+                KeyValuePair<PuzzleState, int[]> cur = stack.Pop();
+                foreach (int[] a in cur.Key.Actions())
+                {
+                    PuzzleState c = cur.Key.Clone();
+                    int from = c.ScrewHole[a[0]];
+                    c.ApplyAction(a[0], a[1]);
+                    int[] first = cur.Value ?? new[] { from, a[1] };
+                    if (c.IsWon) return first;
+                    if (seen.Add(c.Key())) stack.Push(new KeyValuePair<PuzzleState, int[]>(c, first));
+                }
+            }
+            return null;
         }
 
         /// <summary>Next move of a shortest solution from this position, or null if none was found.</summary>

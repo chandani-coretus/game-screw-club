@@ -1,0 +1,100 @@
+{
+  "format": 1,
+  "id": 208,
+  "chapter": 7,
+  "name": "Twig Corner",
+  "hard": false,
+  "holes": [[5, 5], [2, 5], [2, 7], [1, 0], [3, 2], [0, 6], [4, 6], [2, 3], [4, 4], [1, 4], [1, 2]],
+  "planks": [
+    {
+      "kind": "L",
+      "layer": 2,
+      "tone": 2,
+      "path": [[5, 5], [2, 5], [2, 7]],
+      "holes": [[5, 5], [2, 5], [2, 7]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 0,
+      "path": [[1, 0], [3, 2]],
+      "holes": [[1, 0], [3, 2]]
+    },
+    {
+      "kind": "bar",
+      "layer": 1,
+      "tone": 1,
+      "path": [[0, 6], [4, 6]],
+      "holes": [[0, 6], [4, 6]]
+    },
+    {
+      "kind": "triangle",
+      "layer": 0,
+      "tone": 5,
+      "closed": true,
+      "path": [[2, 5], [2, 3], [4, 4]],
+      "holes": [[2, 5], [2, 3], [4, 4]]
+    },
+    {
+      "kind": "ring",
+      "layer": 2,
+      "tone": 0,
+      "closed": true,
+      "path": [[2, 3], [1.866, 3.5], [1.5, 3.866], [1, 4], [0.5, 3.866], [0.134, 3.5], [0, 3], [0.134, 2.5], [0.5, 2.134], [1, 2], [1.5, 2.134], [1.866, 2.5]],
+      "holes": [[2, 3], [1, 4], [1, 2]]
+    }
+  ],
+  "screws": [
+    {
+      "hole": 1,
+      "kind": "normal"
+    },
+    {
+      "hole": 2,
+      "kind": "normal"
+    },
+    {
+      "hole": 3,
+      "kind": "normal"
+    },
+    {
+      "hole": 4,
+      "kind": "normal"
+    },
+    {
+      "hole": 5,
+      "kind": "locked",
+      "key": 0
+    },
+    {
+      "hole": 6,
+      "kind": "normal"
+    },
+    {
+      "hole": 7,
+      "kind": "rusty"
+    },
+    {
+      "hole": 9,
+      "kind": "normal"
+    },
+    {
+      "hole": 10,
+      "kind": "normal"
+    }
+  ],
+  "solution": {
+    "moves": 12,
+    "path": [[1, 0], [3, 1], [4, 3], [7, 7], [7, 8], [9, 4], [2, 7], [1, 9], [0, 2], [5, 0], [6, 5], [10, 1]],
+    "states": 13309,
+    "exhaustive": true,
+    "deadEndShare": 0.117
+  },
+  "difficulty": 6.9,
+  "stars": {
+    "three": 16,
+    "two": 26
+  },
+  "frame": [-1.327, -3.328, 5.5, 7.5],
+  "source": "generated (seed 4004), Phase 4"
+}
